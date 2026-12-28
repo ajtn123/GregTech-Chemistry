@@ -27,6 +27,7 @@ final class ElectrolysisReactions {
         salts(catalog);
         hydrocarbons(catalog);
         minerals(catalog);
+        recoveries(catalog);
         metallurgy(catalog);
         rareEarths(catalog);
     }
@@ -141,6 +142,37 @@ final class ElectrolysisReactions {
         var packed = new Species("gtceu:" + name, DUST, 1, Map.of("C", carbon), 0);
         catalog.add("electrolysis/" + name, PARAMETERIZED, balance(of(packed), of(CARBON)),
                 split(BASE, name + "_electrolysis", ticks, power));
+    }
+
+    private static void recoveries(Builder catalog) {
+        catalog.recover("electrolysis/sphalerite", Recovery.of("Gallium occurs as a trace in the zinc ore.",
+                        amounts(Species.stream("gtceu:sphalerite", DUST).amount(2)),
+                        amounts(dust("zinc", 1, "Zn").amount(1), SULFUR.amount(1)),
+                        Recovery.roll(dust("gallium", 1, "Ga"), 1, 750)),
+                split(BASE, "sphalerite_electrolysis", 200, 30));
+        catalog.recover("electrolysis/bone_meal", Recovery.of("Recover calcium from bone meal.",
+                        amounts(Species.item("minecraft:bone_meal").amount(3)), amounts(CALCIUM.amount(1))),
+                split(BASE, "bone_meal_electrolysis", 96, 26));
+        catalog.recover("electrolysis/sand", Recovery.of("Recover the silica fraction of ordinary sand.",
+                        amounts(Species.item("minecraft:sand").amount(8)), amounts(dust("silicon_dioxide", 3, "SiO2").amount(1))),
+                split(BASE, "sand_electrolysis", 500, 25));
+    }
+
+    static void workpieces(Builder catalog, String triniumCompoundId, String rawAluminumId) {
+        var ore = Species.of(triniumCompoundId, DUST, 14, "Ke3Ac3Se4At4");
+        catalog.add("electrolysis/trinium_compound", RULE,
+                balance(of(ore), of(dust("trinium", 1, "Ke"), dust("actinium", 1, "Ac"),
+                        dust("selenium", 1, "Se"), dust("astatine", 1, "At"))),
+                split(ELECTROLYSIS, "trinium_compound_dust", 560, 31457280));
+
+        // Two alumina units per bath. The fluorides retain the bath's aluminum.
+        var bath = Species.of("gregtech_chemistry:sodium_hexafluoroaluminate", LIQUID, 1000, "Na3AlF6");
+        var raw = Species.item(rawAluminumId, "Al");
+        catalog.add("electrolysis/alumina", PARAMETERIZED, new Equation(
+                        amounts(compound("alumina", 5, "Al2O3").amount(10), bath.amount(1000)),
+                        amounts(raw.amount(4), compound("sodium_fluoride", 2, "NaF").amount(6),
+                                compound("aluminium_trifluoride", 4, "AlF3").amount(4), OXYGEN.amount(6000))),
+                split(ELECTROLYSIS, "sodium_hexafluoroaluminate", 160, 120));
     }
 
     private static void metallurgy(Builder catalog) {

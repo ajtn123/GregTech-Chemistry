@@ -3,7 +3,6 @@
 package cc.aoii.chemistry.recipe;
 
 import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
-import cc.aoii.chemistry.reaction.Reactions;
 import cc.aoii.chemistry.reaction.ResinColumn;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
@@ -26,7 +25,7 @@ public final class RareEarthProcessing {
     }
 
     private static void engraving(RecipeBook book, Inputs inputs) {
-        for (var column : Reactions.CATALOG.resins()) {
+        for (var column : book.catalog().resins()) {
             String path = column.engravingPath();
             if (inputs == null) {
                 engrave(book.recipe(LARGE_CHEMICAL_RECIPES, path).inputItems(dust, Carbon), column)

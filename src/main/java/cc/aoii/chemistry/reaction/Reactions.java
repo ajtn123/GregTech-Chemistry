@@ -7,6 +7,13 @@ public final class Reactions {
 
     private Reactions() {}
 
+    /** Called once by an integration after its extra material and item holders have been registered. */
+    public static ReactionCatalog withPackMaterials(String triniumCompoundId, String rawAluminumId) {
+        var catalog = new ReactionCatalog.Builder(CATALOG);
+        ElectrolysisReactions.workpieces(catalog, triniumCompoundId, rawAluminumId);
+        return catalog.build();
+    }
+
     static ReactionCatalog create() {
         var catalog = new ReactionCatalog.Builder();
         InorganicReactions.register(catalog);
@@ -25,7 +32,6 @@ public final class Reactions {
         AromaticReactions.register(catalog);
         new Fractionation(catalog).register();
         Blending.register(catalog);
-        for (var program : SpecialProgram.values()) catalog.special(program);
         ElectrodeReactions.register(catalog);
         return catalog.build();
     }

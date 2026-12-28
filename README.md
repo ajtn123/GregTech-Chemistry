@@ -486,7 +486,7 @@ three carbon to a 2,500 K Reaction Furnace for four metal dusts and 3,000 mB of 
 | Formula units, named solutions, balances, equipment options and operating ranges | [reaction](src/main/java/cc/aoii/chemistry/reaction) |
 | Platinum-group ore yields and metal recovery | [PlatinumReactions](src/main/java/cc/aoii/chemistry/reaction/PlatinumReactions.java) |
 | Leaching, reagents and selective extraction | [RareEarthLeaching](src/main/java/cc/aoii/chemistry/reaction/RareEarthLeaching.java), [RareEarthReagents](src/main/java/cc/aoii/chemistry/reaction/RareEarthReagents.java) and [ResinColumn](src/main/java/cc/aoii/chemistry/reaction/ResinColumn.java) |
-| Electrolyzer routes and custom feeds | [ElectrolysisReactions](src/main/java/cc/aoii/chemistry/reaction/ElectrolysisReactions.java) and [SpecialProgram](src/main/java/cc/aoii/chemistry/reaction/SpecialProgram.java) |
+| Electrolyzer routes and custom feeds | [ElectrolysisReactions](src/main/java/cc/aoii/chemistry/reaction/ElectrolysisReactions.java) |
 | Electrode templates, membrane rules and workpieces | [ElectrodeReactions](src/main/java/cc/aoii/chemistry/reaction/ElectrodeReactions.java), [IonTransfer](src/main/java/cc/aoii/chemistry/electrochemistry/IonTransfer.java) and [Electroplating](src/main/java/cc/aoii/chemistry/recipe/Electroplating.java) |
 | GT recipe output for the catalog | [ReactionRecipes](src/main/java/cc/aoii/chemistry/recipe/ReactionRecipes.java) |
 | Compact equipment, controls and batch admission | [ProcessMachines](src/main/java/cc/aoii/chemistry/machine/ProcessMachines.java), [VesselPanel](src/main/java/cc/aoii/chemistry/machine/VesselPanel.java) and [VesselMachine](src/main/java/cc/aoii/chemistry/machine/VesselMachine.java) |
@@ -522,8 +522,8 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    products first. Each roll uses its own output slot and stores a numerator and denominator.
    Use a [Formulation](src/main/java/cc/aoii/chemistry/reaction/Formulation.java) for a measured
    blend with an unassayed ingredient or product and a fixed charge. Supply a reason for the yield.
-   Use `Species.item` for a literal registry item such as dried kelp. Use material forms for
-   substances with formulas. `Route.times` repeats a whole formulation or equation at the
+   Use `Species.item` for a literal registry item such as dried kelp. When a workpiece
+   has a known composition, supply the formula per item. `Route.times` repeats a whole formulation or equation at the
    stated route cost. Only equations support `Route.portion`.
    Losses and unassayed streams cannot be reversed or cancelled through `Equation.combine`.
 3. Choose a registration group independently of the equipment. Set costs, selector, heat
@@ -539,8 +539,12 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The full catalog covers 679 transformations on 718 complete routes before native GT8 copies.
-These include 334 equation routes, 91 formulations, 288 recoveries and five special programs. The 17 resin
+The pack catalog covers 679 transformations on 718 complete routes before native GT8 copies.
+These include 336 equation routes, 91 formulations and 291 recoveries.
+The [recipe book](src/main/java/cc/aoii/chemistry/recipe/RecipeBook.java) uses the common
+catalog by default. Core adds two Electrolyzer equations through `Reactions.withPackMaterials`
+using the registered IDs of trinium compound and raw aluminum. The shared entries, including
+sand, bone meal and sphalerite, retain the same quantities in both catalogs. The 17 resin
 carriers have separate engraving recipes for each installation. Another 21 electrode templates
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two
 known formulas it also checks the complete equation, including any unrecovered products.

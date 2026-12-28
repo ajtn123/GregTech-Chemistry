@@ -85,22 +85,53 @@ class ElectrolysisReactionsTest {
     }
 
     @Test
-    void itemAndChanceExceptionsKeepTheirRouteAndCannotShadowAFormula() {
-        assertEquals(5, CATALOG.specials().size());
-        assertEquals(3, CATALOG.specials().stream().filter(p -> p.route().group() == BASE).count());
-        assertEquals(2, CATALOG.specials().stream().filter(p -> p.route().group() == ELECTROLYSIS).count());
-        for (var program : CATALOG.specials()) {
-            assertEquals(ELECTROLYZER, program.route().equipment());
-            assertFalse(program.reason().isBlank());
-            assertNull(CATALOG.find(ELECTROLYZER, program.route().path()));
+    void literalItemsAndTraceRecoveryAreIndexedLikeOtherElectrolyzerFeeds() {
+        for (var feed : List.of("bone_meal", "sand")) {
+            var item = Species.item("minecraft:" + feed);
+            var plan = CATALOG.find(ELECTROLYZER, feed + "_electrolysis");
+            assertEquals(BASE, plan.route().group());
+            assertTrue(CATALOG.candidates(item.id(), item.form()).contains(plan));
+            assertEquals(Map.of(item, feed.equals("sand") ? 8 : 3), plan.batch().inputs());
+            assertEquals(Map.of(feed.equals("sand") ? dust("silicon_dioxide", 3, "SiO2") : CALCIUM, 1),
+                    plan.batch().outputs());
         }
-        var conflict = new ReactionCatalog.Builder();
-        conflict.special(SpecialProgram.SAND);
-        conflict.add("test", ReactionCatalog.Method.RULE, split("water_electrolysis"), SpecialProgram.SAND.route());
-        assertThrows(IllegalArgumentException.class, conflict::build);
-        var duplicate = new ReactionCatalog.Builder();
-        duplicate.special(SpecialProgram.BONE_MEAL);
-        duplicate.special(SpecialProgram.BONE_MEAL);
-        assertThrows(IllegalArgumentException.class, duplicate::build);
+        var zinc = CATALOG.find(ELECTROLYZER, "sphalerite_electrolysis");
+        assertEquals(Map.of(Species.stream("gtceu:sphalerite", Species.Form.DUST), 2), zinc.batch().inputs());
+        assertEquals(Map.of(dust("zinc", 1, "Zn"), 1, SULFUR, 1), zinc.batch().outputs());
+        assertEquals(List.of(Recovery.roll(dust("gallium", 1, "Ga"), 1, 750)), zinc.batch().rolls());
+    }
+
+    @Test
+    void packAddsTwoCheckedEquationsWithoutChangingTheCommonCatalog() {
+        var ore = Species.of("example:concentrate", Species.Form.DUST, 14, "Ke3Ac3Se4At4");
+        var raw = Species.item("example:raw_metal", "Al");
+        var pack = Reactions.withPackMaterials(ore.id(), raw.id());
+        assertEquals(CATALOG.plans().size() + 2, pack.plans().size());
+        assertEquals(CATALOG.plans(), pack.plans().subList(0, CATALOG.plans().size()));
+        assertEquals(CATALOG.electrodes(), pack.electrodes());
+        assertEquals(CATALOG.resins(), pack.resins());
+        assertEquals(CATALOG.group(BASE), pack.group(BASE));
+        var trinium = pack.find(ELECTROLYZER, "trinium_compound_dust");
+        assertNull(CATALOG.find(ELECTROLYZER, trinium.route().path()));
+        assertEquals(List.of(trinium), pack.candidates(ore.id(), ore.form()));
+        assertEquals(Map.of(ore, 14), trinium.equation().inputs());
+        assertEquals(Map.of(dust("trinium", 1, "Ke"), 3, dust("actinium", 1, "Ac"), 3,
+                dust("selenium", 1, "Se"), 4, dust("astatine", 1, "At"), 4), trinium.equation().outputs());
+        var aluminum = pack.find(ELECTROLYZER, "sodium_hexafluoroaluminate");
+        assertNull(CATALOG.find(ELECTROLYZER, aluminum.route().path()));
+        assertEquals(Map.of(Species.of("gregtech_chemistry:alumina", Species.Form.DUST, 5, "Al2O3"), 10,
+                Species.of("gregtech_chemistry:sodium_hexafluoroaluminate", Species.Form.LIQUID, 1000, "Na3AlF6"), 1000),
+                aluminum.equation().inputs());
+        assertEquals(Map.of(raw, 4, OXYGEN, 6000,
+                Species.of("gregtech_chemistry:sodium_fluoride", Species.Form.DUST, 2, "NaF"), 6,
+                Species.of("gregtech_chemistry:aluminium_trifluoride", Species.Form.DUST, 4, "AlF3"), 4),
+                aluminum.equation().outputs());
+        assertEquals(160, aluminum.route().cost().ticks());
+        assertEquals(120, aluminum.route().cost().euPerTick());
+        assertEquals(560, trinium.route().cost().ticks());
+        assertEquals(31457280, trinium.route().cost().euPerTick());
+        assertThrows(IllegalArgumentException.class, () -> Reactions.withPackMaterials(CALCIUM.id(), raw.id()));
+        assertThrows(IllegalArgumentException.class, () -> Reactions.withPackMaterials(ore.id(), "minecraft:sand"));
+        assertTrue(CATALOG.candidates(ore.id(), ore.form()).isEmpty());
     }
 }

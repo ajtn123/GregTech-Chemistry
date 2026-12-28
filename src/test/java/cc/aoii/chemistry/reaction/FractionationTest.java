@@ -54,7 +54,8 @@ class FractionationTest {
                 CATALOG.find(FERMENTER, "nutrient_distillation").batch().inputs());
         assertEquals(Map.of(Species.item("minecraft:potato"), 1),
                 CATALOG.find(FERMENTER, "poisonous_potato").batch().inputs());
-        assertThrows(IllegalArgumentException.class, () -> Species.of("gtceu:dough", ITEM, 1, "C"));
+        assertTrue(Species.item("gtceu:dough").unassayed());
+        assertThrows(IllegalArgumentException.class, () -> Species.of("test:metal", ITEM, 2, "Al"));
     }
 
     @Test

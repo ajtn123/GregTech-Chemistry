@@ -43,13 +43,12 @@ public final class ReactionRecipes {
                     : type.recipeBuilder(route.path());
             write(plan, recipe, output);
         }
-        Electrolysis.base(output);
         ProcessMachines.crafting(output);
     }
 
     static void industrial(RecipeBook book, Group group) {
         if (group == Group.BASE) throw new IllegalArgumentException("Use the native pass for base recipes");
-        for (var plan : CATALOG.group(group)) {
+        for (var plan : book.catalog().group(group)) {
             var type = machine(plan.route().equipment(), book);
             if (type != null) write(plan, book.recipe(type, plan.route()), book.output());
         }

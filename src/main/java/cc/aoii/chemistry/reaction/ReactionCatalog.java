@@ -9,7 +9,6 @@ import cc.aoii.chemistry.reaction.OperatingWindow.Rating;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -276,6 +275,7 @@ public final class ReactionCatalog {
             switch (route.equipment) {
                 case REACTOR -> validateSlots(batch, route, 2, 2, 3, 2);
                 case MIXER -> validateSlots(batch, route, 6, 1, 2, 1);
+                case ELECTROLYZER -> validateSlots(batch, route, 2, 6, 1, 6);
                 case DISTILLERY -> validateSlots(batch, route, 1, 1, 1, 1);
                 case FERMENTER -> validateSlots(batch, route, 1, 1, 1, 1);
                 case LARGE_REACTOR -> validateSlots(batch, route, 3, 3, 5, 4);
@@ -369,16 +369,22 @@ public final class ReactionCatalog {
     public static final class Builder {
         private final Map<String, List<Plan>> definitions = new LinkedHashMap<>();
         private final Map<String, ElectrodeProgram> electrodes = new LinkedHashMap<>();
-        private final List<SpecialProgram> specials = new ArrayList<>();
         private final List<ResinColumn> resins = new ArrayList<>();
+
+        public Builder() {}
+
+        /** Share the immutable batches and rebuild the indexes with the supplied workpieces. */
+        Builder(ReactionCatalog common) {
+            for (var plan : common.plans) {
+                definitions.computeIfAbsent(plan.reaction, ignored -> new ArrayList<>()).add(plan);
+            }
+            for (var electrode : common.electrodes) electrode(electrode);
+            resins.addAll(common.resins);
+        }
 
         public void resin(ResinColumn column) {
             column.register(this);
             resins.add(column);
-        }
-
-        public void special(SpecialProgram program) {
-            specials.add(program);
         }
 
         public void electrode(ElectrodeProgram program) {
@@ -434,7 +440,7 @@ public final class ReactionCatalog {
         }
 
         public ReactionCatalog build() {
-            return new ReactionCatalog(definitions, electrodes, specials, resins);
+            return new ReactionCatalog(definitions, electrodes, resins);
         }
     }
 
@@ -452,14 +458,12 @@ public final class ReactionCatalog {
     private final List<Plan> plans;
     private final List<ElectrodeProgram> electrodes;
     private final Map<String, ElectrodeProgram> byElectrode;
-    private final List<SpecialProgram> specials;
     private final List<ResinColumn> resins;
 
     private ReactionCatalog(Map<String, List<Plan>> definitions, Map<String, ElectrodeProgram> electrodeDefinitions,
-                            List<SpecialProgram> custom, List<ResinColumn> columns) {
+                            List<ResinColumn> columns) {
         plans = definitions.values().stream().flatMap(List::stream).toList();
         resins = List.copyOf(columns);
-        specials = List.copyOf(custom);
         electrodes = List.copyOf(electrodeDefinitions.values());
         byElectrode = Map.copyOf(electrodeDefinitions);
         Map<Binding, Species> species = new HashMap<>();
@@ -475,14 +479,6 @@ public final class ReactionCatalog {
             for (var catalyst : plan.catalysts()) checkBinding(species, catalyst.species());
             for (var material : plan.requirements()) {
                 byInput.computeIfAbsent(new Binding(material), ignored -> new ArrayList<>()).add(plan);
-            }
-        }
-        var specialRoutes = new HashSet<String>();
-        for (var program : specials) {
-            var route = program.route();
-            if (find(route.equipment, route.path) != null || definitions.containsKey(program.reaction()) ||
-                    !specialRoutes.add(route.equipment + "/" + route.path)) {
-                throw new IllegalArgumentException("Duplicate special program " + route.path);
             }
         }
         for (var program : electrodes) {
@@ -577,10 +573,6 @@ public final class ReactionCatalog {
 
     public List<ElectrodeProgram> electrodes() {
         return electrodes;
-    }
-
-    public List<SpecialProgram> specials() {
-        return specials;
     }
 
     public ElectrodeProgram electrode(String path) {

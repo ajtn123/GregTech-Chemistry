@@ -33,8 +33,8 @@ public record Species(String id, Form form, int units, Map<String, Integer> atom
             throw new IllegalArgumentException("Invalid chemical binding " + id + " x " + units);
         }
         Objects.requireNonNull(form);
-        if (form == Form.ITEM && !unassayed) {
-            throw new IllegalArgumentException("Use a material form to specify a chemical formula");
+        if (form == Form.ITEM && units != 1) {
+            throw new IllegalArgumentException("An item assay describes one whole workpiece");
         }
         atoms = Map.copyOf(atoms);
         if (unassayed ? !atoms.isEmpty() || charge != 0 || units != 1 : atoms.isEmpty()) {
@@ -59,6 +59,11 @@ public record Species(String id, Form form, int units, Map<String, Integer> atom
     /** A registered item with no GT material prefix, such as fertilizer. Resolved only at recipe reload. */
     public static Species item(String id) {
         return stream(id, Form.ITEM);
+    }
+
+    /** The pack may specify an exact composition for one workpiece, e.g. a raw metal smelted one-to-one. */
+    public static Species item(String id, String formula) {
+        return of(id, Form.ITEM, 1, formula);
     }
 
     /** Flat formulas only. Combine repeated atoms in expressions such as NaHCO3 and CH3COOH. */

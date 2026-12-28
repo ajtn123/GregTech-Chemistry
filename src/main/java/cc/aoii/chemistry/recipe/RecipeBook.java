@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 package cc.aoii.chemistry.recipe;
 
+import cc.aoii.chemistry.reaction.ReactionCatalog;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Route;
+import cc.aoii.chemistry.reaction.Reactions;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -14,14 +16,14 @@ import java.util.function.Function;
  * A missing machine omits only the routes that require it.
  */
 public record RecipeBook(RecipeOutput output, String namespace, Function<ChemicalProcess, GTRecipeTypeEntry> machines,
-                         Requirements requirements) {
+                         Requirements requirements, ReactionCatalog catalog) {
     @FunctionalInterface
     public interface Requirements {
         void apply(GTRecipeTypeEntry machine, String id, GTRecipeBuilder recipe, int contactKelvin);
     }
 
     public RecipeBook(RecipeOutput output, String namespace, Function<ChemicalProcess, GTRecipeTypeEntry> machines) {
-        this(output, namespace, machines, (machine, id, recipe, contactKelvin) -> {});
+        this(output, namespace, machines, (machine, id, recipe, contactKelvin) -> {}, Reactions.CATALOG);
     }
 
     public GTRecipeTypeEntry machine(ChemicalProcess machine) {

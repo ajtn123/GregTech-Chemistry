@@ -16,7 +16,6 @@ import static cc.aoii.chemistry.material.InorganicCompounds.*;
 import static cc.aoii.chemistry.material.OrganicCompounds.*;
 import static cc.aoii.chemistry.material.Polymers.*;
 import static cc.aoii.chemistry.material.Solutions.*;
-import static cc.aoii.chemistry.reaction.Reactions.CATALOG;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 
@@ -36,7 +35,7 @@ public final class Electroplating {
     public static void register(RecipeBook book, Inputs inputs) {
         var machine = book.machine(ChemicalProcess.ELECTROPLATING);
         if (machine == null) return;
-        for (var program : CATALOG.electrodes()) {
+        for (var program : book.catalog().electrodes()) {
             if (program.requiresPack() && inputs == null) continue;
             var recipe = book.recipe(machine, program.path())
                     .addData(HalfReaction.KEY, HalfReaction.encode(program.transfer()))
