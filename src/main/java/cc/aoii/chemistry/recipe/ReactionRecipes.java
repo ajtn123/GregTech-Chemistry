@@ -90,6 +90,7 @@ public final class ReactionRecipes {
             case DEHYDRATOR -> book.machine(ChemicalProcess.DEHYDRATOR);
             case VACUUM_DRYER -> book.machine(ChemicalProcess.VACUUM_DRYING);
             case CRYSTALLIZER -> book.machine(ChemicalProcess.CRYSTALLIZATION);
+            case FUEL_REFINERY -> book.machine(ChemicalProcess.FUEL_REFINING);
             case FLOTATION_CELL -> book.machine(ChemicalProcess.FLOTATING_BENEFICIATION);
             case EVAPORATION_PLANT -> book.machine(ChemicalProcess.EVAPORATION);
             case RETORT -> ProcessMachines.RETORT;

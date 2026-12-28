@@ -37,7 +37,7 @@ public final class ReactionCatalog {
         FLUID_HEATER, DEHYDRATOR, VACUUM_DRYER, CRYSTALLIZER, FLOTATION_CELL, EVAPORATION_PLANT,
         SIFTER, CHEMICAL_BATH, THERMAL_CENTRIFUGE,
         ELECTROMAGNETIC_SEPARATOR, CRACKER, DIGESTION, DISSOLUTION, RARE_EARTH_CENTRIFUGE, POLYMERIZER, SOLIDIFIER,
-        DESULFURIZER, PETROCHEMICAL_PLANT, STEAM_CRACKER, ARC_GENERATOR,
+        DESULFURIZER, PETROCHEMICAL_PLANT, FUEL_REFINERY, STEAM_CRACKER, ARC_GENERATOR,
         RETORT(new Controls(Species.Form.DUST, 1300, List.of(new Rating(1350, 300), new Rating(1600, 600)))),
         EVAPORATOR(new Controls(Species.Form.LIQUID, 390, List.of(
                 new Rating(480, 60, 140), new Rating(620, 40, 160), new Rating(750, 30, 180))));
@@ -68,14 +68,14 @@ public final class ReactionCatalog {
             return switch (this) {
                 case REACTION_FURNACE, GAS_COMPRESSOR, DEHYDRATOR, VACUUM_DRYER, CRYSTALLIZER, EVAPORATION_PLANT, ARC_GENERATOR,
                      DIGESTION, DISSOLUTION, RARE_EARTH_CENTRIFUGE, FLOTATION_CELL, POLYMERIZER,
-                     DESULFURIZER, PETROCHEMICAL_PLANT, STEAM_CRACKER -> true;
+                     DESULFURIZER, PETROCHEMICAL_PLANT, FUEL_REFINERY, STEAM_CRACKER -> true;
                 default -> false;
             };
         }
 
         private boolean needsHeat() {
             return this == BLAST_FURNACE || this == REACTION_FURNACE || this == DIGESTION ||
-                    this == VACUUM_DRYER || this == CRYSTALLIZER;
+                    this == VACUUM_DRYER || this == CRYSTALLIZER || this == FUEL_REFINERY;
         }
     }
 
@@ -84,7 +84,8 @@ public final class ReactionCatalog {
         BASE, GAS_COMPRESSION, ROASTING, BRINE, MINERAL_SEPARATION, DEHYDRATION, VACUUM_DRYING, CRYSTALLIZATION,
         FLOTATION, MIXING, HEATING, COOLING, CHEMICAL_REACTIONS, CENTRIFUGATION, DISTILLATION, FERMENTATION,
         ELECTROLYSIS, NAQUADAH, RARE_EARTH, POLYMERIZATION, PLATINUM_GROUP,
-        DESULFURIZATION, PETROCHEMISTRY, STEAM_CRACKING, CRACKING, DIGESTION_TREATMENT, DISSOLUTION_TREATMENT, CHEMICAL_BATHS;
+        DESULFURIZATION, PETROCHEMISTRY, FUEL_REFINING, STEAM_CRACKING, CRACKING,
+        DIGESTION_TREATMENT, DISSOLUTION_TREATMENT, CHEMICAL_BATHS;
 
         public Route run(Equipment machine, String path, int ticks, int euPerTick) {
             return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0,
@@ -314,6 +315,8 @@ public final class ReactionCatalog {
                 case DEHYDRATOR -> validateSlots(batch, route, 2, 6, 2, 2);
                 case VACUUM_DRYER -> validateSlots(batch, route, 0, 9, 1, 2);
                 case CRYSTALLIZER -> validateSlots(batch, route, 3, 1, 2, 0);
+                case FUEL_REFINERY -> validateSlots(batch, route, 3, 0, 6, 1);
+                case FLUID_HEATER -> validateSlots(batch, route, 1, 0, 1, 1);
                 case FLOTATION_CELL -> validateSlots(batch, route, 2, 0, 2, 1);
                 case ARC_GENERATOR -> validateSlots(batch, route, 6, 1, 6, 1);
                 case CRACKER -> validateSlots(batch, route, 1, 0, 2, 2);

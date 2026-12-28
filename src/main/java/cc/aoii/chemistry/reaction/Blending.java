@@ -111,7 +111,7 @@ final class Blending {
                 MIXING.run(MIXER, "kelp_slurry", 600, 30));
     }
 
-    private static Formulation blend(String note, Portion product, Portion... feeds) {
+    static Formulation blend(String note, Portion product, Portion... feeds) {
         return new Formulation(note, amounts(feeds), amounts(product));
     }
 }

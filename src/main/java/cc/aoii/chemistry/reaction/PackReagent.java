@@ -22,6 +22,14 @@ public enum PackReagent {
     SOUL_CRYSTAL,
     SOUL_SHELF,
     ECHO_GRASS,
+    GOLD_ALGAE,
+    STELLAR_ENERGY_ROCKET_FUEL,
+    HYPER_FUEL_1,
+    CONCENTRATION_MIXING_HYPER_FUEL_1,
+    CONCENTRATION_MIXING_HYPER_FUEL_2,
+    DIMENSIONALLY_TRANSCENDENT_PROSAIC_CATALYST,
+    STARMETAL,
+    DRACONIUM,
     TRINIUM_COMPOUND,
     RAW_ALUMINUM,
     METAL_COMPOUND_PARTICLES,
@@ -108,6 +116,10 @@ public enum PackReagent {
 
         Species dust(PackReagent key) {
             return Species.stream(id(key), Species.Form.DUST);
+        }
+
+        Species liquid(PackReagent key) {
+            return Species.stream(id(key), Species.Form.LIQUID);
         }
 
         Species item(PackReagent key) {

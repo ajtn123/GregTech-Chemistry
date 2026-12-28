@@ -37,6 +37,8 @@ public final class Reactions {
         CeramicReactions.pack(catalog, keys);
         BoardReactions.pack(catalog, keys);
         CrystalReactions.pack(catalog, keys);
+        FuelBlends.pack(catalog, keys);
+        PhaseChanges.pack(catalog, keys);
         FlotationFeed.pack(catalog, keys, treatments);
         DryingReactions.pack(catalog, keys);
         IndustrialCentrifuges.pack(catalog, keys);
@@ -74,6 +76,7 @@ public final class Reactions {
         AromaticReactions.register(catalog);
         new Fractionation(catalog).register();
         Blending.register(catalog);
+        FuelBlends.register(catalog);
         new PowderBlends(catalog).register();
         new IndustrialSalts(catalog).register();
         new FurnaceCompounds(catalog).register();

@@ -3,6 +3,7 @@
 package cc.aoii.chemistry.machine.structure;
 
 import cc.aoii.chemistry.machine.ChemicalEquipment;
+import cc.aoii.chemistry.machine.RefiningSections;
 import cc.aoii.chemistry.machine.structure.PlantParts.Ability;
 import cc.aoii.chemistry.machine.structure.PlantParts.Alloy;
 import cc.aoii.chemistry.machine.structure.PlantParts.Casing;
@@ -295,7 +296,9 @@ final class RefineryStructures {
                 .where('U', blocks(GTBlocks.CASING_STAINLESS_CLEAN.get()))
                 .where('V', blocks(ChemicalEquipment.Casing.CALCIUM_OXIDE_CERAMIC_ANTI_METAL_CORROSION_MECHANICAL_BLOCK.entry.get()))
                 .where('W', blocks(parts.casing(Casing.INDUSTRIAL_FRAMELESS_GLASS)))
-                .where('X', blocks(GCYMBlocks.ELECTROLYTIC_CELL.get()))
+                .where('X', blocks(GCYMBlocks.ELECTROLYTIC_CELL.get())
+                        .setMinGlobalLimited(RefiningSections.BANK, RefiningSections.BANK)
+                        .or(blocks(GTBlocks.CASING_STAINLESS_CLEAN.get())))
                 .where('Y', abilities(MUFFLER))
                 .where('Z', blocks(parts.casing(Casing.OXIDATION_RESISTANT_HASTELLOY_N_MECHANICAL_CASING)))
                 .where('[', heatingCoils())

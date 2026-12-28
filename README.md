@@ -437,6 +437,41 @@ coolant with 750 mB of polychlorinated biphenyl to make a bucket of PCB coolant.
 installations use this preparation. For iodine, use brine or start the slurry line with eight
 dried kelp and a bucket of water.
 
+## Refining fuel
+
+The [Fuel Refining Complex](src/main/java/cc/aoii/chemistry/reaction/FuelBlends.java) takes
+up to six different fluid inputs. One bank of 42 Electrolytic Cells can run every grade
+that the coils and voltage support. Fill unused cell positions with Clean Stainless Steel
+Casings. Each additional complete bank doubles capacity. All 168 cells restore full coil
+parallelism. The optional extension accepts a Thread Hatch to run different recipes together.
+If a repair reduces heat or parallel capacity below what a paid batch needs, the batch waits.
+
+| Grade | Circuit | Minimum K | Output per charge |
+| --- | ---: | ---: | ---: |
+| Cetane-boosted diesel from biodiesel | — | 3,600 | 14,000 mB |
+| Cetane-boosted diesel from refinery cuts | — | 4,800 | 18,000 mB |
+| Standard rocket fuel | 1 | 5,200 | 36,000 mB |
+| RP-1 rocket fuel with Coal Gas | 2 | 6,300 | 4,000 mB |
+| High-octane gasoline | — | 6,800 | 50,000 mB |
+| Dense hydrazine fuel mixture | 3 | 7,400 | 8,000 mB |
+| CN3H7O3 rocket fuel | 4 | 8,200 | 4,000 mB |
+| H8N4C2O4 rocket fuel with chlorine | 2 | 9,000 | 12,000 mB |
+| Cryogenic fuel | — | 11,800 | 8,000 mB |
+| Hyper Fuel I | — | 12,400 | 3,000 mB |
+| Stellar Energy Rocket Fuel | — | 14,400 | 40,000 mB |
+| Concentrated Mixed Hyper Fuel II | — | 18,800 | 1,000 mB |
+
+The first eight grades also run in the standalone Heated Reactor. The last four belong to
+the pack. The Mixer can make 1,000 mB of cryogenic fuel from 16 Blue Ice, 1,000 mB of boosted
+diesel and 1,000 mB of Explosive Hydrazine. The refinery uses eight Blue Ice, carbon,
+hydrogen, oxygen, nitrogen and two refinery cuts for eight times the output.
+
+For [fluid heating](src/main/java/cc/aoii/chemistry/reaction/PhaseChanges.java), leave 36 tiny
+Rhenium dusts in the heater for azafullerene. Its 100 mB charge needs a cleanroom.
+Sterilizing growth medium requires a sterile cleanroom. The Fire Water process consumes
+one tiny Blaze dust per bucket of Hootch. In the pack, four Gold Algae turn a bucket of
+coolant into Cloud Seed. Heating 1,000 mB of clean bedrock solution supplies ten 100 mB baths.
+
 ## Refining oil
 
 Distill one of four crude oils to collect sour heavy fuel, sour light fuel, sour naphtha and
@@ -972,11 +1007,11 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The pack catalog covers 1,188 transformations on 1,235 complete routes before native GT8 copies.
-These include 561 equation routes, 165 formulations, 504 recoveries and five isotope selections.
+The pack catalog covers 1,206 transformations on 1,253 complete routes before native GT8 copies.
+These include 562 equation routes, 182 formulations, 504 recoveries and five isotope selections.
 The [recipe book](src/main/java/cc/aoii/chemistry/recipe/RecipeBook.java) selects the standalone
-catalog by default. Core adds 132 routes to the 1,103 common entries through `Reactions.withPackMaterials`
-using 75 registered material and item keys, two of them optional. The shared entries, including
+catalog by default. Core adds 139 routes to the 1,114 common entries through `Reactions.withPackMaterials`
+using 83 registered material and item keys, two of them optional. The shared entries, including
 sand, bone meal and sphalerite, retain the same quantities in both catalogs. The 17 resin
 carriers have separate engraving recipes for each installation. Another 21 electrode templates
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two
