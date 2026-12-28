@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "gregtech_chemistry:item/activated_carbon_filter_mesh"
+  }
+}

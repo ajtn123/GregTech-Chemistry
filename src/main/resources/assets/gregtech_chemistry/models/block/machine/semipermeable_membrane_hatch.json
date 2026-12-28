@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "gtceu:machine",
+  "machine": "gregtech_chemistry:semipermeable_membrane_hatch",
+  "replaceable_textures": [
+    "bottom",
+    "top",
+    "side"
+  ],
+  "variants": {
+    "": {
+      "model": "gregtech_chemistry:block/machine/semipermeable_membrane_hatch/part_0"
+    }
+  }
+}

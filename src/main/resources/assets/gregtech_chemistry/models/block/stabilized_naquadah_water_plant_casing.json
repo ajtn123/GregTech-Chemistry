@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "gregtech_chemistry:block/stabilized_naquadah_water_plant_casing_top",
+    "side": "gregtech_chemistry:block/stabilized_naquadah_water_plant_casing"
+  }
+}

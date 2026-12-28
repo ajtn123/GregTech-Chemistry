@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "gregtech_chemistry:plasma_heater_casing"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "gregtech_chemistry:blocks/plasma_heater_casing"
+}

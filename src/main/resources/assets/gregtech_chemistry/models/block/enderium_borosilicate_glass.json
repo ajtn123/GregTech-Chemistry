@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "gregtech_chemistry:block/enderium_borosilicate_glass"
+  },
+  "render_type": "minecraft:cutout"
+}

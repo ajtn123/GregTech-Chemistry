@@ -1,5 +1,5 @@
 {
   "textures": {
-    "particle": "gtceu:block/material_sets/dull/liquid"
+    "particle": "gregtech_chemistry:block/fluid/cloud_seed_still"
   }
 }

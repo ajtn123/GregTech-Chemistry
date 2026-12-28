@@ -2,7 +2,10 @@
 // Adapted for GT8 from GTOCore 4c4e354d (GregTech Odyssey contributors). See NOTICE.md.
 package cc.aoii.chemistry.machine;
 
+import cc.aoii.chemistry.Chemistry;
+import cc.aoii.chemistry.recipe.StandaloneProcessing;
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.common.data.GTCreativeModeTabs;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.entry.ItemEntry;
@@ -16,24 +19,40 @@ import net.minecraft.world.level.block.TransparentBlock;
 import java.util.Locale;
 import java.util.function.Supplier;
 
-/**
- * Components for the process-specific multiblocks. Use the controller owner's registry for names, tabs and
- * artwork. GT-only installations build the smaller plants out of standard GT parts.
- */
+/** The same entries supply standalone plants and pack structures. */
 public final class ChemicalEquipment {
+    static final GTRegistrate OWNER = GTRegistrate.create(Chemistry.ID);
+
     private ChemicalEquipment() {}
+
+    public static void register(boolean standalone) {
+        var tab = OWNER.defaultCreativeTab("equipment", builder -> builder
+                .title(net.minecraft.network.chat.Component.translatable("itemGroup.gregtech_chemistry.equipment"))
+                .icon(() -> Component.CATALYST_BASE.entry.asStack())
+                .displayItems(new GTCreativeModeTabs.RegistrateDisplayItemsGenerator("equipment", OWNER)))
+                .register();
+        OWNER.creativeModeTab(tab);
+        Casing.values();
+        Glass.values();
+        Component.values();
+        ChemicalHatches.register();
+        if (standalone) StandaloneProcessing.register();
+        OWNER.resetCreativeModeTab();
+    }
 
     public enum Casing {
         CALCIUM_OXIDE_CERAMIC_ANTI_METAL_CORROSION_MECHANICAL_BLOCK,
         CHEMICAL_CORROSION_RESISTANT_PIPE_CASING,
         COMPRESSOR_PIPE_CASING,
         FLOCCULATION_CASING,
+        FLOTATION_CELL,
         HIGH_ENERGY_ULTRAVIOLET_EMITTER_CASING,
         HIGH_PRESSURE_GAS_STORAGE_TANKS_CASING,
         HIGH_PRESSURE_PIPE_CASING,
         HIGH_PRESSURE_RESISTANT_CASING,
         INERT_NEUTRALIZATION_WATER_PLANT_CASING,
         MC_NYLON_TENSILE_MECHANICAL_SHELL,
+        NAQUADAH_REINFORCED_PLANT_CASING,
         OIL_GAS_TRANSPORTATION_PIPE_CASING,
         OZONE_CASING,
         PBI_RADIATION_RESISTANT_MECHANICAL_ENCLOSURE,
@@ -49,8 +68,10 @@ public final class ChemicalEquipment {
         STAINLESS_EVAPORATION_CASING,
         STERILE_WATER_PLANT_CASING;
 
-        public BlockEntry<Block> register(GTRegistrate owner) {
-            return owner.block(name().toLowerCase(Locale.ROOT), Block::new)
+        public final BlockEntry<Block> entry;
+
+        Casing() {
+            entry = OWNER.block(name().toLowerCase(Locale.ROOT), Block::new)
                     .initialProperties(() -> Blocks.IRON_BLOCK)
                     .properties(p -> p.isValidSpawn((s, level, pos, entity) -> false))
                     .item(BlockItem::new).build().register();
@@ -72,19 +93,20 @@ public final class ChemicalEquipment {
         COSMIC_NEUTRONIUM_BOROSILICATE_GLASS(GTValues.MAX),
         CHEMICAL_GRADE_GLASS(-1);
 
-        private final int tier;
+        public final int tier;
+        public final BlockEntry<TransparentBlock> entry;
 
         Glass(int tier) {
             this.tier = tier;
-        }
-
-        public BlockEntry<TransparentBlock> register(GTRegistrate owner, Int2ObjectMap<Supplier<?>> tiers) {
-            var pane = owner.block(name().toLowerCase(Locale.ROOT), TransparentBlock::new)
+            entry = OWNER.block(name().toLowerCase(Locale.ROOT), TransparentBlock::new)
                     .initialProperties(() -> Blocks.GLASS)
                     .properties(p -> p.isValidSpawn((s, level, pos, entity) -> false))
                     .item(BlockItem::new).build().register();
-            if (tier >= 0) tiers.put(tier, pane);
-            return pane;
+        }
+
+        public BlockEntry<TransparentBlock> bind(Int2ObjectMap<Supplier<?>> tiers) {
+            if (tier >= 0) tiers.put(tier, entry);
+            return entry;
         }
     }
 
@@ -104,8 +126,10 @@ public final class ChemicalEquipment {
         UNALIGNED_QUARK_RELEASING_CATALYST,
         UP_QUARK_RELEASING_CATALYST;
 
-        public ItemEntry<Item> register(GTRegistrate owner) {
-            return owner.item(name().toLowerCase(Locale.ROOT), Item::new).register();
+        public final ItemEntry<Item> entry;
+
+        Component() {
+            entry = OWNER.item(name().toLowerCase(Locale.ROOT), Item::new).register();
         }
     }
 }

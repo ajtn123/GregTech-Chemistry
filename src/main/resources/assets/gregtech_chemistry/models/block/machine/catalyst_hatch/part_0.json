@@ -1,0 +1,9 @@
+{
+  "parent": "gtceu:block/overlay/front",
+  "textures": {
+    "bottom": "gtceu:block/casings/voltage/mv/bottom",
+    "side": "gtceu:block/casings/voltage/mv/side",
+    "top": "gtceu:block/casings/voltage/mv/top",
+    "overlay": "gregtech_chemistry:block/parts/catalyst_hatch"
+  }
+}

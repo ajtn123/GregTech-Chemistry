@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "gregtech_chemistry:stabilized_naquadah_water_plant_casing"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "gregtech_chemistry:blocks/stabilized_naquadah_water_plant_casing"
+}

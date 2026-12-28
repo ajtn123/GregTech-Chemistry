@@ -1,7 +1,7 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "gtceu:item/mv_input_bus",
+    "model": "gregtech_chemistry:item/catalyst_hatch",
     "tints": [
       {
         "type": "gtceu:item_tint",

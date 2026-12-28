@@ -31,7 +31,7 @@ public final class ChemicalMaterials {
     public static final MaterialRegistryEntry CLOUD_SEED_CONCENTRATED = liquid("cloud_seed_concentrated", 0x7896cb,
             industrial("cloud_seed_concentrated").density(1000).viscosity(1200));
     public static final MaterialRegistryEntry CRYO_FUEL = liquid("cryo_fuel", 0x93e9ff,
-            coolant("cryo_fuel").temperature(90).density(800).viscosity(500));
+            industrial("cryo_fuel").temperature(90).density(800).viscosity(500));
 
     private ChemicalMaterials() {}
 
@@ -79,29 +79,19 @@ public final class ChemicalMaterials {
     }
 
     private static FluidBuilder thermal(boolean hot) {
-        return coolant(hot ? "blazing_pyrotheum" : "gelid_cryotheum")
+        return industrial(hot ? "blazing_pyrotheum" : "gelid_cryotheum")
                 .block((fluid, props) -> new ThermalLiquidBlock(fluid, props, hot))
                 .flow(3, 100).typeProperties(p -> p.fallDistanceModifier(0).motionScale(0.014));
     }
 
-    // Core supplies its licensed artwork separately. Standalone installations use GT material sprites.
-    private static FluidBuilder coolant(String name) {
-        String path = "block/fluid/" + name;
-        return textured("gtoceum_core", path, path + "_flow").block().flow(5, 100);
-    }
-
     private static FluidBuilder industrial(String name) {
-        String path = "block/fluid/fluid_" + name;
-        return textured("gtoceum_core", path + "_still", path + "_flowing").block().flow(5, 100);
+        String path = "block/fluid/" + name;
+        return textured(Chemistry.ID, path + "_still", path + "_flow").block().flow(5, 100);
     }
 
     private static FluidBuilder textured(String mod, String still, String flowing) {
-        var fluid = new FluidBuilder();
-        if (loaded(mod)) {
-            fluid.sprites(Identifier.fromNamespaceAndPath(mod, still),
-                    Identifier.fromNamespaceAndPath(mod, flowing)).disableColor();
-        }
-        return fluid;
+        return new FluidBuilder().sprites(Identifier.fromNamespaceAndPath(mod, still),
+                Identifier.fromNamespaceAndPath(mod, flowing)).disableColor();
     }
 
     private static boolean loaded(String mod) {

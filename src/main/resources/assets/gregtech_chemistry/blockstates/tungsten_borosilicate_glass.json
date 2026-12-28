@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "gregtech_chemistry:block/tungsten_borosilicate_glass"
+    }
+  }
+}

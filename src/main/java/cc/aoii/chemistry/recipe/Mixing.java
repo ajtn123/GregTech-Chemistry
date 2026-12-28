@@ -2,12 +2,15 @@
 // Adapted for GT8 from GTOCore 4c4e354d (GregTech Odyssey contributors). See NOTICE.md.
 package cc.aoii.chemistry.recipe;
 
-import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
 import cc.aoii.chemistry.fluid.ChemicalPhases;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
+import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
@@ -29,6 +32,7 @@ public final class Mixing {
     private Mixing() {}
 
     public static void register(RecipeBook book) {
+        reactions(book);
         book.recipe(MIXER_RECIPES, "absolute_ethanol")
                 .inputFluids(Ethanol, 1000)
                 .inputItems(TagPrefix.dust, ZeoliteSievingPellets)
@@ -363,6 +367,121 @@ public final class Mixing {
                 .outputFluids(Cerium4Sulfate.getFluid(1000))
                 .EUt(30)
                 .duration(30)
+                .save(book.output());
+    }
+
+    private static void reactions(RecipeBook book) {
+        book.recipe(MIXER_RECIPES, "tin_alloy")
+                .inputItems(TagPrefix.dust, GTMaterials.Iron)
+                .inputFluids(GTMaterials.Tin, 144)
+                .outputFluids(GTMaterials.TinAlloy.getFluid(288))
+                .EUt(30)
+                .duration(200)
+                .save(book.output());
+        book.recipe(MIXER_RECIPES, "rooted_dirt")
+                .chancedInput(new ItemStack(Blocks.MOSS_CARPET.asItem()), 1000)
+                .inputItems(Blocks.DIRT.asItem())
+                .outputItems(Blocks.ROOTED_DIRT.asItem())
+                .EUt(16)
+                .duration(200)
+                .save(book.output());
+    }
+
+    public interface Inputs {
+        MaterialRegistryEntry animalCells();
+        MaterialRegistryEntry bacterialGrowthMedium();
+        MaterialRegistryEntry bloodCells();
+        MaterialRegistryEntry fluorite();
+        MaterialRegistryEntry highEnergyMixture();
+        Item micaBasedPulp();
+        Item protonatedFullereneSievingMatrix();
+        Item saturatedFullereneSievingMatrix();
+        Item scrap();
+        MaterialRegistryEntry taranium();
+        MaterialRegistryEntry triniumCompoundFront();
+        MaterialRegistryEntry tungstenBoronMixture();
+    }
+
+    public static void register(RecipeBook book, Inputs inputs) {
+        register(book);
+        book.recipe(MIXER_RECIPES, "mica_based_pulp")
+                .inputItems(TagPrefix.dust, GTMaterials.Mica, 3)
+                .inputItems(TagPrefix.dust, GTMaterials.RawRubber, 2)
+                .outputItems(inputs.micaBasedPulp(), 5)
+                .EUt(8)
+                .duration(300)
+                .save(book.output());
+        book.recipe(MIXER_RECIPES, "high_energy_mixture_dust")
+                .inputItems(TagPrefix.dust, GTMaterials.Glowstone, 4)
+                .inputItems(TagPrefix.dust, GTMaterials.Redstone, 2)
+                .inputItems(TagPrefix.dust, GTMaterials.Aluminium)
+                .circuitMeta(3)
+                .outputItems(TagPrefix.dust, inputs.highEnergyMixture(), 4)
+                .EUt(480)
+                .duration(600)
+                .save(book.output());
+        book.recipe(MIXER_RECIPES, "fertilizer_")
+                .inputItems(GTItems.FERTILIZER)
+                .inputItems(inputs.scrap(), 2)
+                .outputItems(GTItems.FERTILIZER, 2)
+                .EUt(480)
+                .duration(40)
+                .save(book.output());
+        book.recipe(MIXER_RECIPES, "molten_calcium_salts")
+                .inputItems(TagPrefix.dust, GTMaterials.Calcium)
+                .inputFluids(inputs.fluorite(), 432)
+                .outputFluids(MoltenCalciumSalts.getFluid(1000))
+                .EUt(30)
+                .duration(160)
+                .save(book.output());
+        book.recipe(MIXER_RECIPES, "enriched_xenoxene")
+                .inputItems(TagPrefix.dust, inputs.taranium())
+                .inputFluids(PurifiedXenoxene, 10000)
+                .inputFluids(RadoxGas, 100)
+                .outputFluids(EnrichedXenoxene.getFluid(10000))
+                .EUt(491520)
+                .duration(600)
+                .save(book.output());
+        book.recipe(MIXER_RECIPES, "actinium_trinium_hydroxides_dust")
+                .inputItems(TagPrefix.dust, ActiniumTriniumHydroxides, 58)
+                .inputItems(TagPrefix.dust, GTMaterials.Radium, 6)
+                .inputItems(inputs.protonatedFullereneSievingMatrix())
+                .inputFluids(GTMaterials.Water, 2000)
+                .outputItems(inputs.saturatedFullereneSievingMatrix())
+                .outputFluids(ActiniumRadiumHydroxideSolution.getFluid(2000))
+                .EUt(245760)
+                .duration(210)
+                .save(book.output());
+        book.recipe(MIXER_RECIPES, "tungsten_boron_mixture_dust")
+                .inputItems(TagPrefix.dust, GTMaterials.Tungsten)
+                .inputItems(TagPrefix.dust, GTMaterials.Boron, 4)
+                .circuitMeta(2)
+                .outputItems(TagPrefix.dust, inputs.tungstenBoronMixture())
+                .EUt(480)
+                .duration(100)
+                .save(book.output());
+        book.recipe(MIXER_RECIPES, "bacterial_growth_medium")
+                .inputFluids(GTMaterials.DistilledWater, 1000)
+                .inputFluids(inputs.bloodCells(), 1000)
+                .outputFluids(inputs.bacterialGrowthMedium().getFluid(1000))
+                .EUt(120)
+                .duration(100)
+                .cleanroom(CleanroomType.STERILE_CLEANROOM)
+                .save(book.output());
+        book.recipe(MIXER_RECIPES, "animal_cells")
+                .inputItems(TagPrefix.dust, GTMaterials.Meat, 2)
+                .inputFluids(GTMaterials.DistilledWater, 1000)
+                .outputFluids(inputs.animalCells().getFluid(1000))
+                .EUt(480)
+                .duration(100)
+                .cleanroom(CleanroomType.STERILE_CLEANROOM)
+                .save(book.output());
+        book.recipe(MIXER_RECIPES, "trinium_compound_front")
+                .inputFluids(ActiniumRadiumHydroxideSolution, 1000)
+                .inputFluids(ResidualTriniiteSolution, 2000)
+                .outputFluids(inputs.triniumCompoundFront().getFluid(3000))
+                .EUt(1920)
+                .duration(800)
                 .save(book.output());
     }
 }

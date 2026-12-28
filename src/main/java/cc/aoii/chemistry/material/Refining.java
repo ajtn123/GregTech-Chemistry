@@ -288,4 +288,15 @@ public final class Refining {
             .color(0x2a2c28)
             .iconSet(DULL)
             .flags(FLUID_TIER_EXCLUSIVE));
+
+    public static final MaterialRegistryEntry PlatinumMetal = OWNER.material("platinum_metal",
+            b -> b.dust().iconSet(LIGNITE).color(0xfff4ba).secondaryColor(0x8d8d71)
+            .components(Platinum, 1).flags(DISABLE_DECOMPOSITION));
+
+    public static final MaterialRegistryEntry PalladiumMetal = OWNER.material("palladium_metal",
+            b -> b.dust().iconSet(LIGNITE).color(0xbd92b5).secondaryColor(0x535b14)
+            .components(Palladium, 1).flags(DISABLE_DECOMPOSITION));
+
+    public static final MaterialRegistryEntry NaquadahOxideMixture = OWNER.material("naquadah_oxide_mixture",
+            b -> b.dust().iconSet(LIGNITE).color(0x000a1b));
 }

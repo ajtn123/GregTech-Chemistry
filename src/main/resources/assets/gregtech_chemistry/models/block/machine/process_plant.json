@@ -1,0 +1,22 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "gtceu:machine",
+  "machine": "gregtech_chemistry:process_plant",
+  "texture_overrides": {
+    "all": "gtceu:block/casings/solid/machine_casing_inert_ptfe"
+  },
+  "variants": {
+    "recipe_logic_status=idle": {
+      "model": "gtceu:block/machine/large_chemical_reactor/part_0"
+    },
+    "recipe_logic_status=working": {
+      "model": "gtceu:block/machine/large_chemical_reactor/part_1"
+    },
+    "recipe_logic_status=waiting": {
+      "model": "gtceu:block/machine/large_chemical_reactor/part_2"
+    },
+    "recipe_logic_status=suspend": {
+      "model": "gtceu:block/machine/large_chemical_reactor/part_3"
+    }
+  }
+}

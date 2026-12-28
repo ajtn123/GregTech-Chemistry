@@ -74,4 +74,12 @@ public final class Catalysts {
             .flags(GENERATE_CATALYST)
             .iconSet(DULL)
             .formula("FeSO4"));
+
+    public static final MaterialRegistryEntry TS1 = OWNER.material("titanium_silicalite_1",
+            b -> b.dust().color(0xc489de).flags(GENERATE_CATALYST)
+            .formula("(Si1−xTix)O2"));
+
+    public static final MaterialRegistryEntry OleflexCatalyst = OWNER.material("oleflex_catalyst",
+            b -> b.dust().color(0xb69657).flags(GENERATE_CATALYST)
+            .formula("Pt–Sn/Al2O3"));
 }

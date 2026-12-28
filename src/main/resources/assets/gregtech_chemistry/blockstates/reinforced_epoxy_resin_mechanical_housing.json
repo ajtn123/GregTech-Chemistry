@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "gregtech_chemistry:block/reinforced_epoxy_resin_mechanical_housing"
+    }
+  }
+}

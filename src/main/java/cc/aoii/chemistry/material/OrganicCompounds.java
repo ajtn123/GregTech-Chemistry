@@ -1343,4 +1343,19 @@ public final class OrganicCompounds {
             .secondaryColor(0x2d3c2e)
             .iconSet(DULL)
             .formula("C10H8N2"));
+
+    public static final MaterialRegistryEntry Isobutylene = OWNER.material("isobutylene",
+            b -> b.gas().color(0xc1a87e).components(Carbon, 4, Hydrogen, 8));
+
+    public static final MaterialRegistryEntry Diisobutylphosphine = OWNER.material("diisobutylphosphine",
+            b -> b.liquid().color(0x78af4d).formula("(C4H9)2PH"));
+
+    public static final MaterialRegistryEntry PropyleneOxide = OWNER.material("propylene_oxide",
+            b -> b.liquid().color(0xd87470).formula("C3H6O"));
+
+    public static final MaterialRegistryEntry PropyleneGlycol = OWNER.material("propylene_glycol",
+            b -> b.liquid().color(0xc385a4).formula("C3H8O2"));
+
+    public static final MaterialRegistryEntry LacticAcid = OWNER.material("lactic_acid",
+            b -> b.liquid().color(0xfffadd).formula("C3H6O3"));
 }

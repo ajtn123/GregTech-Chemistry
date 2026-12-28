@@ -1,0 +1,6 @@
+{
+  "parent": "gregtech_chemistry:block/machine/process_plant",
+  "textures": {
+    "particle": "gtceu:block/casings/solid/machine_casing_inert_ptfe"
+  }
+}

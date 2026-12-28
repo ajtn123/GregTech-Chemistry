@@ -1,7 +1,7 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "gtceu:item/large_chemical_reactor",
+    "model": "gregtech_chemistry:item/process_plant",
     "tints": [
       {
         "type": "gtceu:item_tint",

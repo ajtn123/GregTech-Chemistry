@@ -586,4 +586,23 @@ public final class IndustrialMixtures {
             .color(0xefe8ef)
             .secondaryColor(0x2d3c2e)
             .iconSet(DULL));
+
+    public static final MaterialRegistryEntry SuperP = OWNER.material("super_p",
+            b -> b.dust().color(0x262932).formula("C"));
+
+    public static final MaterialRegistryEntry AcetyleneBlack = OWNER.material("acetylene_black",
+            b -> b.dust().color(0x181925).formula("C"));
+
+    public static final MaterialRegistryEntry SOGraphite = OWNER.material("so_graphite",
+            b -> b.dust().color(0x707886).formula("C"));
+
+    public static final MaterialRegistryEntry CrudeDiisobutylphosphine = OWNER.material("crude_diisobutylphosphine",
+            b -> b.liquid().color(0x727948));
+
+    public static final MaterialRegistryEntry GTOExclusiveColaLacticAcid =
+            OWNER.material("gto_exclusive_cola_lactic_acid",
+            b -> b.liquid().color(0xefe8d2).formula("C3H6O3"));
+
+    public static final MaterialRegistryEntry GoldenAppleFlavoring = OWNER.material("golden_apple_flavoring",
+            b -> b.liquid().color(0xffcc79));
 }

@@ -1,0 +1,22 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "gtceu:machine",
+  "machine": "gregtech_chemistry:heated_reactor",
+  "texture_overrides": {
+    "all": "gtceu:block/casings/solid/machine_casing_heatproof"
+  },
+  "variants": {
+    "recipe_logic_status=idle": {
+      "model": "gtceu:block/machine/electric_blast_furnace/part_0"
+    },
+    "recipe_logic_status=working": {
+      "model": "gtceu:block/machine/electric_blast_furnace/part_1"
+    },
+    "recipe_logic_status=waiting": {
+      "model": "gtceu:block/machine/electric_blast_furnace/part_2"
+    },
+    "recipe_logic_status=suspend": {
+      "model": "gtceu:block/machine/electric_blast_furnace/part_3"
+    }
+  }
+}

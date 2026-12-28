@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "gregtech_chemistry:block/pvc_plastic_mechanical_housing"
+    }
+  }
+}

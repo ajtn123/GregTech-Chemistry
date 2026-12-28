@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "gregtech_chemistry:block/peek_wear_resistant_mechanical_housing"
+    }
+  }
+}

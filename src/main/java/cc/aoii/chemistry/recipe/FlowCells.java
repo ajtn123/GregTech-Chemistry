@@ -7,13 +7,29 @@ import cc.aoii.chemistry.electrochemistry.HalfReaction;
 import cc.aoii.chemistry.electrochemistry.IonAmount;
 import cc.aoii.chemistry.electrochemistry.Ions;
 import cc.aoii.chemistry.fluid.ChemicalPhases;
+import cc.aoii.chemistry.machine.ProcessLimits;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
+
+import static cc.aoii.chemistry.material.Electrolytes.*;
+import static com.gregtechceu.gtceu.api.GTValues.*;
 
 /** Charge uses a one-millibucket template scaled by the counter-reaction. Discharge recovers 95% of the fluid. */
 public final class FlowCells {
     private FlowCells() {}
+
+    /** EU per millibucket. Packs may append their own late-game electrolytes. */
+    public static Map<MaterialRegistryEntry, Long> electrolytes() {
+        var values = new LinkedHashMap<MaterialRegistryEntry, Long>();
+        values.put(IronChromiumRedoxFlowBatteryElectrolyte, V[UEV] / 50);
+        values.put(VanadiumRedoxFlowBatteryElectrolyte, V[UIV] * 3 / 50);
+        values.put(ZincIodideFlowBatteryElectrolyte, V[UXV] * 9 / 50);
+        values.put(OrganicMoleculeRedoxFlowBatteryElectrolyte, V[OpV] * 20 / 50);
+        values.put(SuperconductingIonRedoxFlowBatteryElectrolyte, V[MAX] * 80 / 50);
+        return values;
+    }
 
     public static void register(RecipeBook book, String energyKey, Map<MaterialRegistryEntry, Long> densities) {
         var absorb = book.machine(ChemicalProcess.FUEL_CELL_ENERGY_ABSORPTION);
@@ -37,7 +53,6 @@ public final class FlowCells {
     }
 
     public static long dischargeLimit(long voltage, long rate, int membraneLimit, int uses) {
-        if (voltage <= 0 || rate <= 0) return 0;
-        return Math.min(voltage / rate, Math.min(membraneLimit, uses));
+        return ProcessLimits.discharge(voltage, rate, membraneLimit, uses);
     }
 }

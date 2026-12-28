@@ -2,9 +2,11 @@
 // Adapted for GT8 from GTOCore 4c4e354d (GregTech Odyssey contributors). See NOTICE.md.
 package cc.aoii.chemistry.recipe;
 
-import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
+import net.minecraft.world.item.Item;
 
 import static cc.aoii.chemistry.material.IndustrialMixtures.*;
 import static cc.aoii.chemistry.material.InorganicCompounds.*;
@@ -149,6 +151,41 @@ public final class Dehydration {
                     .outputFluids(DiethylEther.getFluid(1000))
                     .EUt(750)
                     .duration(120)
+                    .save(book.output());
+        }
+    }
+
+    public interface Inputs {
+        MaterialRegistryEntry calciumOxideCeramic();
+        Item grapheneIronPlate();
+        MaterialRegistryEntry hydroxyapatiteCeramic();
+    }
+
+    public static void register(RecipeBook book, Inputs inputs) {
+        register(book);
+        var DEHYDRATOR_RECIPES = book.machine(ChemicalProcess.DEHYDRATOR);
+        if (DEHYDRATOR_RECIPES != null) {
+            book.recipe(DEHYDRATOR_RECIPES, "graphene_iron_plate")
+                    .notConsumable(TagPrefix.rodLong, GTMaterials.YttriumBariumCuprate)
+                    .inputItems(TagPrefix.dust, GTMaterials.Sodium, 3)
+                    .inputFluids(GlucoseIronSolution, 1000)
+                    .outputItems(inputs.grapheneIronPlate())
+                    .outputItems(TagPrefix.gem, GTMaterials.Salt, 6)
+                    .EUt(120)
+                    .duration(40)
+                    .save(book.output());
+            book.recipe(DEHYDRATOR_RECIPES, "hydroxyapatite_ceramic_dust")
+                    .inputItems(TagPrefix.dust, UndriedHydroxyapatite)
+                    .outputItems(TagPrefix.dust, inputs.hydroxyapatiteCeramic())
+                    .outputFluids(GTMaterials.Water.getFluid(1000))
+                    .EUt(120)
+                    .duration(10)
+                    .save(book.output());
+            book.recipe(DEHYDRATOR_RECIPES, "calcium_oxide_ceramic_dust")
+                    .inputItems(TagPrefix.dust, GTMaterials.Quicklime, 2)
+                    .outputItems(TagPrefix.dust, inputs.calciumOxideCeramic())
+                    .EUt(1920)
+                    .duration(200)
                     .save(book.output());
         }
     }

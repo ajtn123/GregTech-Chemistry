@@ -34,6 +34,20 @@ public final class Refinery {
         return result;
     }
 
+    /** Keep the cooled feed and exactly one steam grade. A hot cycle starts after four full cycles. */
+    public static GTRecipe exchange(GTRecipe source, long runningTicks) {
+        var cap = FluidRecipeCapability.CAP;
+        var streams = source.getOutputContents(cap);
+        if (streams.size() != 3 || source.getInputContents(cap).size() != 2) return null;
+        var cycle = source.copy();
+        var products = new ArrayList<Content>(2);
+        products.add(streams.getFirst());
+        products.add(streams.get(ProcessLimits.highPressure(runningTicks) ? 2 : 1));
+        cycle.outputs.put(cap, products);
+        cycle.duration = ProcessLimits.EXCHANGE_TICKS;
+        return cycle;
+    }
+
     public static boolean canDistill(int top, int bottom) {
         return top >= 0 && bottom >= 400;
     }

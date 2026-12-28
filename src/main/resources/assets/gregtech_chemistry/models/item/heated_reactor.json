@@ -1,0 +1,6 @@
+{
+  "parent": "gregtech_chemistry:block/machine/heated_reactor",
+  "textures": {
+    "particle": "gtceu:block/casings/solid/machine_casing_heatproof"
+  }
+}

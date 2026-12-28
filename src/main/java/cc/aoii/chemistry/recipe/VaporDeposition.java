@@ -2,18 +2,20 @@
 // Adapted for GT8 from GTOCore 4c4e354d (GregTech Odyssey contributors). See NOTICE.md.
 package cc.aoii.chemistry.recipe;
 
-import static com.gregtechceu.gtceu.common.data.GTItems.*;
-import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
+import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 
+import static cc.aoii.chemistry.material.IndustrialMixtures.*;
 import static cc.aoii.chemistry.material.OrganicCompounds.*;
 import static cc.aoii.chemistry.material.Polymers.*;
 import static cc.aoii.chemistry.material.Solutions.*;
 import static cc.aoii.chemistry.material.WaterTreatment.*;
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
+import static com.gregtechceu.gtceu.common.data.GTItems.*;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
 
@@ -73,6 +75,39 @@ public final class VaporDeposition {
                     .inputFluids(ExtremeTemperatureWater, 1000)
                     .outputFluids(GTMaterials.Steam.getFluid(1000))
                     .EUt(320000)
+                    .duration(1200)
+                    .save(book.output());
+        }
+    }
+
+    public interface Inputs {
+        MaterialRegistryEntry extremeTemperatureInterfaceStabilizedMFPC();
+        MaterialRegistryEntry highPressureStaticAdsorptionMFPC();
+        MaterialRegistryEntry interfaceSupramolecularSelfAssemblyMFPC();
+        MaterialRegistryEntry nanoGoldDepositedCarbonNanotubeModifiedNHSLipoicEsterQDot();
+        MaterialRegistryEntry solGelQDInterfaceModifiedMFPC();
+    }
+
+    public static void register(RecipeBook book, Inputs inputs) {
+        register(book);
+        var CHEMICAL_VAPOR_DEPOSITION_RECIPES = book.machine(ChemicalProcess.CHEMICAL_VAPOR_DEPOSITION);
+        if (CHEMICAL_VAPOR_DEPOSITION_RECIPES != null) {
+            book.recipe(CHEMICAL_VAPOR_DEPOSITION_RECIPES, "sol_gel_qd_interface_modified_mfpc_dust")
+                    .inputItems(TagPrefix.dust, inputs.nanoGoldDepositedCarbonNanotubeModifiedNHSLipoicEsterQDot())
+                    .inputItems(TagPrefix.dust, inputs.highPressureStaticAdsorptionMFPC())
+                    .outputItems(TagPrefix.dust, inputs.solGelQDInterfaceModifiedMFPC())
+                    .inputFluids(SilicaGelBase, 1000)
+                    .cleanroom(CleanroomType.CLEANROOM)
+                    .EUt(1200)
+                    .duration(1200)
+                    .save(book.output());
+            book.recipe(CHEMICAL_VAPOR_DEPOSITION_RECIPES, "extreme_temperature_interface_stabilized_mfpc_dust")
+                    .inputItems(TagPrefix.dust, inputs.interfaceSupramolecularSelfAssemblyMFPC())
+                    .outputItems(TagPrefix.dust, inputs.extremeTemperatureInterfaceStabilizedMFPC())
+                    .inputFluids(Hexamethyldisilazane, 1000)
+                    .inputFluids(GTMaterials.Silver.getFluid(FluidStorageKeys.PLASMA, 100))
+                    .inputFluids(GTMaterials.Methane, 4000)
+                    .EUt(2400)
                     .duration(1200)
                     .save(book.output());
         }

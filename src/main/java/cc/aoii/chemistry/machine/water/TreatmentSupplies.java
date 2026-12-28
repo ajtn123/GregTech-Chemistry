@@ -11,6 +11,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.List;
 
+import static cc.aoii.chemistry.machine.ChemicalEquipment.Component.*;
 import static cc.aoii.chemistry.material.WaterTreatment.*;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 
@@ -33,6 +34,16 @@ public final class TreatmentSupplies {
             case 8 -> BaryonicPerfectionWater;
             default -> throw new IllegalArgumentException("Unknown water grade " + number);
         }).getFluid();
+    }
+
+    public static List<Item> catalysts() {
+        return List.of(UP_QUARK_RELEASING_CATALYST.entry.get(), DOWN_QUARK_RELEASING_CATALYST.entry.get(),
+                STRANGE_QUARK_RELEASING_CATALYST.entry.get(), CHARM_QUARK_RELEASING_CATALYST.entry.get(),
+                BOTTOM_QUARK_RELEASING_CATALYST.entry.get(), TOP_QUARK_RELEASING_CATALYST.entry.get());
+    }
+
+    public static Item spentCatalyst() {
+        return UNALIGNED_QUARK_RELEASING_CATALYST.entry.get();
     }
 
     public static int nextLens(int current) {

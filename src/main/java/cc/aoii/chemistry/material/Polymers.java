@@ -429,4 +429,7 @@ public final class Polymers {
             .iconSet(DULL)
             .flags(GENERATE_FOIL)
             .formula("[(vbpy)Re(CO)3]PF6"));
+
+    public static final MaterialRegistryEntry PolypropyleneGlycol425 = OWNER.material("polypropylene_glycol_425",
+            b -> b.liquid().color(0xc8ba71).formula("HO(C3H6O)nH (n ≈ 7)"));
 }

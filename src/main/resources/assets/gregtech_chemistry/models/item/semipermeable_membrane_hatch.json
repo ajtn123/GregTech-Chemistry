@@ -1,0 +1,6 @@
+{
+  "parent": "gregtech_chemistry:block/machine/semipermeable_membrane_hatch",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/iv/side"
+  }
+}

@@ -6,7 +6,7 @@ import cc.aoii.chemistry.recipe.StandaloneProcessing;
 import com.gregtechceu.gtceu.api.addon.GTAddon;
 import com.gregtechceu.gtceu.api.addon.ChemistryProvider;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
-import com.gregtechceu.gtceu.data.recipe.serialized.chemistry.*;
+import cc.aoii.chemistry.recipe.base.BaseChemistry;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -17,29 +17,17 @@ import java.util.function.Consumer;
 
 @GTAddon(Chemistry.ID)
 public final class ChemistryAddon implements ChemistryProvider {
-    /** Reuse GT’s native builders in their established order. The pack can replace individual routes later. */
+    /** Run the addon’s base catalog in the native pass, before the pack adds progression recipes. */
     @Override
     public void addChemicalRecipes(RecipeOutput output) {
-        AcidRecipes.init(output);
-        BrewingRecipes.init(output);
-        ChemicalBathRecipes.init(output);
-        DistillationRecipes.init(output);
-        FuelRecipeChains.init(output);
-        GemSlurryRecipes.init(output);
-        GrowthMediumRecipes.init(output);
-        LCRCombined.init(output);
-        MixerRecipes.init(output);
-        NaquadahRecipes.init(output);
-        NuclearRecipes.init(output);
-        PetrochemRecipes.init(output);
-        PlatGroupMetalsRecipes.init(output);
-        PolymerRecipes.init(output);
-        ReactorRecipes.init(output);
-        SeparationRecipes.init(output);
-        AntidoteRecipes.init(output);
-        TitaniumRecipes.init(output);
-        RareEarthRecipes.init(output);
-        ChemistryRecipes.commonProcesses(output);
+        BaseChemistry.init(output);
+    }
+
+    @Override
+    public void addGeneratorFuels(RecipeOutput output, Consumer<RecipeOutput> nativeFuels) {
+        // Core accounts for its own generator replacements in its reload-scoped recipe output.
+        if (ModList.get().isLoaded("gtoceum_core")) nativeFuels.accept(output);
+        else StandaloneProcessing.generatorFuels(output, nativeFuels);
     }
 
     @Override

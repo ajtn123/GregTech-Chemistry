@@ -2,10 +2,14 @@
 // Adapted for GT8 from GTOCore 4c4e354d (GregTech Odyssey contributors). See NOTICE.md.
 package cc.aoii.chemistry.recipe;
 
+import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.common.data.GTMaterials;
+
 import static cc.aoii.chemistry.material.IndustrialGases.*;
 import static cc.aoii.chemistry.material.IndustrialMixtures.*;
 import static cc.aoii.chemistry.material.InorganicCompounds.*;
 import static cc.aoii.chemistry.material.OrganicCompounds.*;
+import static cc.aoii.chemistry.material.Refining.*;
 import static cc.aoii.chemistry.material.Solutions.*;
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
@@ -16,6 +20,7 @@ public final class PlatinumGroup {
     private PlatinumGroup() {}
 
     public static void register(RecipeBook book) {
+        reactions(book);
         book.recipe(CHEMICAL_RECIPES, "pgs_from_chalcocite")
                 .duration(110).EUt(VA[LV])
                 .inputItems(crushedPurified, Chalcocite)
@@ -238,5 +243,40 @@ public final class PlatinumGroup {
                     .outputItems(dust, RoughlyRhodiumMetal, 1)
                     .duration(140).EUt(VA[LV]).save(book.output());
         }
+    }
+
+    private static void reactions(RecipeBook book) {
+        book.recipe(CHEMICAL_RECIPES, "ruthenium_tetroxide")
+                .inputItems(dust, SodiumRutheniate, 7)
+                .inputFluids(Chlorine, 2000)
+                .outputFluids(RutheniumTetroxide.getFluid(3000))
+                .outputItems(dust, Salt, 2)
+                .duration(110).EUt(VA[LV]).save(book.output());
+        book.recipe(CHEMICAL_BATH_RECIPES, "osmium_tetroxide")
+                .inputItems(TagPrefix.dust, OsmiumOxideMetal, 7)
+                .outputItems(TagPrefix.dust, GTMaterials.OsmiumTetroxide, 4)
+                .inputFluids(GTMaterials.SulfuricAcid, 1000)
+                .outputFluids(GTMaterials.DilutedSulfuricAcid.getFluid(1500))
+                .EUt(30)
+                .duration(140)
+                .save(book.output());
+        book.recipe(CHEMICAL_RECIPES, "platinum_raw")
+                .inputItems(TagPrefix.dust, PlatinumMetal)
+                .outputItems(TagPrefix.dust, GTMaterials.PlatinumRaw, 3)
+                .inputFluids(GTMaterials.HydrochloricAcid, 2000)
+                .inputFluids(GTMaterials.HydrogenPeroxide, 1000)
+                .outputFluids(GTMaterials.Water.getFluid(2000))
+                .EUt(120)
+                .duration(80)
+                .save(book.output());
+        book.recipe(CHEMICAL_RECIPES, "palladium_raw")
+                .inputItems(TagPrefix.dust, PalladiumMetal)
+                .inputItems(TagPrefix.dust, GTMaterials.AmmoniumChloride, 6)
+                .outputItems(TagPrefix.dust, GTMaterials.PalladiumRaw, 5)
+                .inputFluids(GTMaterials.Water, 1000)
+                .outputFluids(GTMaterials.DilutedHydrochloricAcid.getFluid(2000))
+                .EUt(120)
+                .duration(120)
+                .save(book.output());
     }
 }

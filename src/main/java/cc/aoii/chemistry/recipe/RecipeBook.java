@@ -12,13 +12,25 @@ import java.util.function.Function;
  * A reload-scoped recipe writer. The pack supplies its own recipe IDs, filtering output and machine types.
  * A missing machine omits only the routes that require it.
  */
-public record RecipeBook(RecipeOutput output, String namespace, Function<ChemicalProcess, GTRecipeTypeEntry> machines) {
+public record RecipeBook(RecipeOutput output, String namespace, Function<ChemicalProcess, GTRecipeTypeEntry> machines,
+                         Requirements requirements) {
+    @FunctionalInterface
+    public interface Requirements {
+        void apply(GTRecipeTypeEntry machine, String id, GTRecipeBuilder recipe);
+    }
+
+    public RecipeBook(RecipeOutput output, String namespace, Function<ChemicalProcess, GTRecipeTypeEntry> machines) {
+        this(output, namespace, machines, (machine, id, recipe) -> {});
+    }
+
     public GTRecipeTypeEntry machine(ChemicalProcess machine) {
         return machines.apply(machine);
     }
 
     public GTRecipeBuilder recipe(GTRecipeTypeEntry type, String path) {
-        return type.recipeBuilder(Identifier.fromNamespaceAndPath(namespace, path));
+        var recipe = type.recipeBuilder(Identifier.fromNamespaceAndPath(namespace, path));
+        requirements.apply(type, path, recipe);
+        return recipe;
     }
 
     static void standalone(RecipeBook book) {
@@ -49,6 +61,10 @@ public record RecipeBook(RecipeOutput output, String namespace, Function<Chemica
         Mixing.register(book);
         NaquadahProcessing.register(book);
         MineralSeparation.register(book);
+        Digestion.register(book);
+        Desulfurization.register(book);
+        HeatExchange.register(book);
+        BiochemicalReactions.register(book);
         SteamCracking.register(book);
     }
 }

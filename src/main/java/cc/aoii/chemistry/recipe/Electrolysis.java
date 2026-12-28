@@ -3,7 +3,9 @@
 package cc.aoii.chemistry.recipe;
 
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
+import net.minecraft.world.item.Item;
 
 import static cc.aoii.chemistry.material.IndustrialMixtures.*;
 import static cc.aoii.chemistry.material.InorganicCompounds.*;
@@ -79,6 +81,34 @@ public final class Electrolysis {
                 .outputFluids(GTMaterials.Nitrogen.getFluid(1000))
                 .EUt(125)
                 .duration(140)
+                .save(book.output());
+    }
+
+    public interface Inputs {
+        Item rawAluminum();
+        MaterialRegistryEntry triniumCompound();
+    }
+
+    public static void register(RecipeBook book, Inputs inputs) {
+        register(book);
+        book.recipe(ELECTROLYZER_RECIPES, "trinium_compound_dust")
+                .inputItems(TagPrefix.dust, inputs.triniumCompound(), 14)
+                .outputItems(TagPrefix.dust, GTMaterials.Trinium, 3)
+                .outputItems(TagPrefix.dust, GTMaterials.Actinium, 3)
+                .outputItems(TagPrefix.dust, GTMaterials.Selenium, 4)
+                .outputItems(TagPrefix.dust, GTMaterials.Astatine, 4)
+                .EUt(31457280)
+                .duration(560)
+                .save(book.output());
+        book.recipe(ELECTROLYZER_RECIPES, "sodium_hexafluoroaluminate")
+                .inputItems(TagPrefix.dust, Alumina, 10)
+                .inputFluids(SodiumHexafluoroaluminate, 1000)
+                .outputItems(inputs.rawAluminum(), 4)
+                .outputItems(TagPrefix.dust, SodiumFluoride, 6)
+                .outputItems(TagPrefix.dust, AluminiumTrifluoride, 4)
+                .outputFluids(GTMaterials.Oxygen.getFluid(6000))
+                .EUt(120)
+                .duration(160)
                 .save(book.output());
     }
 }

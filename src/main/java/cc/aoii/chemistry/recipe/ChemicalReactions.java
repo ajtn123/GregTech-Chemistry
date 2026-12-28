@@ -2,12 +2,16 @@
 // Adapted for GT8 from GTOCore 4c4e354d (GregTech Odyssey contributors). See NOTICE.md.
 package cc.aoii.chemistry.recipe;
 
-import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
 import cc.aoii.chemistry.fluid.ChemicalPhases;
 import cc.aoii.chemistry.item.ChemicalForms;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
+import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.TagPrefixEntry;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
+import net.minecraft.world.item.Item;
 
 import static cc.aoii.chemistry.material.Brines.*;
 import static cc.aoii.chemistry.material.Catalysts.*;
@@ -29,6 +33,7 @@ public final class ChemicalReactions {
     private ChemicalReactions() {}
 
     public static void register(RecipeBook book) {
+        reactions(book);
         book.recipe(CHEMICAL_RECIPES, "sodium_fluoride_dust")
                 .inputItems(TagPrefix.dust, GTMaterials.Sodium)
                 .outputItems(TagPrefix.dust, SodiumFluoride, 2)
@@ -2800,6 +2805,416 @@ public final class ChemicalReactions {
                 .inputFluids(GTMaterials.Formamide, 1000)
                 .outputFluids(GTMaterials.CarbonDioxide.getFluid(1000))
                 .EUt(3000L)
+                .duration(200)
+                .save(book.output());
+    }
+
+    private static void reactions(RecipeBook book) {
+        book.recipe(CHEMICAL_RECIPES, "sapphire_sodium_aluminate_dust")
+                .inputItems(TagPrefix.dust, GTMaterials.Sapphire, 5)
+                .inputItems(TagPrefix.dust, GTMaterials.SodiumHydroxide, 6)
+                .outputItems(TagPrefix.dust, SodiumAluminate, 8)
+                .outputFluids(GTMaterials.Water.getFluid(1000))
+                .EUt(120)
+                .duration(100)
+                .save(book.output());
+        book.recipe(CHEMICAL_RECIPES, "greensapphire_sodium_aluminate_dust")
+                .inputItems(TagPrefix.dust, GTMaterials.GreenSapphire, 5)
+                .inputItems(TagPrefix.dust, GTMaterials.SodiumHydroxide, 6)
+                .outputItems(TagPrefix.dust, SodiumAluminate, 8)
+                .outputFluids(GTMaterials.Water.getFluid(1000))
+                .EUt(120)
+                .duration(100)
+                .save(book.output());
+        book.recipe(CHEMICAL_RECIPES, "ctab_dust")
+                .inputItems(TagPrefix.dust, HexadecylBromide, 1)
+                .inputFluids(Trimethylamine, 1000)
+                .outputItems(TagPrefix.dust, CTAB, 1)
+                .EUt(480)
+                .duration(200)
+                .save(book.output());
+        book.recipe(CHEMICAL_RECIPES, "hexadecyl_bromide")
+                .inputItems(TagPrefix.dust, Cetane, 1)
+                .inputFluids(GTMaterials.Bromine, 2000)
+                .outputItems(TagPrefix.dust, HexadecylBromide, 1)
+                .outputFluids(HydrobromicAcid.getFluid(1000))
+                .EUt(480)
+                .duration(200)
+                .save(book.output());
+        book.recipe(CHEMICAL_RECIPES, "silver_tetrafluoroborate")
+                .inputItems(TagPrefix.dust, GTMaterials.Silver, 6)
+                .inputFluids(BoronFluoride, 8000)
+                .inputFluids(GTMaterials.Oxygen, 3000)
+                .outputItems(TagPrefix.dust, BoronTrioxide, 5)
+                .outputFluids(SilverTetrafluoroborate.getFluid(6000))
+                .EUt(122880)
+                .duration(200)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "pedot")
+                .inputItems(ChemicalForms.CATALYST, IronSulfate)
+                .outputItems(TagPrefix.dust, Pedot)
+                .notConsumableFluid(GTMaterials.SodiumPersulfate.getFluid(1000))
+                .inputFluids(Ethylenedioxythiophene, 1000)
+                .inputFluids(GTMaterials.SulfuricAcid, 1000)
+                .inputFluids(GTMaterials.Styrene, 1000)
+                .outputFluids(GTMaterials.DilutedSulfuricAcid.getFluid(1000))
+                .EUt(1920)
+                .duration(320)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "chloroplatinic_acid")
+                .inputItems(TagPrefix.dust, GTMaterials.Platinum)
+                .inputFluids(GTMaterials.AquaRegia, 2000)
+                .outputFluids(ChloroplatinicAcid.getFluid(1000))
+                .outputFluids(GTMaterials.NitrogenDioxide.getFluid(2000))
+                .outputFluids(GTMaterials.Water.getFluid(1000))
+                .EUt(128)
+                .duration(512)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "dicarboxy_biphenyl_dust")
+                .outputItems(TagPrefix.dust, DicarboxyBiphenyl)
+                .inputFluids(BenzoicAcid, 2000)
+                .inputFluids(com.gregtechceu.gtceu.common.data.GTMaterials.Oxygen.getFluid(1000))
+                .outputFluids(GTMaterials.Water.getFluid(1000))
+                .EUt(30000L)
+                .duration(200)
+                .save(book.output());
+    }
+
+    public interface Inputs {
+        Item aerographene();
+        MaterialRegistryEntry aluminumOxynitrideGlassCeramic();
+        MaterialRegistryEntry attunedTengam();
+        MaterialRegistryEntry b27Supplement();
+        MaterialRegistryEntry bariumTitanateCeramic();
+        Item biowareCircuitBoard();
+        Item biowarePrintedCircuitBoard();
+        MaterialRegistryEntry chargedCaesiumCeriumCobaltIndium();
+        MaterialRegistryEntry cobaltOxideCeramic();
+        MaterialRegistryEntry cosmicComputingMixture();
+        MaterialRegistryEntry cosmicSuperconductor();
+        MaterialRegistryEntry etrium();
+        TagPrefixEntry flakes();
+        MaterialRegistryEntry fluorite();
+        MaterialRegistryEntry freeAlphaGas();
+        MaterialRegistryEntry gluons();
+        MaterialRegistryEntry heavyLeptonMixture();
+        MaterialRegistryEntry heavyQuarks();
+        Item highlyReflectiveMirror();
+        MaterialRegistryEntry hydroxyapatiteCeramic();
+        MaterialRegistryEntry infuscolium();
+        MaterialRegistryEntry interfaceSupramolecularSelfAssemblyMFPC();
+        MaterialRegistryEntry lightQuarks();
+        TagPrefixEntry nanites();
+        TagPrefixEntry nano();
+        MaterialRegistryEntry nanoAluminum();
+        MaterialRegistryEntry nanoGoldDepositedCarbonNanotube();
+        MaterialRegistryEntry nanoGoldDepositedCarbonNanotubeModifiedNHSLipoicEsterQDot();
+        MaterialRegistryEntry nickel64Source();
+        Item opticalWafer();
+        TagPrefixEntry particleSource();
+        MaterialRegistryEntry phantomicElectrolyteBuffer();
+        Item photonCarryingWafer();
+        MaterialRegistryEntry prasiolite();
+        MaterialRegistryEntry quantanium();
+        Item saturatedFullereneSievingMatrix();
+        MaterialRegistryEntry silicaCeramic();
+        MaterialRegistryEntry solGelQDInterfaceModifiedMFPC();
+        MaterialRegistryEntry strontiumCarbonateCeramic();
+        MaterialRegistryEntry sunnarium();
+        MaterialRegistryEntry tellurateCeramics();
+        MaterialRegistryEntry tungstenTetraborideCeramics();
+        MaterialRegistryEntry vibranium();
+        MaterialRegistryEntry zircon();
+    }
+
+    public static void register(RecipeBook book, Inputs inputs) {
+        register(book);
+        book.recipe(CHEMICAL_RECIPES, "fluorite_dust")
+                .inputItems(TagPrefix.dust, GTMaterials.Calcium)
+                .inputFluids(GTMaterials.Fluorine, 2000)
+                .outputItems(TagPrefix.dust, inputs.fluorite(), 3)
+                .EUt(30)
+                .duration(160)
+                .save(book.output());
+        book.recipe(CHEMICAL_RECIPES, "zirconium_hafnium_chloride")
+                .inputItems(TagPrefix.dust, inputs.zircon(), 6)
+                .inputFluids(GTMaterials.Chlorine, 8000)
+                .outputFluids(ZirconiumHafniumChloride.getFluid(1000))
+                .outputFluids(ZirconChlorinatingResidue.getFluid(1000))
+                .EUt(120)
+                .duration(120)
+                .save(book.output());
+        book.recipe(CHEMICAL_RECIPES, "highly_reflective_mirror")
+                .inputItems(TagPrefix.plate, GTMaterials.Germanium)
+                .inputFluids(GTMaterials.HydrogenSulfide, 1000)
+                .inputFluids(GTMaterials.Zinc, 144)
+                .outputItems(inputs.highlyReflectiveMirror())
+                .EUt(710000)
+                .duration(240)
+                .cleanroom(CleanroomType.CLEANROOM)
+                .save(book.output());
+        book.recipe(CHEMICAL_RECIPES, "prasiolite_dust")
+                .inputItems(TagPrefix.dust, GTMaterials.Silicon, 5)
+                .inputItems(TagPrefix.dust, GTMaterials.Iron)
+                .inputFluids(GTMaterials.Oxygen, 10000)
+                .outputItems(TagPrefix.dust, inputs.prasiolite())
+                .EUt(480)
+                .duration(270)
+                .save(book.output());
+        book.recipe(CHEMICAL_RECIPES, "attuned_tengam_ingot")
+                .inputItems(TagPrefix.dust, inputs.attunedTengam())
+                .inputItems(TagPrefix.dust, GTMaterials.SamariumMagnetic)
+                .inputFluids(inputs.infuscolium().getFluid(FluidStorageKeys.PLASMA, 144))
+                .inputFluids(GTMaterials.Nitrogen.getFluid(FluidStorageKeys.PLASMA, 1000))
+                .outputItems(TagPrefix.ingot, inputs.attunedTengam())
+                .EUt(7864320)
+                .duration(1600)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "superconducting_ion_energy_release_cathode")
+                .inputItems(inputs.aerographene())
+                .inputFluids(inputs.phantomicElectrolyteBuffer(), 10000)
+                .inputFluids(UltraLowViscosityIonicCarrier, 10000)
+                .inputFluids(PropyleneCarbonate, 2000)
+                .inputFluids(inputs.etrium(), 800)
+                .outputFluids(SuperconductingIonRedoxFlowBatteryElectrolyte.getFluid(ChemicalPhases.ENERGY_RELEASE, 32000))
+                .EUt(2400)
+                .duration(120)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "superconducting_ion_energy_release_anode")
+                .inputFluids(inputs.phantomicElectrolyteBuffer(), 10000)
+                .inputFluids(UltraLowViscosityIonicCarrier, 10000)
+                .inputFluids(PropyleneCarbonate, 2000)
+                .inputFluids(inputs.quantanium(), 800)
+                .inputFluids(inputs.sunnarium(), 10)
+                .outputFluids(SuperconductingIonRedoxFlowBatteryElectrolyte.getFluid(ChemicalPhases.ENERGY_RELEASE, 32000))
+                .EUt(2400)
+                .duration(120)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "organic_molecule_energy_storage_cathode")
+                .inputItems(TagPrefix.dust, LithiumBisTrifluoromethanesulfonylimide)
+                .inputItems(TagPrefix.dust, CTAB)
+                .notConsumable(inputs.nanites(), Copper)
+                .inputFluids(DitertButyl1MethoxyMethoxyethoxyBenzene, 2000)
+                .inputFluids(Dimethoxyethane, 4000)
+                .outputFluids(OrganicMoleculeRedoxFlowBatteryElectrolyte.getFluid(ChemicalPhases.ENERGY_RELEASE, 16000))
+                .EUt(2400)
+                .duration(120)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "saturated_fullerene_sieving_matrix")
+                .inputItems(inputs.saturatedFullereneSievingMatrix())
+                .inputFluids(KryptonDifluoride, 16000)
+                .inputFluids(GTMaterials.FluoroantimonicAcid, 8000)
+                .outputItems(TagPrefix.dust, GTMaterials.AntimonyTrifluoride, 32)
+                .outputItems(TagPrefix.dust, Fluorocarborane, 50)
+                .outputItems(TagPrefix.dust, Fullerene)
+                .outputFluids(GTMaterials.Krypton.getFluid(16000))
+                .outputFluids(HeavilyFluorinatedTriniumSolution.getFluid(8000))
+                .EUt(122880)
+                .duration(180)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "cosmic_computing_mixture")
+                .notConsumable(inputs.nanites(), inputs.vibranium())
+                .inputFluids(inputs.gluons(), 1000)
+                .inputFluids(inputs.heavyQuarks(), 1000)
+                .inputFluids(inputs.heavyLeptonMixture(), 1000)
+                .outputFluids(inputs.cosmicComputingMixture().getFluid(3000))
+                .EUt(24000000)
+                .duration(100)
+                .cleanroom(CleanroomType.CLEANROOM)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "cosmic_superconductor")
+                .inputItems(TagPrefix.dust, RheniumHassiumThalliumIsophtaloylbisdiethylthioureaHexaf, 125)
+                .inputItems(TagPrefix.dust, ActiniumSuperhydride, 39)
+                .inputItems(TagPrefix.dust, inputs.chargedCaesiumCeriumCobaltIndium(), 14)
+                .inputFluids(inputs.lightQuarks(), 10000)
+                .inputFluids(inputs.freeAlphaGas(), 1000)
+                .outputFluids(inputs.cosmicSuperconductor().getFluid(10000))
+                .EUt(125829120)
+                .duration(600)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "optical_wafer")
+                .inputItems(TagPrefix.dust, FranciumCaesiumCadmiumBromide, 2)
+                .inputItems(inputs.photonCarryingWafer())
+                .inputItems(inputs.nanites(), GTMaterials.Glowstone)
+                .inputFluids(SeaborgiumDopedNanotubes, 144)
+                .inputFluids(CarbonNanotubes, 144)
+                .outputItems(inputs.opticalWafer())
+                .EUt(1966080)
+                .duration(400)
+                .cleanroom(CleanroomType.CLEANROOM)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "barium_titanate_ceramic_dust")
+                .inputItems(TagPrefix.dust, TitaniumDioxide, 3)
+                .inputItems(TagPrefix.dust, BariumHydroxide, 5)
+                .circuitMeta(5)
+                .outputItems(TagPrefix.dust, inputs.bariumTitanateCeramic())
+                .outputFluids(GTMaterials.Water.getFluid(1000))
+                .EUt(240)
+                .duration(100)
+                .save(book.output());
+        book.recipe(CHEMICAL_RECIPES, "cobalt_oxide_ceramic_dust")
+                .inputItems(TagPrefix.dust, GTMaterials.Cobalt)
+                .circuitMeta(5)
+                .inputFluids(GTMaterials.Oxygen, 1000)
+                .outputItems(TagPrefix.dust, inputs.cobaltOxideCeramic())
+                .EUt(480)
+                .duration(100)
+                .save(book.output());
+        book.recipe(CHEMICAL_RECIPES, "strontium_carbonate_ceramic_dust")
+                .inputItems(TagPrefix.dust, StrontiumSulfate, 6)
+                .inputItems(ChemicalForms.CATALYST, GTMaterials.Hafnium)
+                .inputFluids(GTMaterials.CarbonDioxide, 1000)
+                .inputFluids(GTMaterials.Water, 1000)
+                .outputItems(TagPrefix.dust, inputs.strontiumCarbonateCeramic())
+                .outputFluids(GTMaterials.DilutedSulfuricAcid.getFluid(1000))
+                .EUt(120)
+                .duration(260)
+                .save(book.output());
+        book.recipe(CHEMICAL_RECIPES, "silica_ceramic_dust")
+                .inputItems(TagPrefix.dust, GTMaterials.Naquadah)
+                .inputItems(TagPrefix.dustTiny, GTMaterials.NaquadahEnriched)
+                .inputFluids(GTMaterials.HydrogenPeroxide, 2000)
+                .outputItems(TagPrefix.dust, inputs.silicaCeramic())
+                .outputFluids(GTMaterials.Water.getFluid(2000))
+                .EUt(120)
+                .duration(260)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "advanced_circuit_board_persulfate").duration(900).EUt(VA[LV])
+                .inputItems(GTItems.EPOXY_BOARD)
+                .inputItems(inputs.flakes(), inputs.bariumTitanateCeramic(), 3)
+                .inputItems(foil, Electrum, 8)
+                .inputFluids(SodiumPersulfate, 1000)
+                .outputItems(GTItems.ADVANCED_CIRCUIT_BOARD)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "advanced_circuit_board_iron3").duration(900).EUt(VA[LV])
+                .inputItems(GTItems.EPOXY_BOARD)
+                .inputItems(inputs.flakes(), inputs.bariumTitanateCeramic(), 3)
+                .inputItems(foil, Electrum, 8)
+                .inputFluids(Iron3Chloride, 500)
+                .outputItems(GTItems.ADVANCED_CIRCUIT_BOARD)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "extreme_circuit_board_persulfate").duration(1200).EUt(VA[LV])
+                .inputItems(GTItems.FIBER_BOARD)
+                .inputItems(inputs.flakes(), inputs.tungstenTetraborideCeramics(), 4)
+                .inputItems(foil, AnnealedCopper, 12)
+                .inputFluids(SodiumPersulfate, 2000)
+                .outputItems(GTItems.EXTREME_CIRCUIT_BOARD)
+                .cleanroom(CleanroomType.CLEANROOM)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "extreme_circuit_board_iron3").duration(1200).EUt(VA[LV])
+                .inputItems(GTItems.FIBER_BOARD)
+                .inputItems(inputs.flakes(), inputs.tungstenTetraborideCeramics(), 4)
+                .inputItems(foil, AnnealedCopper, 12)
+                .inputFluids(Iron3Chloride, 1000)
+                .outputItems(GTItems.EXTREME_CIRCUIT_BOARD)
+                .cleanroom(CleanroomType.CLEANROOM)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "elite_circuit_board_persulfate").duration(1500).EUt(VA[MV])
+                .inputItems(GTItems.MULTILAYER_FIBER_BOARD)
+                .inputItems(inputs.flakes(), inputs.silicaCeramic(), 4)
+                .inputItems(foil, Platinum, 8)
+                .inputFluids(SodiumPersulfate, 4000)
+                .outputItems(GTItems.ELITE_CIRCUIT_BOARD)
+                .cleanroom(CleanroomType.CLEANROOM)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "elite_circuit_board_iron3").duration(1500).EUt(VA[MV])
+                .inputItems(GTItems.MULTILAYER_FIBER_BOARD)
+                .inputItems(inputs.flakes(), inputs.silicaCeramic(), 4)
+                .inputItems(foil, Platinum, 8)
+                .inputFluids(Iron3Chloride, 2000)
+                .outputItems(GTItems.ELITE_CIRCUIT_BOARD)
+                .cleanroom(CleanroomType.CLEANROOM)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "wetware_circuit_board_persulfate").duration(1800).EUt(VA[HV])
+                .inputItems(GTItems.WETWARE_BOARD)
+                .inputItems(inputs.flakes(), inputs.hydroxyapatiteCeramic(), 4)
+                .inputItems(foil, NiobiumTitanium, 32)
+                .inputFluids(SodiumPersulfate, 10000)
+                .outputItems(GTItems.WETWARE_CIRCUIT_BOARD)
+                .cleanroom(CleanroomType.CLEANROOM)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "wetware_circuit_board_iron3").duration(1800).EUt(VA[HV])
+                .inputItems(GTItems.WETWARE_BOARD)
+                .inputItems(inputs.flakes(), inputs.hydroxyapatiteCeramic(), 4)
+                .inputItems(foil, NiobiumTitanium, 32)
+                .inputFluids(Iron3Chloride, 5000)
+                .outputItems(GTItems.WETWARE_CIRCUIT_BOARD)
+                .cleanroom(CleanroomType.CLEANROOM)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "bioware_printed_circuit_board")
+                .inputItems(inputs.biowareCircuitBoard())
+                .inputItems(inputs.flakes(), inputs.tellurateCeramics(), 4)
+                .inputItems(TagPrefix.foil, GTMaterials.VanadiumGallium, 32)
+                .inputFluids(GTMaterials.Iron3Chloride, 10000)
+                .outputItems(inputs.biowarePrintedCircuitBoard())
+                .EUt(1920)
+                .duration(2100)
+                .cleanroom(CleanroomType.STERILE_CLEANROOM)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "bioware_printed_circuit_board1")
+                .inputItems(inputs.biowareCircuitBoard())
+                .inputItems(inputs.flakes(), inputs.tellurateCeramics(), 4)
+                .inputItems(TagPrefix.foil, GTMaterials.VanadiumGallium, 32)
+                .inputFluids(GTMaterials.SodiumPersulfate, 20000)
+                .outputItems(inputs.biowarePrintedCircuitBoard())
+                .EUt(1920)
+                .duration(2100)
+                .cleanroom(CleanroomType.STERILE_CLEANROOM)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "b27supplement")
+                .inputFluids(Catalase, 1000)
+                .inputFluids(LinoleicAcid, 1000)
+                .inputFluids(Biotin, 1000)
+                .inputFluids(Ethanolamine, 1000)
+                .inputFluids(VitaminA, 1000)
+                .outputFluids(inputs.b27Supplement().getFluid(5000))
+                .EUt(7680)
+                .duration(150)
+                .cleanroom(CleanroomType.STERILE_CLEANROOM)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "nano_gold_deposited_carbon_nanotube_modified_nhs_lipoic_ester_q_dot_dust")
+                .inputItems(TagPrefix.dust, inputs.nanoGoldDepositedCarbonNanotube())
+                .inputItems(TagPrefix.dust, NHydroxysuccinimideLipoicEster)
+                .outputItems(TagPrefix.dust, inputs.nanoGoldDepositedCarbonNanotubeModifiedNHSLipoicEsterQDot())
+                .notConsumableFluid(GTMaterials.Cyclohexane.getFluid(3000))
+                .notConsumableFluid(Pyridine.getFluid(1000))
+                .EUt(1638)
+                .duration(1222)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "interface_supramolecular_self_assembly_mfpc_dust")
+                .inputItems(TagPrefix.dust, inputs.solGelQDInterfaceModifiedMFPC())
+                .notConsumable(GTItems.BLACKLIGHT.asItem())
+                .outputItems(TagPrefix.dust, inputs.interfaceSupramolecularSelfAssemblyMFPC())
+                .inputFluids(PolyurethaneResin, 1000)
+                .inputFluids(GTMaterials.SulfuricAcid, 1000)
+                .outputFluids(GTMaterials.DilutedSulfuricAcid.getFluid(1000))
+                .EUt(1638)
+                .duration(1222)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "rhenium_nanoparticle_radiation_reduction")
+                .inputFluids(AmmoniumPerrhenate, 1000)
+                .inputFluids(GTMaterials.Water, 1000)
+                .notConsumable(inputs.particleSource(), inputs.nickel64Source())
+                .outputItems(inputs.nano(), Rhenium, 10)
+                .outputFluids(GTMaterials.Ammonia.getFluid(1000))
+                .EUt(1920)
+                .duration(400)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "nano_scale_aluminum_dust")
+                .inputItems(TagPrefix.dust, LithiumAluminiumHydride, 3)
+                .inputItems(TagPrefix.dust, AluminumAcetylacetonate)
+                .outputItems(TagPrefix.dust, inputs.nanoAluminum(), 4)
+                .outputFluids(Acetylacetonate.getFluid(2000))
+                .EUt(122)
+                .duration(100)
+                .save(book.output());
+        book.recipe(LARGE_CHEMICAL_RECIPES, "preformed_boron_oxygen_framework_dust")
+                .inputItems(TagPrefix.dust, Decaborane)
+                .inputItems(TagPrefix.dustTiny, inputs.aluminumOxynitrideGlassCeramic())
+                .outputItems(TagPrefix.dust, PreformedBoronOxygenFramework)
+                .inputFluids(GTMaterials.HydrogenPeroxide, 1000)
+                .outputFluids(GTMaterials.Water.getFluid(1000))
+                .EUt(30000L)
                 .duration(200)
                 .save(book.output());
     }

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "gregtech_chemistry:reinforced_epoxy_resin_mechanical_housing"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "gregtech_chemistry:blocks/reinforced_epoxy_resin_mechanical_housing"
+}

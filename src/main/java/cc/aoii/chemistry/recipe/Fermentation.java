@@ -6,6 +6,7 @@ import cc.aoii.chemistry.material.ChemicalMaterials;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -43,5 +44,28 @@ public final class Fermentation {
                 .inputFluids(Biomass, 100)
                 .outputFluids(FermentedBiomass.getFluid(100))
                 .duration(150).EUt(2).save(book.output());
+    }
+
+    public interface Inputs {
+        Item essence();
+        Item redAlgae();
+    }
+
+    public static void register(RecipeBook book, Inputs inputs) {
+        register(book);
+        book.recipe(FERMENTING_RECIPES, "cloud_seed_concentrated")
+                .inputItems(inputs.essence())
+                .inputFluids(new FluidStack(ChemicalMaterials.CLOUD_SEED.getFluid(), 1000))
+                .outputFluids(new FluidStack(ChemicalMaterials.CLOUD_SEED_CONCENTRATED.getFluid(), 1000))
+                .EUt(480)
+                .duration(400)
+                .save(book.output());
+        book.recipe(FERMENTING_RECIPES, "hootch")
+                .inputItems(inputs.redAlgae(), 4)
+                .inputFluids(GTMaterials.Biomass, 1000)
+                .outputFluids(new FluidStack(ChemicalMaterials.HOOTCH.getFluid(), 1000))
+                .EUt(120)
+                .duration(400)
+                .save(book.output());
     }
 }

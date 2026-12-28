@@ -13,6 +13,7 @@ public final class NaquadahProcessing {
     private NaquadahProcessing() {}
 
     public static void register(RecipeBook book) {
+        reactions(book);
         book.recipe(MIXER_RECIPES, "low_purity_naquadah_solution")
                 .EUt(VA[HV]).duration(160)
                 .inputItems(dust, SodiumHydroxide, 3)
@@ -250,6 +251,19 @@ public final class NaquadahProcessing {
                     .inputFluids(Hydrogen, 3000)
                     .outputItems(ingotHot, Titanium)
                     .outputFluids(HydrofluoricAcid.getFluid(3000))
+                    .save(book.output());
+        }
+    }
+
+    private static void reactions(RecipeBook book) {
+        var REACTION_FURNACE_RECIPES = book.machine(ChemicalProcess.REACTION_FURNACE);
+        if (REACTION_FURNACE_RECIPES != null) {
+            book.recipe(REACTION_FURNACE_RECIPES, "low_purity_naquadah_emulsion").EUt(VA[HV]).duration(100)
+                    .inputItems(dust, NaquadahOxideMixture, 6)
+                    .inputFluids(FluoroantimonicAcid, 2000)
+                    .outputItems(dust, TitaniumTrifluoride, 1)
+                    .outputFluids(LowPurityNaquadahEmulsion.getFluid(2000))
+                    .blastFurnaceTemp(4200)
                     .save(book.output());
         }
     }

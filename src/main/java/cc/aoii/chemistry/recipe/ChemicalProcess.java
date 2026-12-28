@@ -15,6 +15,8 @@ import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.MULTIBLOCK;
  */
 public enum ChemicalProcess {
     ARC_GENERATOR("arc_generator", ELECTRIC, IO.IN, 6, 1, 6, 1),
+    BIOCHEMICAL_EXTRACTION("biochemical_extraction", MULTIBLOCK, IO.IN, 1, 6, 2, 1),
+    BIOCHEMICAL_REACTION("biochemical_reaction", MULTIBLOCK, IO.IN, 3, 2, 5, 1),
     CHEMICAL_VAPOR_DEPOSITION("chemical_vapor_deposition", MULTIBLOCK, IO.IN, 3, 1, 3, 1),
     CRYSTALLIZATION("crystallization", MULTIBLOCK, IO.IN, 3, 1, 2, 0),
     DEHYDRATOR("dehydrator", ELECTRIC, IO.IN, 2, 6, 2, 2),
@@ -23,6 +25,7 @@ public enum ChemicalProcess {
     DISSOLUTION_TREATMENT("dissolution_treatment", MULTIBLOCK, IO.IN, 2, 2, 2, 1),
     ELECTROPLATING("electrochemical_deposition", MULTIBLOCK, IO.IN, 4, 2, 3, 2),
     EVAPORATION("evaporation", ELECTRIC, IO.IN, 0, 0, 1, 1),
+    FLOTATING_BENEFICIATION("flotating_beneficiation", MULTIBLOCK, IO.IN, 2, 0, 2, 1),
     FUEL_CELL_ENERGY_ABSORPTION("fuel_cell_energy_absorption", MULTIBLOCK, IO.IN, 6, 6, 6, 6),
     FUEL_CELL_ENERGY_RELEASE("fuel_cell_energy_release", MULTIBLOCK, IO.OUT, 1, 1, 2, 2),
     FUEL_REFINING("fuel_refining", MULTIBLOCK, IO.IN, 3, 0, 6, 1),
@@ -30,10 +33,12 @@ public enum ChemicalProcess {
     HEAT_EXCHANGER("heat_exchanger", MULTIBLOCK, IO.NONE, 0, 0, 2, 3),
     LIQUEFACTION_FURNACE("liquefaction_furnace", MULTIBLOCK, IO.IN, 1, 0, 0, 1),
     PETROCHEMICAL_PLANT("petrochemical_plant", MULTIBLOCK, IO.IN, 0, 0, 2, 12),
+    PHYSICAL_VAPOR_DEPOSITION("physical_vapor_deposition", MULTIBLOCK, IO.IN, 3, 1, 3, 1),
     POLYMERIZATION_REACTOR("polymerization_reactor", MULTIBLOCK, IO.IN, 2, 1, 3, 2),
     RARE_EARTH_CENTRIFUGAL("rare_earth_centrifugal", MULTIBLOCK, IO.IN, 1, 17, 1, 1),
     REACTION_FURNACE("reaction_furnace", MULTIBLOCK, IO.IN, 3, 3, 3, 3),
     STEAM_CRACKING("steam_cracker", MULTIBLOCK, IO.IN, 0, 0, 1, 2),
+    VACUUM_DRYING("vacuum_drying", MULTIBLOCK, IO.IN, 0, 9, 1, 2),
     WATER_PURIFICATION_PLANT("water_purification_plant", MULTIBLOCK, IO.NONE, 0, 0, 1, 1),
     WOOD_DISTILLATION("wood_distillation", MULTIBLOCK, IO.IN, 2, 1, 1, 20);
 

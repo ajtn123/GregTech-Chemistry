@@ -1,0 +1,6 @@
+{
+  "parent": "gregtech_chemistry:block/machine/advanced_catalyst_hatch",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/iv/side"
+  }
+}

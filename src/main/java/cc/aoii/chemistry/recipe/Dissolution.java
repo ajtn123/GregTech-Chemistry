@@ -3,6 +3,7 @@
 package cc.aoii.chemistry.recipe;
 
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 
 import static cc.aoii.chemistry.material.IndustrialMixtures.*;
@@ -41,6 +42,26 @@ public final class Dissolution {
                     .outputFluids(ActiniumRadiumNitrateSolution.getFluid(130000))
                     .EUt(3840)
                     .duration(2900)
+                    .save(book.output());
+        }
+    }
+
+    public interface Inputs {
+        MaterialRegistryEntry bedrockSmoke();
+        MaterialRegistryEntry bedrockSootSolution();
+    }
+
+    public static void register(RecipeBook book, Inputs inputs) {
+        register(book);
+        var DISSOLUTION_TREATMENT_RECIPES = book.machine(ChemicalProcess.DISSOLUTION_TREATMENT);
+        if (DISSOLUTION_TREATMENT_RECIPES != null) {
+            book.recipe(DISSOLUTION_TREATMENT_RECIPES, "bedrock_soot_solution")
+                    .inputItems(TagPrefix.dust, GTMaterials.Naquadah, 10)
+                    .inputFluids(inputs.bedrockSmoke(), 10000)
+                    .inputFluids(GTMaterials.DistilledWater, 10000)
+                    .outputFluids(inputs.bedrockSootSolution().getFluid(10000))
+                    .EUt(7680)
+                    .duration(4000)
                     .save(book.output());
         }
     }

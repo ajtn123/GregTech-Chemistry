@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "gregtech_chemistry:item/non_linear_optical_lens"
+  }
+}

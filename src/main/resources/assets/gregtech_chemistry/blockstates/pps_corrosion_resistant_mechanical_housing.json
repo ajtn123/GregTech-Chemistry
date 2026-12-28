@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "gregtech_chemistry:block/pps_corrosion_resistant_mechanical_housing"
+    }
+  }
+}

@@ -5,7 +5,11 @@ package cc.aoii.chemistry.recipe;
 import cc.aoii.chemistry.item.ChemicalForms;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
+import com.gregtechceu.gtceu.common.data.GCYMBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
+import net.minecraft.world.item.Item;
 
 import static cc.aoii.chemistry.material.Atmospheres.*;
 import static cc.aoii.chemistry.material.Catalysts.*;
@@ -26,6 +30,7 @@ public final class ReactionFurnace {
     private ReactionFurnace() {}
 
     public static void register(RecipeBook book) {
+        reactions(book);
         var REACTION_FURNACE_RECIPES = book.machine(ChemicalProcess.REACTION_FURNACE);
         if (REACTION_FURNACE_RECIPES != null) {
             book.recipe(REACTION_FURNACE_RECIPES, "tetrahedrite_metallurgy")
@@ -529,6 +534,171 @@ public final class ReactionFurnace {
                     .EUt(1566L)
                     .duration(3272)
                     .blastFurnaceTemp(8192)
+                    .save(book.output());
+        }
+    }
+
+    private static void reactions(RecipeBook book) {
+        var furnace = book.machine(ChemicalProcess.REACTION_FURNACE);
+        if (furnace == null) return;
+        roast(book, furnace, Stibnite, AntimonyTrioxide, 1500);
+        roast(book, furnace, Sphalerite, Zincite, 1000);
+        roast(book, furnace, Pyrite, Hematite, 2000);
+        roast(book, furnace, Pentlandite, Garnierite, 1000);
+        book.recipe(furnace, "chromic_acid_from_potassium_dichromate")
+                .inputItems(dust, PotassiumDichromate, 22).inputItems(dust, ChromiumTrioxide, 8)
+                .inputFluids(SulfuricAcid, 22000)
+                .outputItems(dust, PotassiumSulfate, 28).outputFluids(ChromicAcid.getFluid(3000))
+                .blastFurnaceTemp(800).duration(120).EUt(480).save(book.output());
+    }
+
+    private static void roast(RecipeBook book, GTRecipeTypeEntry furnace, MaterialRegistryEntry sulfide,
+                              MaterialRegistryEntry oxide, int gas) {
+        book.recipe(furnace, sulfide.getName() + "_metallurgy")
+                .inputItems(dust, sulfide).inputFluids(Oxygen, 3000)
+                .outputItems(dust, oxide).chancedOutput(dust, Ash, 1111).outputFluids(SulfurDioxide.getFluid(gas))
+                .blastFurnaceTemp(1200).duration(120).EUt(VA[MV]).save(book.output());
+    }
+
+    public interface Inputs {
+        Item aerographene();
+        Item blazeCasing();
+        MaterialRegistryEntry cubicZirconia();
+        Item dustBlizz();
+        Item dustCryotheum();
+        MaterialRegistryEntry enderium();
+        MaterialRegistryEntry lithiumOxideCeramics();
+        MaterialRegistryEntry siliconNitrideCeramic();
+        MaterialRegistryEntry tellurateCeramics();
+        MaterialRegistryEntry thuliumHexaborideCeramics();
+        MaterialRegistryEntry titanium50();
+        MaterialRegistryEntry titanium50Tetrachloride();
+        MaterialRegistryEntry titaniumNitrideCeramic();
+        MaterialRegistryEntry triniumCompound();
+        MaterialRegistryEntry tungstenBoronMixture();
+        MaterialRegistryEntry tungstenTetraborideCeramics();
+        MaterialRegistryEntry zircon();
+        MaterialRegistryEntry zirconiaCeramic();
+    }
+
+    public static void register(RecipeBook book, Inputs inputs) {
+        register(book);
+        var REACTION_FURNACE_RECIPES = book.machine(ChemicalProcess.REACTION_FURNACE);
+        if (REACTION_FURNACE_RECIPES != null) {
+            book.recipe(REACTION_FURNACE_RECIPES, "cubic_zirconia_dust")
+                    .inputItems(TagPrefix.dust, GTMaterials.Zirconium)
+                    .inputFluids(GTMaterials.Oxygen, 2000)
+                    .outputItems(TagPrefix.dust, inputs.cubicZirconia(), 3)
+                    .EUt(480)
+                    .duration(360)
+                    .blastFurnaceTemp(2600)
+                    .save(book.output());
+            book.recipe(REACTION_FURNACE_RECIPES, "dust_cryotheum")
+                    .inputItems(inputs.dustBlizz())
+                    .inputItems(TagPrefix.dust, inputs.enderium())
+                    .outputItems(inputs.dustCryotheum(), 2)
+                    .EUt(7864320)
+                    .duration(160)
+                    .blastFurnaceTemp(8300)
+                    .save(book.output());
+            book.recipe(REACTION_FURNACE_RECIPES, "blaze_casing")
+                    .inputItems(GCYMBlocks.CASING_HIGH_TEMPERATURE_SMELTING.asItem())
+                    .inputItems(TagPrefix.foil, GTMaterials.Tin, 32)
+                    .inputFluids(GTMaterials.Blaze, 1440)
+                    .inputFluids(GTMaterials.GalliumArsenide, 576)
+                    .inputFluids(GTMaterials.VanadiumGallium, 288)
+                    .outputItems(inputs.blazeCasing())
+                    .EUt(1920)
+                    .duration(900)
+                    .blastFurnaceTemp(4500)
+                    .save(book.output());
+            book.recipe(REACTION_FURNACE_RECIPES, "aerographene")
+                    .inputItems(TagPrefix.dust, DryGrapheneGel)
+                    .inputFluids(SupercriticalCarbonDioxide, 1000)
+                    .outputItems(inputs.aerographene())
+                    .EUt(120)
+                    .duration(400)
+                    .blastFurnaceTemp(5000)
+                    .save(book.output());
+            book.recipe(REACTION_FURNACE_RECIPES, "trinium_compound_dust")
+                    .inputItems(TagPrefix.dust, CrystallineNitricAcid, 40)
+                    .inputItems(TagPrefix.dust, inputs.triniumCompound(), 16)
+                    .inputItems(TagPrefix.dust, SodiumPerchlorate, 6)
+                    .inputFluids(GTMaterials.SulfurDioxide, 8000)
+                    .outputItems(TagPrefix.dust, GTMaterials.Astatine, 8)
+                    .outputItems(TagPrefix.dust, SeleniumOxide, 24)
+                    .outputFluids(NitratedTriniiteCompoundSolution.getFluid(4000))
+                    .EUt(122880)
+                    .duration(265)
+                    .blastFurnaceTemp(9400)
+                    .save(book.output());
+            book.recipe(REACTION_FURNACE_RECIPES, "hot_titanium_50_ingot")
+                    .inputItems(TagPrefix.dust, GTMaterials.Magnesium, 2)
+                    .inputFluids(inputs.titanium50Tetrachloride(), 1000)
+                    .outputItems(TagPrefix.ingotHot, inputs.titanium50())
+                    .outputItems(TagPrefix.dust, GTMaterials.MagnesiumChloride, 6)
+                    .EUt(480)
+                    .duration(600)
+                    .blastFurnaceTemp(2142)
+                    .save(book.output());
+            book.recipe(REACTION_FURNACE_RECIPES, "tungsten_tetraboride_ceramics_dust")
+                    .inputItems(TagPrefix.dust, inputs.tungstenBoronMixture())
+                    .outputItems(TagPrefix.dust, inputs.tungstenTetraborideCeramics())
+                    .EUt(480)
+                    .duration(100)
+                    .blastFurnaceTemp(3475)
+                    .save(book.output());
+            book.recipe(REACTION_FURNACE_RECIPES, "tellurate_ceramics_dust")
+                    .circuitMeta(3)
+                    .inputItems(TagPrefix.dust, GTMaterials.Tellurium)
+                    .inputFluids(GTMaterials.Oxygen, 3000)
+                    .outputItems(TagPrefix.dust, inputs.tellurateCeramics())
+                    .EUt(480)
+                    .duration(5)
+                    .blastFurnaceTemp(8600)
+                    .save(book.output());
+            book.recipe(REACTION_FURNACE_RECIPES, "thulium_hexaboride_ceramics_dust")
+                    .inputItems(TagPrefix.dust, GTMaterials.Thulium)
+                    .inputItems(TagPrefix.dust, GTMaterials.Boron, 6)
+                    .inputFluids(GTMaterials.Argon, 1000)
+                    .outputItems(TagPrefix.dust, inputs.thuliumHexaborideCeramics())
+                    .EUt(960)
+                    .duration(5)
+                    .blastFurnaceTemp(2775)
+                    .save(book.output());
+            book.recipe(REACTION_FURNACE_RECIPES, "silicon_nitride_ceramic_dust")
+                    .inputItems(TagPrefix.dust, GTMaterials.Silicon, 3)
+                    .circuitMeta(5)
+                    .inputFluids(GTMaterials.Nitrogen, 4000)
+                    .outputItems(TagPrefix.dust, inputs.siliconNitrideCeramic())
+                    .EUt(240)
+                    .duration(5)
+                    .blastFurnaceTemp(4500)
+                    .save(book.output());
+            book.recipe(REACTION_FURNACE_RECIPES, "lithium_oxide_ceramics_dust")
+                    .inputItems(TagPrefix.dust, GTMaterials.Lithium, 2)
+                    .circuitMeta(5)
+                    .inputFluids(GTMaterials.Oxygen, 1000)
+                    .outputItems(TagPrefix.dust, inputs.lithiumOxideCeramics(), 2)
+                    .EUt(240)
+                    .duration(5)
+                    .blastFurnaceTemp(2500)
+                    .save(book.output());
+            book.recipe(REACTION_FURNACE_RECIPES, "titanium_nitride_ceramic_dust")
+                    .inputItems(TagPrefix.dust, GTMaterials.Titanium, 2)
+                    .inputFluids(GTMaterials.Nitrogen, 1000)
+                    .outputItems(TagPrefix.dust, inputs.titaniumNitrideCeramic(), 2)
+                    .EUt(480)
+                    .duration(5)
+                    .blastFurnaceTemp(3400)
+                    .save(book.output());
+            book.recipe(REACTION_FURNACE_RECIPES, "zirconia_ceramic_dust")
+                    .inputItems(TagPrefix.dust, inputs.zircon(), 6)
+                    .outputItems(TagPrefix.dust, inputs.zirconiaCeramic())
+                    .outputItems(TagPrefix.dust, GTMaterials.SiliconDioxide, 3)
+                    .EUt(960)
+                    .duration(5)
+                    .blastFurnaceTemp(6500)
                     .save(book.output());
         }
     }

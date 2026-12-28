@@ -1,7 +1,7 @@
 # Notices
 
 [GregTech Chemistry](https://github.com/ajtn123/GregTech-Chemistry) is by ajtn123 and contributors.
-Its code and data use [LGPL-3.0-only](LICENSE), which adds permissions to [GPL-3.0](LICENSES/GPL-3.0.txt).
+Its code, artwork and data use [LGPL-3.0-only](LICENSE), which adds permissions to [GPL-3.0](LICENSES/GPL-3.0.txt).
 The source for each build is the corresponding commit in this repository.
 
 ## GregTech Odyssey
@@ -17,20 +17,34 @@ The source paths below are relative to `com.gtocore`. The new packages are under
 | In Chemistry | Original code | Changes |
 | --- | --- | --- |
 | `material/`, `fluid/`, `block/` | `common/data/material/`, `GTOFluids`, `GTOFluidStorageKey` and `api/data/GTOMaterialFlags` | Split chemical declarations by family. Use deferred GT8 materials, phase bindings and material liquid blocks. |
-| `item/` and `machine/ChemicalEquipment` | `api/data/GTOTagPrefix`, `common/data/GTOBlocks` and `GTOItems` | Register chemical forms and shared components through the caller's GT8 registry. |
+| `item/` and `machine/ChemicalEquipment` | `api/data/GTOTagPrefix`, `common/data/GTOBlocks` and `GTOItems` | Register chemical forms, casings, glass and parts in Chemistry's GT8 registry. |
 | `electrochemistry/` and `machine/` | `api/electrochemistry/`, `common/machine/` hatches, electrochemical workstation, fuel cells, steam cracking and purification units | Separate reaction matching, durability, yields, dosing and water quality from the pack's controllers. |
+| `machine/structure/` | `common/data/machines/` | Adapt the Java layouts, port rules and process choices to a shared plant definition. The pack supplies its own structure files and flotation extension. |
 | `recipe/` | `common/data/GTORecipeTypes`, `data/recipe/classified/`, `processing/` and `generated/PetrochemRecipes` | Port the chemical processes to GT8's recipe builder, inject the machine types and reload output, and resolve ingredients through GT materials. |
 | `assets/gregtech_chemistry/lang/` | Material name literals in the above Java declarations | English and Simplified Chinese names under the new material and form keys, with additional labels by Chemistry contributors. |
 
 ## GregTech CEu and integrations
 
+The 19 base processing groups and the common recipes in [recipe/base](src/main/java/cc/aoii/chemistry/recipe/base)
+adapt the [native chemical recipes](https://github.com/ajtn123/GregTech-Modern/tree/f013911b33680b6b3c1fe3462c74bfc2d659634d/src/main/java/com/gregtechceu/gtceu/data/recipe/serialized/chemistry)
+by the GregTech CEu team and contributors under LGPL-3.0-only. Chemistry maintains its own entry point and
+implementations. The original sources remain the standalone fallback in GT8.
+
 The [GTOCEuM fork of GregTech CEu](https://github.com/ajtn123/GregTech-Modern/tree/26.1.2-gto)
-by the GregTech CEu team and contributors supplies GT8's processing groups, material API, and the
-multiblock, hatch and model patterns used by the standalone machines under LGPL-3.0-only.
+by the GregTech CEu team and contributors supplies the material API and the multiblock, hatch and
+model templates used by the equipment under LGPL-3.0-only.
 
 Chemistry contributors wrote the optional Stellaris and Extra Botany Revived integrations and
-associated data. The models and block states refer to installed assets by identifier. The addon
-includes no third-party texture sheets, pack-specific artwork or GTOLib sources.
+associated data. The addon includes no GregTech Odyssey textures, external structure files or GTOLib sources.
+
+## GTOCEuM artwork
+
+Copyright (c) 2026 aoi
+
+The author supplies the original equipment and fluid sprites, hatch overlays, animations and companion
+maps under LGPL-3.0-only. They were rendered from the
+[GTOCEuM drawing code](https://github.com/ajtn123/GTOCEuM/tree/df2c5355fa4b7f30d19d5db9c53b9db7c2a32f8f/core/src/artwork/java/dev/gtoceum/artwork).
+Other models can refer to installed GT8 and Minecraft assets by identifier.
 
 ## Build tools
 

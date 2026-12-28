@@ -256,4 +256,8 @@ public final class Solutions {
             .color(0x48B7A5)
             .iconSet(DULL)
             .formula("NH₃(H₂O)", false));
+
+    public static final MaterialRegistryEntry SodiumDiisobutylDithiophosphinateSolution =
+            OWNER.material("sodium_diisobutyl_dithiophosphinate_solution",
+            b -> b.liquid().color(0x598363).formula("(C4H9)2PS2Na(aq)"));
 }

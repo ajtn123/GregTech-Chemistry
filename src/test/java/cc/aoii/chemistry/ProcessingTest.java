@@ -4,6 +4,7 @@ package cc.aoii.chemistry;
 import cc.aoii.chemistry.electrochemistry.ReactionBalance;
 import cc.aoii.chemistry.machine.CrackingCurve;
 import cc.aoii.chemistry.machine.MembraneWear;
+import cc.aoii.chemistry.machine.ProcessLimits;
 import cc.aoii.chemistry.machine.water.Purification;
 import cc.aoii.chemistry.machine.water.Purification.GasCheck;
 import cc.aoii.chemistry.machine.water.Purification.Laser;
@@ -16,6 +17,35 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ProcessingTest {
+    @Test
+    void dissolutionRatioIsExactEvenForVeryLargeInputBanks() {
+        assertTrue(ProcessLimits.balanced(60_000, 5_000, 30_000, 2_500));
+        assertFalse(ProcessLimits.balanced(60_000, 5_001, 30_000, 2_500));
+        assertFalse(ProcessLimits.balanced(0, 0, 30_000, 2_500));
+        assertFalse(ProcessLimits.balanced(5, 5, 0, 0));
+        assertTrue(ProcessLimits.balanced(Long.MAX_VALUE, Long.MAX_VALUE, 120_000, 120_000));
+        assertFalse(ProcessLimits.balanced(Long.MAX_VALUE - 1, Long.MAX_VALUE, 120_000, 120_000));
+    }
+
+    @Test
+    void exchangerChoosesOnePressureGradeAndFitsIntegerTanks() {
+        assertFalse(ProcessLimits.highPressure(0));
+        assertFalse(ProcessLimits.highPressure(600));
+        assertTrue(ProcessLimits.highPressure(800));
+        assertTrue(ProcessLimits.highPressure(Long.MAX_VALUE));
+        assertTrue(25_600L * ProcessLimits.MAX_EXCHANGE_BATCHES <= Integer.MAX_VALUE);
+        assertTrue(25_600L * (ProcessLimits.MAX_EXCHANGE_BATCHES + 1) > Integer.MAX_VALUE);
+    }
+
+    @Test
+    void flowCellIsBoundedByOutputPowerAndMembrane() {
+        assertEquals(0, ProcessLimits.discharge(100, 101, 90, 80));
+        assertEquals(0, ProcessLimits.discharge(Long.MAX_VALUE, 0, 90, 80));
+        assertEquals(3, ProcessLimits.discharge(399, 100, 90, 80));
+        assertEquals(80, ProcessLimits.discharge(Long.MAX_VALUE, 1, 90, 80));
+        assertEquals(25, ProcessLimits.discharge(Long.MAX_VALUE, 1, 25, 80));
+    }
+
     @Test
     void electrodeRatiosAndChargeRounding() {
         assertEquals(new ReactionBalance(2, 1), ReactionBalance.cross(2, -4));

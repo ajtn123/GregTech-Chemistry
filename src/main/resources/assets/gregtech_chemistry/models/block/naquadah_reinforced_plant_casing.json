@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "gregtech_chemistry:block/naquadah_reinforced_plant_casing"
+  }
+}

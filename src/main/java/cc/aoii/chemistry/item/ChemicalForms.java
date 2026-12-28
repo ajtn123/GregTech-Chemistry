@@ -12,7 +12,6 @@ import com.gregtechceu.gtceu.api.item.TagPrefixItem;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.TagPrefixEntry;
 import net.minecraft.network.chat.Component;
-import net.neoforged.fml.ModList;
 
 import java.util.List;
 import java.util.Locale;
@@ -24,7 +23,7 @@ public final class ChemicalForms {
     public static final int CATALYST_USES = 10_000;
     public static final TagPrefixEntry CATALYST = OWNER.tagPrefix("catalyst")
             .idPattern("%s_catalyst").defaultTagPath("catalyst/%s").unformattedTagPath("catalyst")
-            .materialAmount(GTValues.M).materialIconType(icon("catalyst", MaterialIconType.round))
+            .materialAmount(GTValues.M).materialIconType(new MaterialIconType("catalyst"))
             .generateItem(true).unificationEnabled(true)
             .generationCondition(material -> material.hasFlag(ChemicalFlags.GENERATE_CATALYST))
             .itemConstructor((properties, prefix, material) ->
@@ -35,7 +34,7 @@ public final class ChemicalForms {
 
     public static final TagPrefixEntry ION_MEMBRANE = OWNER.tagPrefix("ion_membrane")
             .idPattern("%s_ion_membrane").defaultTagPath("ion_membranes/%s").unformattedTagPath("ion_membranes")
-            .materialAmount(GTValues.M).materialIconType(icon("membrane_electrode", MaterialIconType.foil))
+            .materialAmount(GTValues.M).materialIconType(new MaterialIconType("membrane_electrode"))
             .generateItem(true).unificationEnabled(true)
             .generationCondition(material -> material.hasFlag(ChemicalFlags.GENERATE_ION_MEMBRANE))
             .itemConstructor((properties, prefix, material) -> new TagPrefixItem(
@@ -54,10 +53,6 @@ public final class ChemicalForms {
             }).register();
 
     private ChemicalForms() {}
-
-    private static MaterialIconType icon(String path, MaterialIconType fallback) {
-        return ModList.get().isLoaded("gtoceum_core") ? new MaterialIconType(path) : fallback;
-    }
 
     public static void register() {}
 

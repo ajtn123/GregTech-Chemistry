@@ -1108,4 +1108,7 @@ public final class InorganicCompounds {
             .color(0xd3d2d5)
             .iconSet(DULL)
             .formula("Si(OH)₄", false));
+
+    public static final MaterialRegistryEntry SodiumHypophosphite = OWNER.material("sodium_hypophosphite",
+            b -> b.dust().color(0xd88cac).formula("NaH2PO2"));
 }

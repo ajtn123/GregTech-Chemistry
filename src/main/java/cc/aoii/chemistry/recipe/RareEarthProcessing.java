@@ -3,6 +3,12 @@
 package cc.aoii.chemistry.recipe;
 
 import cc.aoii.chemistry.item.ChemicalForms;
+import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.TagPrefixEntry;
+import com.gregtechceu.gtceu.common.data.GTMaterials;
+import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 
 import static cc.aoii.chemistry.material.IndustrialMixtures.*;
 import static cc.aoii.chemistry.material.OrganicCompounds.*;
@@ -16,6 +22,11 @@ public final class RareEarthProcessing {
     private RareEarthProcessing() {}
 
     public static void register(RecipeBook book) {
+        base(book);
+        extraction(book, null);
+    }
+
+    private static void base(RecipeBook book) {
         var DIGESTION_TREATMENT_RECIPES = book.machine(ChemicalProcess.DIGESTION_TREATMENT);
         if (DIGESTION_TREATMENT_RECIPES != null) {
             book.recipe(DIGESTION_TREATMENT_RECIPES, "monazite_rare_earth_turbid_liquid1")
@@ -463,6 +474,132 @@ public final class RareEarthProcessing {
                     .outputItems(dustSmall, PromethiumOxide, 1)
                     .duration(20)
                     .EUt(491520)
+                    .save(book.output());
+        }
+    }
+
+    private record Resin(MaterialRegistryEntry metal, MaterialRegistryEntry fresh, MaterialRegistryEntry loaded) {}
+
+    private static void extraction(RecipeBook book, Inputs inputs) {
+        // Keep the index stable because both engraving machines share this order.
+        Resin[] columns = {
+                new Resin(Lanthanum, LanthanumExtractionNanoResin, LanthanumExtractedNanoResin),
+                new Resin(Cerium, CeriumExtractionNanoResin, CeriumExtractedNanoResin),
+                new Resin(Praseodymium, PraseodymiumExtractionNanoResin, PraseodymiumExtractedNanoResin),
+                new Resin(Neodymium, NeodymiumExtractionNanoResin, NeodymiumExtractedNanoResin),
+                new Resin(Promethium, PromethiumExtractionNanoResin, PromethiumExtractedNanoResin),
+                new Resin(Samarium, SamariumExtractionNanoResin, SamariumExtractedNanoResin),
+                new Resin(Europium, EuropiumExtractionNanoResin, EuropiumExtractedNanoResin),
+                new Resin(Gadolinium, GadoliniumExtractionNanoResin, GadoliniumExtractedNanoResin),
+                new Resin(Terbium, TerbiumExtractionNanoResin, TerbiumExtractedNanoResin),
+                new Resin(Dysprosium, DysprosiumExtractionNanoResin, DysprosiumExtractedNanoResin),
+                new Resin(Holmium, HolmiumExtractionNanoResin, HolmiumExtractedNanoResin),
+                new Resin(Erbium, ErbiumExtractionNanoResin, ErbiumExtractedNanoResin),
+                new Resin(Thulium, ThuliumExtractionNanoResin, ThuliumExtractedNanoResin),
+                new Resin(Ytterbium, YtterbiumExtractionNanoResin, YtterbiumExtractedNanoResin),
+                new Resin(Lutetium, LutetiumExtractionNanoResin, LutetiumExtractedNanoResin),
+                new Resin(Scandium, ScandiumExtractionNanoResin, ScandiumExtractedNanoResin),
+                new Resin(Yttrium, YttriumExtractionNanoResin, YttriumExtractedNanoResin)
+        };
+        for (int i = 0; i < columns.length; i++) {
+            Resin column = columns[i];
+            String path = "make_extraction_nano_resin_" + i;
+            if (inputs == null) {
+                engrave(book.recipe(LARGE_CHEMICAL_RECIPES, path).inputItems(dust, Carbon), column)
+                        .save(book.output());
+            } else {
+                engrave(book.recipe(LASER_ENGRAVER_RECIPES, path).inputItems(inputs.nanites(), Carbon), column)
+                        .addData("special", true).save(book.output());
+                engrave(book.recipe(inputs.engravingArray(), path).inputItems(inputs.nanites(), Carbon), column)
+                        .save(book.output());
+            }
+            book.recipe(LARGE_CHEMICAL_RECIPES, "extraction_nano_resin_a_" + i)
+                    .inputFluids(column.fresh, 1000).inputFluids(ConcentratedRareEarthChlorideSolution, 1000)
+                    .outputFluids(EnrichedRareEarthChlorideSolution.getFluid(1000))
+                    .outputFluids(column.loaded.getFluid(1000)).duration(20).EUt(491520).save(book.output());
+            book.recipe(LARGE_CHEMICAL_RECIPES, "extraction_nano_resin_b_" + i)
+                    .inputFluids(column.fresh, 1000).inputFluids(EnrichedRareEarthChlorideSolution, 1000)
+                    .outputFluids(DilutedRareEarthChlorideSolution.getFluid(1000))
+                    .outputFluids(column.loaded.getFluid(1000)).duration(80).EUt(491520).save(book.output());
+            book.recipe(LARGE_CHEMICAL_RECIPES, "extraction_nano_resin_c_" + i)
+                    .inputFluids(column.fresh, 1000).inputFluids(DilutedRareEarthChlorideSolution, 1000)
+                    .outputFluids(column.loaded.getFluid(1000)).duration(320).EUt(491520).save(book.output());
+            book.recipe(ELECTROLYZER_RECIPES, "break_down_extracted_nano_resin_" + i)
+                    .inputFluids(column.loaded, 1000).outputItems(dust, column.metal)
+                    .outputFluids(column.fresh.getFluid(1000)).outputFluids(Chlorine.getFluid(3000))
+                    .duration(100).EUt(122880).save(book.output());
+        }
+    }
+
+    private static GTRecipeBuilder engrave(GTRecipeBuilder recipe, Resin column) {
+        return recipe.notConsumable(lens, NetherStar, 1)
+                .inputFluids(column.metal, 4000).inputFluids(P507, 4000).outputFluids(column.fresh.getFluid(1000))
+                .duration(1200).EUt(491520);
+    }
+
+    public interface Inputs {
+        MaterialRegistryEntry adamantineCompounds();
+        GTRecipeTypeEntry engravingArray();
+        MaterialRegistryEntry fluorite();
+        TagPrefixEntry nanites();
+        MaterialRegistryEntry rareEarthMetal();
+        MaterialRegistryEntry zircon();
+    }
+
+    public static void register(RecipeBook book, Inputs inputs) {
+        base(book);
+        extraction(book, inputs);
+        book.recipe(CENTRIFUGE_RECIPES, "red_zircon_powder4")
+                .inputItems(dust, RedZirconPowder, 4)
+                .outputItems(dust, inputs.zircon(), 3)
+                .outputItems(dust, RedGranite, 2)
+                .duration(320)
+                .EUt(90)
+                .save(book.output());
+        var REACTION_FURNACE_RECIPES = book.machine(ChemicalProcess.REACTION_FURNACE);
+        if (REACTION_FURNACE_RECIPES != null) {
+            book.recipe(REACTION_FURNACE_RECIPES, "samarium_terbium_mixture_powder63")
+                    .inputItems(dust, FluorinatedSamariumConcentratePowder, 4)
+                    .inputItems(dust, Calcium, 4)
+                    .outputItems(dust, Holmium, 1)
+                    .outputItems(dust, SamariumTerbiumMixturePowder, 4)
+                    .outputItems(dust, inputs.fluorite(), 12)
+                    .duration(200)
+                    .EUt(1920)
+                    .blastFurnaceTemp(1200)
+                    .save(book.output());
+        }
+        var RARE_EARTH_CENTRIFUGAL_RECIPES = book.machine(ChemicalProcess.RARE_EARTH_CENTRIFUGAL);
+        if (RARE_EARTH_CENTRIFUGAL_RECIPES != null) {
+            book.recipe(RARE_EARTH_CENTRIFUGAL_RECIPES, "adamantine_compounds_dust")
+                    .inputItems(TagPrefix.dust, NaquadahContainRareEarth)
+                    .chancedOutput(TagPrefix.dust, inputs.adamantineCompounds(), 5000)
+                    .outputItems(TagPrefix.dust, GTMaterials.EnrichedNaquadahSulfate, 6)
+                    .outputItems(TagPrefix.dust, GTMaterials.NaquadriaSulfate, 6)
+                    .EUt(7864320)
+                    .duration(200)
+                    .save(book.output());
+            book.recipe(RARE_EARTH_CENTRIFUGAL_RECIPES, "rare_earth_centrifugal")
+                    .inputItems(TagPrefix.dust, inputs.rareEarthMetal())
+                    .outputItems(TagPrefix.dustSmall, GTMaterials.Lanthanum)
+                    .outputItems(TagPrefix.dustSmall, GTMaterials.Cerium)
+                    .outputItems(TagPrefix.dustSmall, GTMaterials.Neodymium)
+                    .outputItems(TagPrefix.dustSmall, GTMaterials.Promethium)
+                    .outputItems(TagPrefix.dustSmall, GTMaterials.Samarium)
+                    .outputItems(TagPrefix.dustSmall, GTMaterials.Europium)
+                    .outputItems(TagPrefix.dustSmall, GTMaterials.Praseodymium)
+                    .outputItems(TagPrefix.dustSmall, GTMaterials.Gadolinium)
+                    .outputItems(TagPrefix.dustSmall, GTMaterials.Terbium)
+                    .outputItems(TagPrefix.dustSmall, GTMaterials.Dysprosium)
+                    .outputItems(TagPrefix.dustSmall, GTMaterials.Holmium)
+                    .outputItems(TagPrefix.dustSmall, GTMaterials.Erbium)
+                    .outputItems(TagPrefix.dustSmall, GTMaterials.Thulium)
+                    .outputItems(TagPrefix.dustSmall, GTMaterials.Ytterbium)
+                    .outputItems(TagPrefix.dustSmall, GTMaterials.Scandium)
+                    .outputItems(TagPrefix.dustSmall, GTMaterials.Lutetium)
+                    .outputItems(TagPrefix.dustSmall, GTMaterials.Yttrium)
+                    .EUt(491520)
+                    .duration(200)
                     .save(book.output());
         }
     }
