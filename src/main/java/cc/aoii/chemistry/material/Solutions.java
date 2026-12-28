@@ -60,7 +60,7 @@ public final class Solutions {
     public static final MaterialRegistryEntry AmmoniumNitrateSolution = OWNER.material("ammonium_nitrate_solution", b -> b
             .fluid()
             .color(0xe1ffff)
-            .components(Nitrogen, 2, Hydrogen, 4, Oxygen, 1)
+            .components(Nitrogen, 2, Hydrogen, 4, Oxygen, 3)
             .flags(DISABLE_DECOMPOSITION)
             .iconSet(LIMPID));
 

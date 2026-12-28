@@ -442,6 +442,25 @@ Chemistry supplies 18 electrodes on its own. Core enables emerald plating, gold 
 on carbon nanotubes and supercritical carbon dioxide production. The last one uses two
 batches of a Core carbon fiber treatment per batch of activated carbon.
 
+## Processing salts and mineral feeds
+
+GT counts **two ammonium chloride dusts per formula unit**. One bucket each of ammonia and
+hydrochloric acid makes two dusts. Two batches supply the quicklime step, which returns both
+buckets of ammonia. Citric acid and benzylamine each return six dusts. The zirconia wash
+uses twelve and returns six buckets of ammonia. Its three hafnium oxide dusts still have an
+80% chance.
+
+Set circuit **1** for epichlorohydrin from glycerol and **4** for citric acid. Both recipes
+use glycerol and hydrochloric acid. This keeps the large reactor on the selected product
+when another tank runs dry. For silver oxide leave one sodium hydroxide dust in place and
+supply two buckets of water. The sodium nitrite recipe consumes its supported catalyst.
+
+The Reaction Furnace takes one ruby, green sapphire or sapphire as a gem or dust at
+1,200 K. Both forms give three aluminium nuggets. The gem takes 16 seconds and dust takes
+20 seconds before overclocking. Only ruby and green sapphire leave occasional ash. For
+sodium aluminate, mix five sapphire or green sapphire dusts with six sodium hydroxide
+dusts in a reactor with 650 K contact heat. Bauxite uses the 700 K furnace route.
+
 ## Processing titanium
 
 One ilmenite batch now supplies the rutile for **one hot titanium ingot**. Keep the
@@ -624,8 +643,8 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The pack catalog covers 779 transformations on 822 complete routes before native GT8 copies.
-These include 416 equation routes, 104 formulations and 302 recoveries.
+The pack catalog covers 866 transformations on 909 complete routes before native GT8 copies.
+These include 480 equation routes, 106 formulations and 323 recoveries.
 The [recipe book](src/main/java/cc/aoii/chemistry/recipe/RecipeBook.java) selects the standalone
 catalog by default. Core adds two Electrolyzer equations to the common set through `Reactions.withPackMaterials`
 using the registered IDs of trinium compound and raw aluminum. The shared entries, including

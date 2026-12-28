@@ -15,11 +15,11 @@ public record Species(String id, Form form, int units, Map<String, Integer> atom
     public enum Assay { FORMULA, POWDER, UNKNOWN }
 
     public enum Form {
-        DUST, SMALL_DUST, TINY_DUST, PURIFIED_ORE, GEM, CATALYST, ROD, INGOT, HOT_INGOT, ITEM, LIQUID, GAS;
+        DUST, SMALL_DUST, TINY_DUST, PURIFIED_ORE, GEM, CATALYST, ROD, NUGGET, INGOT, HOT_INGOT, ITEM, LIQUID, GAS;
 
         public boolean solid() {
             return switch (this) {
-                case DUST, SMALL_DUST, TINY_DUST, PURIFIED_ORE, GEM, CATALYST, ROD, INGOT, HOT_INGOT, ITEM -> true;
+                case DUST, SMALL_DUST, TINY_DUST, PURIFIED_ORE, GEM, CATALYST, ROD, NUGGET, INGOT, HOT_INGOT, ITEM -> true;
                 case LIQUID, GAS -> false;
             };
         }

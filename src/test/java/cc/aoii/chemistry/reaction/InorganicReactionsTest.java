@@ -155,6 +155,11 @@ class InorganicReactionsTest {
 
     @Test
     void nativeLookupHasDistinctFeedsOrCircuitsIncludingImplicitLargeReactors() {
+        assertDistinctFeeds(Reactions.standalone());
+        assertDistinctFeeds(Reactions.withPackMaterials("gtoceum_core:trinium_compound", "gtoceum_core:raw_aluminum"));
+    }
+
+    private static void assertDistinctFeeds(ReactionCatalog catalog) {
         record Key(Equipment machine, Set<Species> inputs, int circuit) {
             boolean acceptsSubsetOf(Key other) {
                 return machine == other.machine && (circuit == 0 || circuit == other.circuit)
@@ -162,7 +167,7 @@ class InorganicReactionsTest {
             }
         }
         var paths = new HashMap<Key, String>();
-        for (var plan : CATALOG.plans()) {
+        for (var plan : catalog.plans()) {
             var route = plan.route();
             var machines = route.equipment() == REACTOR ? List.of(REACTOR, LARGE_REACTOR) : List.of(route.equipment());
             for (var machine : machines) {

@@ -123,7 +123,9 @@ final class PowderBlends {
         alloy("nichrome", 500, 120, 2, NICKEL.amount(4), CHROMIUM.amount(1));
         alloy("vanadium_steel", 400, 120, 1, STEEL.amount(7), VANADIUM.amount(1), CHROMIUM.amount(1));
         alloy("ultimet", 900, 480, 1, COBALT.amount(5), CHROMIUM.amount(2), NICKEL.amount(1), MOLYBDENUM.amount(1));
-        alloy("tungsten_carbide", 200, 1920, 2, TUNGSTEN.amount(1), CARBON.amount(1));
+        catalog.add("powder/tungsten_carbide", RULE,
+                Equation.balance(of(TUNGSTEN, CARBON), of(dust("tungsten_carbide", 2, "WC"))),
+                BASE.run(MIXER, "tungsten_carbide", 200, 1920).circuit(2));
         var tungstenSteel = alloy("tungsten_steel", 200, 1920, 1, TUNGSTEN.amount(1), STEEL.amount(1));
         var hssg = alloy("hssg", 400, 1920, 1, tungstenSteel.amount(5), CHROMIUM.amount(1),
                 MOLYBDENUM.amount(2), VANADIUM.amount(1));

@@ -178,7 +178,7 @@ public final class InorganicCompounds {
     public static final MaterialRegistryEntry AmmoniumPerrhenate = OWNER.material("ammonium_perrhenate", b -> b
             .fluid()
             .color(0x161637)
-            .components(Ammonia, 1, Rhenium, 1, Oxygen, 4)
+            .components(Nitrogen, 1, Hydrogen, 4, Rhenium, 1, Oxygen, 4)
             .iconSet(DULL)
             .flags(DISABLE_DECOMPOSITION));
 

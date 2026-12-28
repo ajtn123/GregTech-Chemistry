@@ -6,7 +6,6 @@ import cc.aoii.chemistry.item.ChemicalForms;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
-import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
 import com.gregtechceu.gtceu.common.data.GCYMBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
@@ -31,80 +30,9 @@ public final class ReactionFurnace {
     private ReactionFurnace() {}
 
     public static void register(RecipeBook book) {
-        reactions(book);
+        ReactionRecipes.industrial(book, Group.ROASTING);
         var REACTION_FURNACE_RECIPES = book.machine(ChemicalProcess.REACTION_FURNACE);
         if (REACTION_FURNACE_RECIPES != null) {
-            book.recipe(REACTION_FURNACE_RECIPES, "tetrahedrite_metallurgy")
-                    .duration(120).EUt(VA[MV]).blastFurnaceTemp(1200)
-                    .inputItems(dust, Tetrahedrite)
-                    .inputFluids(Oxygen, 3000)
-                    .outputItems(dust, CupricOxide)
-                    .outputItems(dustTiny, AntimonyTrioxide, 3)
-                    .outputFluids(SulfurDioxide.getFluid(2000))
-                    .save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "cobaltite_metallurgy")
-                    .duration(120).EUt(VA[MV]).blastFurnaceTemp(1200)
-                    .inputItems(dust, Cobaltite)
-                    .inputFluids(Oxygen, 3000)
-                    .outputItems(dust, CobaltOxide)
-                    .outputItems(dust, ArsenicTrioxide)
-                    .outputFluids(SulfurDioxide.getFluid(1000))
-                    .save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "galena_metallurgy")
-                    .duration(120).EUt(VA[MV]).blastFurnaceTemp(1200)
-                    .inputItems(dust, Galena)
-                    .inputFluids(Oxygen, 3000)
-                    .outputItems(dust, Massicot)
-                    .outputItems(nugget, Silver, 6)
-                    .outputFluids(SulfurDioxide.getFluid(1000))
-                    .save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "chalcopyrite_metallurgy")
-                    .duration(120).EUt(VA[MV]).blastFurnaceTemp(1200)
-                    .inputItems(dust, Chalcopyrite)
-                    .inputItems(dust, SiliconDioxide)
-                    .inputFluids(Oxygen, 3000)
-                    .outputItems(dust, CupricOxide)
-                    .outputItems(dust, Ferrosilite)
-                    .outputFluids(SulfurDioxide.getFluid(2000))
-                    .save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "blast_silicon_dioxide")
-                    .duration(240).EUt(VA[MV]).blastFurnaceTemp(2273)
-                    .inputItems(dust, SiliconDioxide, 3)
-                    .inputItems(dust, Carbon, 2)
-                    .outputItems(ingotHot, Silicon)
-                    .chancedOutput(dust, Ash, 1111)
-                    .outputFluids(CarbonMonoxide.getFluid(2000))
-                    .save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "aluminium_from_ruby_dust")
-                    .duration(400).EUt(100).inputItems(dust, Ruby)
-                    .outputItems(nugget, Aluminium, 3).chancedOutput(dust, Ash, 1111).blastFurnaceTemp(1200)
-                    .save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "aluminium_from_ruby_gem")
-                    .duration(320).EUt(100).inputItems(gem, Ruby)
-                    .outputItems(nugget, Aluminium, 3).chancedOutput(dust, Ash, 1111).blastFurnaceTemp(1200)
-                    .save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "aluminium_from_green_sapphire_dust")
-                    .duration(400).EUt(100)
-                    .inputItems(dust, GreenSapphire).outputItems(nugget, Aluminium, 3).chancedOutput(dust, Ash, 1111)
-                    .blastFurnaceTemp(1200).save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "aluminium_from_green_sapphire_gem")
-                    .duration(320).EUt(100)
-                    .inputItems(gem, GreenSapphire).outputItems(nugget, Aluminium, 3).chancedOutput(dust, Ash, 1111)
-                    .blastFurnaceTemp(1200).save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "aluminium_from_sapphire_dust")
-                    .duration(400).EUt(100).inputItems(dust, Sapphire)
-                    .outputItems(nugget, Aluminium, 3).blastFurnaceTemp(1200).save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "aluminium_from_sapphire_gem")
-                    .duration(320).EUt(100).inputItems(gem, Sapphire)
-                    .outputItems(nugget, Aluminium, 3).blastFurnaceTemp(1200).save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "sodium_aluminate")
-                    .inputItems(TagPrefix.dust, GTMaterials.Bauxite, 5)
-                    .inputItems(TagPrefix.dust, GTMaterials.SodiumHydroxide, 6)
-                    .outputItems(TagPrefix.dust, SodiumAluminate, 8)
-                    .EUt(120)
-                    .duration(120)
-                    .blastFurnaceTemp(700)
-                    .save(book.output());
             book.recipe(REACTION_FURNACE_RECIPES, "actinium_hydride_dust")
                     .inputItems(TagPrefix.dust, ActiniumOxalate, 13)
                     .inputItems(TagPrefix.dust, SodiumHydride, 6)
@@ -127,39 +55,6 @@ public final class ReactionFurnace {
                     .duration(340)
                     .blastFurnaceTemp(1200)
                     .save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "hafnium_dust")
-                    .inputItems(TagPrefix.dust, HafniumChloride, 5)
-                    .inputItems(TagPrefix.dust, GTMaterials.Magnesium, 2)
-                    .outputItems(TagPrefix.dust, GTMaterials.Hafnium)
-                    .outputItems(TagPrefix.dust, GTMaterials.MagnesiumChloride, 6)
-                    .EUt(120)
-                    .duration(300)
-                    .blastFurnaceTemp(3400)
-                    .save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "boron_carbide_dust")
-                    .inputItems(TagPrefix.dust, GTMaterials.Carbon, 3)
-                    .inputItems(TagPrefix.dust, GTMaterials.Boron, 4)
-                    .outputItems(TagPrefix.dust, BoronCarbide, 7)
-                    .EUt(120)
-                    .duration(550)
-                    .blastFurnaceTemp(4000)
-                    .save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "rhenium_chloride_dust")
-                    .inputItems(TagPrefix.dust, GTMaterials.Rhenium)
-                    .inputFluids(GTMaterials.Chlorine, 5000)
-                    .outputItems(TagPrefix.dust, RheniumChloride, 6)
-                    .EUt(120)
-                    .duration(930)
-                    .blastFurnaceTemp(12500)
-                    .save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "hassium_chloride_dust")
-                    .inputItems(TagPrefix.dust, GTMaterials.Hassium)
-                    .inputFluids(GTMaterials.Chlorine, 4000)
-                    .outputItems(TagPrefix.dust, HassiumChloride, 5)
-                    .EUt(120)
-                    .duration(930)
-                    .blastFurnaceTemp(12000)
-                    .save(book.output());
             book.recipe(REACTION_FURNACE_RECIPES, "borocarbide_dust")
                     .inputItems(TagPrefix.dust, BoronFranciumCarbide, 15)
                     .inputItems(TagPrefix.dust, MixedAstatideSalts, 14)
@@ -167,58 +62,6 @@ public final class ReactionFurnace {
                     .EUt(120)
                     .duration(15000)
                     .blastFurnaceTemp(11300)
-                    .save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "cadmium_sulfide_dust")
-                    .inputItems(TagPrefix.dust, GTMaterials.Cadmium)
-                    .inputItems(TagPrefix.dust, GTMaterials.Sulfur)
-                    .outputItems(TagPrefix.dust, CadmiumSulfide, 2)
-                    .EUt(30)
-                    .duration(400)
-                    .blastFurnaceTemp(1200)
-                    .save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "sodium_thiosulfate_dust")
-                    .inputItems(TagPrefix.dust, GTMaterials.SodiumHydroxide, 18)
-                    .inputItems(TagPrefix.dust, GTMaterials.Sulfur, 4)
-                    .outputItems(TagPrefix.dust, SodiumThiosulfate, 7)
-                    .outputItems(TagPrefix.dust, GTMaterials.SodiumSulfide, 6)
-                    .outputFluids(GTMaterials.Steam.getFluid(3000))
-                    .EUt(120)
-                    .duration(210)
-                    .blastFurnaceTemp(4500)
-                    .save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "silver_iodide_dust")
-                    .inputItems(TagPrefix.dust, SilverIodide, 4)
-                    .inputFluids(GTMaterials.Oxygen, 1000)
-                    .outputItems(TagPrefix.dust, SilverOxide, 3)
-                    .outputItems(TagPrefix.dust, GTMaterials.Iodine, 2)
-                    .EUt(125)
-                    .duration(210)
-                    .blastFurnaceTemp(1100)
-                    .save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "germanium_dust")
-                    .inputItems(TagPrefix.dust, GermaniumDioxide, 3)
-                    .inputFluids(GTMaterials.Hydrogen, 4000)
-                    .outputItems(TagPrefix.dust, GTMaterials.Germanium)
-                    .EUt(120)
-                    .duration(200)
-                    .blastFurnaceTemp(680)
-                    .save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "calcium_carbide_dust")
-                    .inputItems(TagPrefix.dust, GTMaterials.Carbon, 3)
-                    .inputItems(TagPrefix.dust, GTMaterials.Quicklime, 2)
-                    .outputItems(TagPrefix.dust, CalciumCarbide, 3)
-                    .outputFluids(GTMaterials.CarbonMonoxide.getFluid(1000))
-                    .EUt(120)
-                    .duration(100)
-                    .blastFurnaceTemp(800)
-                    .save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "phosphorus_pentasulfide_dust")
-                    .inputItems(TagPrefix.dust, GTMaterials.Sulfur, 10)
-                    .inputItems(TagPrefix.dust, GTMaterials.Phosphorus, 4)
-                    .outputItems(TagPrefix.dust, PhosphorusPentasulfide, 14)
-                    .EUt(480)
-                    .duration(190)
-                    .blastFurnaceTemp(900)
                     .save(book.output());
             book.recipe(REACTION_FURNACE_RECIPES, "thallium_thulium_doped_caesium_iodide_dust")
                     .inputItems(TagPrefix.dust, CaesiumIodide)
@@ -245,16 +88,6 @@ public final class ReactionFurnace {
                     .EUt(120)
                     .duration(340)
                     .blastFurnaceTemp(2400)
-                    .save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "cadmium_tungstate_dust")
-                    .inputItems(TagPrefix.dust, TungstenTrioxide, 4)
-                    .inputItems(TagPrefix.dust, CadmiumSulfide, 2)
-                    .inputFluids(GTMaterials.Oxygen, 3000)
-                    .outputItems(TagPrefix.dust, CadmiumTungstate, 6)
-                    .outputFluids(GTMaterials.SulfurDioxide.getFluid(1000))
-                    .EUt(120)
-                    .duration(320)
-                    .blastFurnaceTemp(2800)
                     .save(book.output());
             book.recipe(REACTION_FURNACE_RECIPES, "bismuth_germanate_dust")
                     .inputItems(TagPrefix.dust, GermaniumDioxide, 3)
@@ -302,34 +135,6 @@ public final class ReactionFurnace {
                     .duration(250)
                     .blastFurnaceTemp(2200)
                     .save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "tellurium_oxide_dust")
-                    .circuitMeta(2)
-                    .inputItems(TagPrefix.dust, GTMaterials.Tellurium)
-                    .inputFluids(GTMaterials.Oxygen, 2000)
-                    .outputItems(TagPrefix.dust, TelluriumOxide, 3)
-                    .EUt(128)
-                    .duration(100)
-                    .blastFurnaceTemp(1760)
-                    .save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "alumina_ceramic_dust")
-                    .circuitMeta(2)
-                    .inputItems(TagPrefix.dust, AluminiumHydroxide, 14)
-                    .outputItems(TagPrefix.dust, Alumina, 5)
-                    .outputFluids(Steam.getFluid(10000))
-                    .EUt(120)
-                    .duration(100)
-                    .blastFurnaceTemp(2600)
-                    .save(book.output());
-            ReactionRecipes.industrial(book, Group.ROASTING);
-            book.recipe(REACTION_FURNACE_RECIPES, "poly_aluminium_chloride")
-                    .circuitMeta(1)
-                    .inputItems(TagPrefix.dust, AluminiumChloride, 4)
-                    .inputItems(TagPrefix.dust, AluminiumHydroxide, 7)
-                    .outputFluids(PolyAluminiumChloride.getFluid(1000))
-                    .EUt(480)
-                    .duration(360)
-                    .blastFurnaceTemp(2145)
-                    .save(book.output());
             book.recipe(REACTION_FURNACE_RECIPES, "trifluoromethanesulfonic_acid")
                     .inputFluids(GTMaterials.Chloroform, 1000)
                     .inputFluids(GTMaterials.HydrofluoricAcid, 3000)
@@ -365,28 +170,6 @@ public final class ReactionFurnace {
                     .blastFurnaceTemp(8192)
                     .save(book.output());
         }
-    }
-
-    private static void reactions(RecipeBook book) {
-        var furnace = book.machine(ChemicalProcess.REACTION_FURNACE);
-        if (furnace == null) return;
-        roast(book, furnace, Stibnite, AntimonyTrioxide, 1500);
-        roast(book, furnace, Sphalerite, Zincite, 1000);
-        roast(book, furnace, Pyrite, Hematite, 2000);
-        roast(book, furnace, Pentlandite, Garnierite, 1000);
-        book.recipe(furnace, "chromic_acid_from_potassium_dichromate")
-                .inputItems(dust, PotassiumDichromate, 22).inputItems(dust, ChromiumTrioxide, 8)
-                .inputFluids(SulfuricAcid, 22000)
-                .outputItems(dust, PotassiumSulfate, 28).outputFluids(ChromicAcid.getFluid(3000))
-                .blastFurnaceTemp(800).duration(120).EUt(480).save(book.output());
-    }
-
-    private static void roast(RecipeBook book, GTRecipeTypeEntry furnace, MaterialRegistryEntry sulfide,
-                              MaterialRegistryEntry oxide, int gas) {
-        book.recipe(furnace, sulfide.getName() + "_metallurgy")
-                .inputItems(dust, sulfide).inputFluids(Oxygen, 3000)
-                .outputItems(dust, oxide).chancedOutput(dust, Ash, 1111).outputFluids(SulfurDioxide.getFluid(gas))
-                .blastFurnaceTemp(1200).duration(120).EUt(VA[MV]).save(book.output());
     }
 
     public interface Inputs {

@@ -50,6 +50,9 @@ public final class Reactions {
         new Fractionation(catalog).register();
         Blending.register(catalog);
         new PowderBlends(catalog).register();
+        new IndustrialSalts(catalog).register();
+        new FurnaceCompounds(catalog).register();
+        OreRoasting.register(catalog);
         ElectrodeReactions.register(catalog);
         return catalog.build();
     }

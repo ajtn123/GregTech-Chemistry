@@ -165,6 +165,7 @@ public final class ReactionRecipes {
             case ROD -> TagPrefix.rod;
             case GEM -> TagPrefix.gem;
             case INGOT -> TagPrefix.ingot;
+            case NUGGET -> TagPrefix.nugget;
             case HOT_INGOT -> TagPrefix.ingotHot;
             case LIQUID, GAS, ITEM -> throw new IllegalArgumentException("Expected a material prefix, got " + form);
         };

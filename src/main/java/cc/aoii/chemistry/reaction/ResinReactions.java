@@ -60,7 +60,7 @@ final class ResinReactions {
         var allyl = balance(of(PROPENE, CHLORINE), of(HYDROCHLORIC_ACID, ALLYL_CHLORIDE));
         catalog.add("epoxy/allyl_chloride", RULE, allyl, run(REACTOR, "allyl_chloride", 160, 30).circuit(1));
         catalog.add("epoxy/glycerol", RULE, GLYCEROL_CYCLIZATION,
-                run(REACTOR, "epichlorohydrin_from_glycerol", 480, 30));
+                run(REACTOR, "epichlorohydrin_from_glycerol", 480, 30).circuit(1));
         var neutralize = balance(of(HYDROCHLORIC_ACID, SODIUM_HYDROXIDE), of(SALT_WATER));
         catalog.add("epoxy/glycerol_recovery", PARAMETERIZED,
                 Equation.combine(GLYCEROL_CYCLIZATION.reverse(), neutralize)
