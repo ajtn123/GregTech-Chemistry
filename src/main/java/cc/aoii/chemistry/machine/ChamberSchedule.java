@@ -13,20 +13,36 @@ public final class ChamberSchedule {
     public static final int SIZE = 4;
 
     public enum State {
-        MISSING, PAUSED, IDLE, AMBIGUOUS, UNAVAILABLE, CONDITIONS, POWER, PARALLELS, OUTPUT, RUNNING
+        MISSING, PAUSED, IDLE, AMBIGUOUS, UNAVAILABLE, CONDITIONS, POWER, PARALLELS, NITROGEN, OUTPUT, RUNNING
     }
 
-    public record Capacity(int chambers, int parallels, long power) {
+    public record Capacity(int chambers, int parallels, long power, int nitrogen) {
+        public Capacity(int chambers, int parallels, long power) {
+            this(chambers, parallels, power, 0);
+        }
+
         public Capacity {
-            if (chambers < 0 || chambers > SIZE || parallels < 0 || power < 0) {
+            if (chambers < 0 || chambers > SIZE || parallels < 0 || power < 0 || nitrogen < 0) {
                 throw new IllegalArgumentException("Invalid plant capacity");
             }
         }
+
+        private boolean supports(Demand demand) {
+            return demand.parallels <= parallels && demand.power <= power && demand.nitrogen <= nitrogen;
+        }
     }
 
-    public record Demand(int parallels, long power) {
+    public record Demand(int parallels, long power, int nitrogen) {
+        public Demand(int parallels, long power) {
+            this(parallels, power, 0);
+        }
+
+        public static Demand atPressure(int parallels, long power, int kpa) {
+            return new Demand(parallels, power, ChamberPressure.required(kpa, parallels));
+        }
+
         public Demand {
-            if (parallels < 1 || power < 1) throw new IllegalArgumentException("Invalid batch demand");
+            if (parallels < 1 || power < 1 || nitrogen < 0) throw new IllegalArgumentException("Invalid batch demand");
         }
     }
 
@@ -41,8 +57,8 @@ public final class ChamberSchedule {
         /** Export already rolled products. Clear the batch only on success. */
         boolean export(int slot);
 
-        /** Simulate a new order. A null result must supply a reason through obstruction(). */
-        Demand prepare(int slot, int availableParallels, long availablePower);
+        /** Simulate with the remaining lanes, EU/t and reusable nitrogen (mB). Explain null via obstruction(). */
+        Demand prepare(int slot, int availableParallels, long availablePower, int availableNitrogen);
         State obstruction(int slot);
 
         /** The prepared order is still the only candidate. Commit its inputs and store its rolled batch. */
@@ -54,6 +70,8 @@ public final class ChamberSchedule {
     private int firstWaiting;
     private int freeParallels;
     private long freePower;
+    private int nitrogen;
+    private int freeNitrogen;
     private long drawn;
 
     public ChamberSchedule() {
@@ -62,6 +80,8 @@ public final class ChamberSchedule {
 
     public State state(int slot) { return states[slot]; }
     public long drawn() { return drawn; }
+    public int nitrogen() { return nitrogen; }
+    public int reservedNitrogen() { return nitrogen - freeNitrogen; }
     public int firstWaiting() { return firstWaiting; }
 
     public int firstPaid() { return firstPaid; }
@@ -71,6 +91,7 @@ public final class ChamberSchedule {
         firstPaid = Math.floorMod(paid, SIZE);
         Arrays.fill(states, State.IDLE);
         drawn = 0;
+        nitrogen = freeNitrogen = 0;
     }
 
     /**
@@ -80,9 +101,11 @@ public final class ChamberSchedule {
     public void visit(Jobs jobs, Capacity capacity, int enabled, boolean tick, boolean search) {
         freeParallels = capacity.parallels;
         freePower = capacity.power;
+        nitrogen = freeNitrogen = capacity.nitrogen;
         if (tick) drawn = 0;
         boolean released = false;
         int nextPaid = -1;
+        int deferred = -1;
         for (int offset = 0; offset < SIZE; offset++) {
             int slot = (firstPaid + offset) % SIZE;
             if (slot >= capacity.chambers) {
@@ -99,18 +122,23 @@ public final class ChamberSchedule {
                 continue;
             }
             if (!jobs.finished(slot)) {
-                if (!reserve(slot, demand)) continue;
+                if (!reserve(slot, demand)) {
+                    // Prioritize a job that lost a shared resource to another slot. A job that
+                    // cannot fit even by itself must not pin the rotation after a downgrade.
+                    if (tick && deferred < 0 && capacity.supports(demand)) deferred = slot;
+                    continue;
+                }
                 if (!tick) continue;
                 states[slot] = Objects.requireNonNull(jobs.advance(slot));
                 if (states[slot] != State.RUNNING) {
-                    freePower += demand.power;
-                    freeParallels += demand.parallels;
+                    release(demand);
+                    if (states[slot] == State.POWER && nextPaid >= 0 && deferred < 0) deferred = slot;
                     continue;
                 }
                 if (nextPaid < 0) nextPaid = (slot + 1) % SIZE;
                 drawn += demand.power;
                 if (!jobs.finished(slot)) continue;
-                // Even if its products must be buffered, this job no longer needs a parallel.
+                // Finished products need no pressure support, even if the output is blocked.
                 released = true;
             }
             // Held products need neither power nor a free parallel. Never pay the last tick twice.
@@ -121,18 +149,21 @@ public final class ChamberSchedule {
                 states[slot] = State.OUTPUT;
             }
         }
-        if (nextPaid != -1) firstPaid = nextPaid;
+        if (deferred >= 0) firstPaid = deferred;
+        else if (nextPaid >= 0) firstPaid = nextPaid;
         if (!search && !released) return;
 
         // Completed batches can free capacity for a new admission. No new job can draw EU in this pass.
         if (released) {
             freeParallels = capacity.parallels;
             freePower = capacity.power;
+            freeNitrogen = nitrogen;
             for (int slot = 0; slot < capacity.chambers; slot++) {
                 var paid = jobs.current(slot);
                 if (paid == null || states[slot] != State.RUNNING || jobs.finished(slot)) continue;
                 freeParallels = Math.max(0, freeParallels - paid.parallels);
                 freePower = Math.max(0, freePower - paid.power);
+                freeNitrogen = Math.max(0, freeNitrogen - paid.nitrogen);
             }
         }
         int start = firstWaiting;
@@ -143,15 +174,14 @@ public final class ChamberSchedule {
                 states[slot] = freeParallels == 0 ? State.PARALLELS : State.POWER;
                 continue;
             }
-            var offer = jobs.prepare(slot, freeParallels, freePower);
+            var offer = jobs.prepare(slot, freeParallels, freePower, freeNitrogen);
             if (offer == null) {
                 states[slot] = Objects.requireNonNull(jobs.obstruction(slot));
                 continue;
             }
             if (!reserve(slot, offer)) continue;
             if (!jobs.commit(slot)) {
-                freePower += offer.power;
-                freeParallels += offer.parallels;
+                release(offer);
                 states[slot] = Objects.requireNonNull(jobs.obstruction(slot));
                 continue;
             }
@@ -169,8 +199,19 @@ public final class ChamberSchedule {
             states[slot] = State.POWER;
             return false;
         }
+        if (demand.nitrogen > freeNitrogen) {
+            states[slot] = State.NITROGEN;
+            return false;
+        }
+        freeNitrogen -= demand.nitrogen;
         freePower -= demand.power;
         freeParallels -= demand.parallels;
         return true;
+    }
+
+    private void release(Demand demand) {
+        freePower += demand.power;
+        freeParallels += demand.parallels;
+        freeNitrogen += demand.nitrogen;
     }
 }

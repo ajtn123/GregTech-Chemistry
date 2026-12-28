@@ -121,7 +121,8 @@ final class ChamberOrders {
         return batch;
     }
 
-    Demand prepare(String lock, GTRecipe requested, Rating rating, int kelvin, int kpa, long availablePower) {
+    Demand prepare(String lock, GTRecipe requested, Rating rating, int kelvin, int kpa,
+                   long availablePower, int availableNitrogen) {
         obstruction = State.IDLE;
         limit = Limit.NONE;
         detail = null;
@@ -144,8 +145,15 @@ final class ChamberOrders {
         }
         var configured = configure(rating, kelvin, kpa);
         if (configured == null) return null;
+        int pressure = configured.data.getIntOr("vessel_kpa", 0);
+        logic.limitPressure(pressure, availableNitrogen);
         modified = host.fullModifyRecipe(configured);
         if (modified == null) return null;
+        if (modified.parallels > logic.parallelLimit()) {
+            obstruction = modified.parallels > ChamberPressure.limit(pressure, availableNitrogen)
+                    ? State.NITROGEN : State.PARALLELS;
+            return null;
+        }
         var gate = RecipeHelper.checkConditions(modified, logic);
         if (!gate.isSuccess()) {
             detail = gate.reason();
@@ -169,7 +177,7 @@ final class ChamberOrders {
             obstruction = State.POWER;
             return null;
         }
-        return new Demand(modified.parallels, power);
+        return Demand.atPressure(modified.parallels, power, pressure);
     }
 
     private static boolean complete(Map<RecipeCapability<?>, List<Content>> expected,

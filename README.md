@@ -3,7 +3,8 @@
 GregTech Chemistry adds chemical materials, processes and equipment to Minecraft 26.1.2 on NeoForge.
 It requires the [GTOCEuM branch of GregTech Modern 8](https://github.com/ajtn123/GregTech-Modern/tree/26.1.2-gto)
 with the [chemistry and generator hooks](https://github.com/ajtn123/GregTech-Modern/blob/26.1.2-gto/src/main/java/com/gregtechceu/gtceu/api/addon/ChemistryProvider.java)
-including `ChemistryProvider.addReactorCrafts` and `RecipeDB.enableInputAlternatives()`.
+including `ChemistryProvider.addReactorCrafts`, `RecipeDB.enableInputAlternatives()` and
+`MultiblockPartMachine.isExclusiveTo`.
 Build the pinned GT8 revision before compiling Chemistry.
 Install the same build on the client and server. The mod ID is `gregtech_chemistry`.
 
@@ -59,7 +60,7 @@ can run together. It never unlocks another chamber.
 
 Select a letter to pause, enable or configure that chamber. It takes ingredients from its own
 color first and uses unpainted ports for the remainder. Each chamber has separate switches for
-shared inputs and shared outputs. Other colors are disconnected. Use one color on both the item
+shared inputs and shared outputs. Cyan marks a pressure reservoir. Other colors are disconnected. Use one color on both the item
 bus and fluid hatch of an isolated line. Power remains common. Feed recycled products back with pipes.
 
 An unlocked chamber starts only when its inputs identify one recipe. To choose between several,
@@ -75,7 +76,7 @@ or empty. **Auto temperature and pressure** resets both targets while keeping th
 
 The default limit is one batch per chamber. The total allowance is the larger of the installed
 chamber count and the Parallel Hatch setting. For example, a four-chamber plant with a hatch set
-to 15 can request 4, 1, 8 and 2 batches if its hatches and power supply can sustain them.
+to 15 can request 4, 1, 8 and 2 batches if its hatches, pressure supply and power can sustain them.
 GT applies the coil discount and overclocks before each job reserves its final EU/t.
 
 | Adjustable reaction | Temperature | Absolute pressure | Faster at |
@@ -109,6 +110,25 @@ product tank never changes a running batch's temperature, pressure or direction.
 A full outlet holds the finished batch, including every rolled product, without drawing more power.
 The chamber tries again when its destination has space. Pausing, unloading or removing a pipe upgrade
 preserves the job in the same slot. Restore the pipe to resume. Keep the controller in place.
+
+### Supplying pressure
+
+One batch per chamber runs on the built-in regulator at any supported pressure. To run more
+at once, paint a standard GT fluid input hatch **cyan** and fill it with high-pressure nitrogen
+from a [compressor](#compressing-gases). A hatch with multiple tanks works. The hatch must
+belong only to this plant. A network hatch, an infinite source or ordinary nitrogen gives no
+pressure capacity. A cyan hatch never supplies reaction ingredients.
+
+The plant reserves 2 mB per kPa above 100 for **each additional parallel** in a chamber.
+For example, four batches at 600 kPa need 3,000 mB. Two batches at 350 kPa in a second
+chamber need another 500 mB. The gas stays in the tanks. Recipes at 100 kPa and those
+without a pressure control need none. Overclocking and sequential batch mode use the same
+working volume.
+
+The controller shows the amount reserved and the total supply. When a new batch starts, the
+plant reduces parallel count to fit the available gas and keeps the selected pressure. Draining
+the reservoir can pause a paid job. Restore the gas to resume with its original settings.
+A paused or finished job releases its reservation, including while waiting for output space.
 
 ## Selecting a reaction direction
 

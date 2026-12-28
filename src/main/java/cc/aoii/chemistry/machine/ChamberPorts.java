@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 package cc.aoii.chemistry.machine;
 
+import cc.aoii.chemistry.material.IndustrialGases;
 import com.gregtechceu.gtceu.api.blockentity.IPaintable;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
@@ -14,6 +15,7 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerGroup;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerGroupColor;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.common.machine.multiblock.part.FluidHatchPartMachine;
 import net.minecraft.world.item.DyeColor;
 
 import java.util.ArrayList;
@@ -85,6 +87,7 @@ final class ChamberPorts {
     }
 
     private final List<Port> ports = new ArrayList<>();
+    private final List<FluidHatchPartMachine> tanks = new ArrayList<>();
     private final View[] views = new View[ChamberSchedule.SIZE];
 
     ChamberPorts() {
@@ -93,6 +96,7 @@ final class ChamberPorts {
 
     void clear() {
         ports.clear();
+        tanks.clear();
         for (var view : views) view.reset();
     }
 
@@ -100,11 +104,35 @@ final class ChamberPorts {
         clear();
         var owners = new IdentityHashMap<RecipeHandlerList, MultiblockPartMachine>();
         for (var part : machine.getParts()) {
+            // Only physical GT tanks can hold a working charge. Network and infinite hatches may
+            // display a virtual fluid stack or expose the same supply at multiple positions.
+            if (part.getClass() == FluidHatchPartMachine.class) {
+                var hatch = (FluidHatchPartMachine) part;
+                if (hatch.tank.getHandlerIO() == IO.IN && !tanks.contains(hatch)) tanks.add(hatch);
+            }
             for (var list : part.getRecipeHandlers()) owners.put(list, part);
         }
         for (var lists : machine.getCapabilitiesProxy().values()) {
             for (var list : lists) ports.add(new Port(owners.get(list), list));
         }
+    }
+
+    /** Cyan is outside the four material colors. Read each real tank once for the whole server pass. */
+    int nitrogen(WorkableMultiblockMachine machine) {
+        long volume = 0;
+        for (int i = 0; i < tanks.size(); i++) {
+            var hatch = tanks.get(i);
+            if (hatch.isRemoved() || hatch.getPaintingColor() != DyeColor.CYAN.getMapColor().col
+                    || !hatch.isExclusiveTo(machine)) continue;
+            var tank = hatch.tank;
+            for (int slot = 0; slot < tank.getTanks(); slot++) {
+                var fluid = tank.getFluidInTank(slot);
+                if (!fluid.isEmpty() && fluid.is(IndustrialGases.HighPressureNitrogen.getFluid())) {
+                    volume += fluid.getAmount();
+                }
+            }
+        }
+        return (int) Math.min(Integer.MAX_VALUE, volume);
     }
 
     boolean changed() {

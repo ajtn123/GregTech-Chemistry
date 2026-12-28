@@ -26,6 +26,7 @@ class ChamberScheduleTest {
         final int[] paidSerial = new int[SIZE];
         final int[] deliveries = new int[SIZE];
         final int[] lastDelivery = new int[SIZE];
+        final int[] availableNitrogen = new int[SIZE];
         int feed = 100;
         int charges;
         int requests;
@@ -62,8 +63,9 @@ class ChamberScheduleTest {
         }
 
         @Override
-        public Demand prepare(int slot, int parallels, long power) {
+        public Demand prepare(int slot, int parallels, long power, int nitrogen) {
             assertNull(paid[slot]);
+            availableNitrogen[slot] = nitrogen;
             requests++;
             return feed <= 0 || blocked[slot] != null ? null : offers[slot];
         }
@@ -242,10 +244,157 @@ class ChamberScheduleTest {
     }
 
     @Test
+    void pressureUsesTheRequestedPointAndOnlyAdditionalSimultaneousBatches() {
+        for (int count : new int[] {1, 16, 256, 65536}) {
+            assertEquals(0, ChamberPressure.required(0, count));
+            assertEquals(0, ChamberPressure.required(100, count));
+            for (int kpa : new int[] {101, 200, 345, 600}) {
+                int needed = ChamberPressure.required(kpa, count);
+                assertEquals(2 * (kpa - 100) * (count - 1), needed);
+                assertEquals(count, ChamberPressure.limit(kpa, needed));
+                if (needed > 0) assertEquals(count - 1, ChamberPressure.limit(kpa, needed - 1));
+            }
+        }
+        assertEquals(Integer.MAX_VALUE, ChamberPressure.limit(100, 0));
+        assertEquals(1, ChamberPressure.limit(600, 999));
+        assertEquals(4, ChamberPressure.limit(600, 3000));
+        assertEquals(16, ChamberPressure.limit(200, 3000));
+        assertThrows(IllegalArgumentException.class, () -> ChamberPressure.limit(600, -1));
+        assertThrows(IllegalArgumentException.class, () -> ChamberPressure.required(601, 1));
+        assertThrows(IllegalArgumentException.class, () -> ChamberPressure.required(50, 2));
+        assertThrows(IllegalArgumentException.class, () -> ChamberPressure.required(300, 0));
+        assertThrows(ArithmeticException.class, () -> ChamberPressure.required(600, Integer.MAX_VALUE));
+    }
+
+    @Test
+    void oneReservoirCannotBePromisedTwiceAndARejectedStartReleasesItsShare() {
+        var plant = new Plant();
+        var capacity = new Capacity(4, 16, 2048, 1000);
+        plant.offers[0] = plant.offers[1] = plant.offers[2] = Demand.atPressure(2, 60, 600);
+        plant.offers[3] = Demand.atPressure(4, 120, 100);
+        plant.failCommit = 0;
+        plant.pass(capacity, false, true);
+        assertArrayEquals(new int[] {1000, 1000, 0, 0}, plant.availableNitrogen);
+        assertEquals(2, plant.charges);
+        assertNull(plant.paid[0]);
+        assertNotNull(plant.paid[1]);
+        assertNull(plant.paid[2]);
+        assertEquals(NITROGEN, plant.bank.state(2));
+        assertNotNull(plant.paid[3]);
+        assertEquals(1000, plant.bank.reservedNitrogen());
+
+        plant.failCommit = -1;
+        plant.stopped = 1 << 1;
+        plant.pass(capacity, true, true);
+        assertEquals(3, plant.charges);
+        assertEquals(PAUSED, plant.bank.state(1));
+        assertEquals(120, plant.bank.drawn());
+        assertEquals(1000, plant.bank.reservedNitrogen());
+    }
+
+    @Test
+    void losingOneMillibucketPausesThePaidChargeAndBlockedOutputFreesTheGas() {
+        var plant = new Plant();
+        var full = new Capacity(2, 8, 120, 2000);
+        plant.offers[0] = Demand.atPressure(3, 60, 600);
+        plant.duration[0] = 2;
+        plant.pass(full, false, true);
+        plant.pass(full, true, false);
+        assertEquals(1, plant.remaining[0]);
+        plant.bank.restore(plant.bank.firstWaiting(), plant.bank.firstPaid());
+        plant.offers[0] = null;
+        plant.offers[1] = Demand.atPressure(1, 30, 600);
+        var low = new Capacity(2, 8, 120, 1999);
+        plant.pass(low, true, true);
+        assertEquals(0, plant.bank.drawn());
+        for (int i = 0; i < 10; i++) {
+            plant.pass(low, true, true);
+            assertEquals(NITROGEN, plant.bank.state(0));
+            assertEquals(1, plant.remaining[0]);
+            assertEquals(30, plant.bank.drawn());
+            assertEquals(0, plant.bank.reservedNitrogen());
+            assertEquals(2, plant.charges);
+        }
+        plant.fullOutputs = 1;
+        plant.pass(full, true, true);
+        assertEquals(90, plant.bank.drawn());
+        assertEquals(OUTPUT, plant.bank.state(0));
+        assertEquals(0, plant.bank.reservedNitrogen());
+        plant.fullOutputs = 0;
+        plant.pass(new Capacity(2, 8, 120), true, true);
+        assertEquals(1, plant.lastDelivery[0]);
+        assertEquals(1, plant.deliveries[0]);
+        assertEquals(30, plant.bank.drawn());
+        assertEquals(2, plant.charges);
+    }
+
+    @Test
+    void aReducedSupplyRotatesBetweenPaidJobsWhileTheLowPressureChamberKeepsRunning() {
+        var plant = new Plant();
+        plant.offers[0] = Demand.atPressure(2, 80, 600);
+        plant.offers[1] = Demand.atPressure(3, 80, 350);
+        plant.offers[2] = Demand.atPressure(8, 60, 100);
+        plant.pass(new Capacity(3, 16, 240, 2000), false, true);
+        for (int i = 0; i < 20; i++) {
+            plant.pass(new Capacity(3, 16, 240, 1000), true, false);
+            assertEquals(140, plant.bank.drawn());
+            assertEquals(1000, plant.bank.reservedNitrogen());
+        }
+        assertArrayEquals(new int[] {30, 30, 20, 0}, plant.remaining);
+        assertEquals(3, plant.charges);
+    }
+
+    @Test
+    void anOversizedJobCannotPinThePowerOrParallelRotation() {
+        for (var capacity : new Capacity[] {new Capacity(4, 16, 90), new Capacity(4, 3, 2048)}) {
+            var plant = new Plant();
+            plant.offers[0] = new Demand(5, 120);
+            plant.offers[1] = plant.offers[2] = new Demand(2, 60);
+            plant.offers[3] = new Demand(1, 30);
+            plant.pass(FULL, false, true);
+            for (int i = 0; i < 20; i++) {
+                plant.pass(capacity, true, false);
+                int deferred = plant.bank.firstPaid();
+                plant.pass(capacity, false, true);
+                assertEquals(deferred, plant.bank.firstPaid());
+                plant.bank.restore(plant.bank.firstWaiting(), deferred);
+            }
+            assertArrayEquals(new int[] {40, 30, 30, 20}, plant.remaining);
+            assertEquals(4, plant.charges);
+        }
+    }
+
+    @Test
+    void completedWorkCanPassItsEntireReservoirToAWaitingChamberInTheSameVisit() {
+        var plant = new Plant();
+        plant.offers[0] = Demand.atPressure(3, 60, 350);
+        plant.offers[1] = Demand.atPressure(2, 60, 600);
+        var cap = new Capacity(2, 5, 120, 1000);
+        plant.duration[0] = 1;
+        plant.pass(cap, false, true);
+        assertEquals(NITROGEN, plant.bank.state(1));
+        plant.fullOutputs = 1;
+        plant.pass(cap, true, false);
+        assertEquals(OUTPUT, plant.bank.state(0));
+        assertEquals(1000, plant.availableNitrogen[1]);
+        assertEquals(1000, plant.bank.reservedNitrogen());
+        assertEquals(RUNNING, plant.bank.state(1));
+        assertEquals(60, plant.bank.drawn());
+        assertEquals(2, plant.charges);
+        plant.waits = 2;
+        plant.pass(cap, true, false);
+        assertEquals(CONDITIONS, plant.bank.state(1));
+        assertEquals(0, plant.bank.drawn());
+        assertEquals(0, plant.bank.reservedNitrogen());
+    }
+
+    @Test
     void invalidCostsAndOverflowCannotReserveExtraResources() {
         assertThrows(IllegalArgumentException.class, () -> new Demand(0, 1));
         assertThrows(IllegalArgumentException.class, () -> new Demand(1, 0));
         assertThrows(IllegalArgumentException.class, () -> new Capacity(5, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> new Capacity(4, 1, 30, -1));
+        assertThrows(IllegalArgumentException.class, () -> new Demand(1, 30, -1));
         var plant = new Plant();
         plant.offers[0] = new Demand(Integer.MAX_VALUE, 10);
         plant.offers[1] = new Demand(1, Long.MAX_VALUE - 1);
