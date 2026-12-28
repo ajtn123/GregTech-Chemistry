@@ -18,7 +18,7 @@ Install the same build on the client and server. The mod ID is `gregtech_chemist
   casings, glass, components and four catalyst and membrane hatches.
 - **With [GTOCEuM Core](https://github.com/ajtn123/GTOCEuM)**, the pack selects specialized controllers
   in place of those three machines. Chemistry defines the layouts, process choices and port rules for
-  48 plants. Core supplies its machine IDs, external structure files, UI, research, ingredients and
+  46 plants. Core supplies its machine IDs, external structure files, UI, research, ingredients and
   progression conditions. Both setups use the same equipment and reaction code.
 - **[Mineralogy](https://github.com/ajtn123/GregTech-Mineralogy)** selects natural deposits,
   reservoirs, lakes and atmospheric collection sites independently of Chemistry. GT8 supplies its
@@ -647,6 +647,41 @@ heated manifold, the greater of hatch parallels and coil parallels applies. The 
 for every 900 K. Removing required equipment pauses paid work. Restore the parts and heat
 to resume without another charge.
 
+## Drying froths and solutions
+
+In GTOCEuM, assemble one Vacuum Drying Furnace and use the controller to select vacuum
+drying or dehydration. Leave at least two of the sixteen red steel casings in place.
+Fit the upgrades in the remaining casing positions. All 24 coils must match.
+
+| Mode | Fitting | Vacuum tier | Maximum simultaneous batches per job |
+| --- | --- | ---: | --- |
+| Vacuum drying | None | 1 | 1 |
+| Vacuum drying | 1, 2 or 3 Drying Tray Banks | 2, 3 or 4 | One set of coil parallels per bank |
+| Dehydration | None | 0 | One set of coil parallels |
+| Dehydration | Molecular Vibration Unit | 2 | Two sets of coil parallels |
+
+At 3,600 K the coils allow 16 parallels per set. Each full 900 K doubles this limit.
+Power, feed and free output space can limit a run further. A Thread Hatch allows different
+jobs to run side by side. Using thread, laser or overclock hatches requires the fitting for
+the selected mode. You can install both fittings.
+
+Place a working pump next to the controller or a Vacuum Interface at the same height.
+The strongest supply counts. A Vacuum Maintenance Hatch supplies tier 4. The gauge shows
+the supply and requirement. If the pump stops or a required fitting or coil is removed,
+restore it to resume the paid batch. Adding trays affects the next batch.
+
+For a first run, feed 4,000 mB of pyrope froth at 3,500 K or above. Reserve space for
+128 magnesium, 64 aluminium, 64 manganese, 64 boron and 48 silicon dust, 200 mB of red
+mud and 2,000 mB of water. The mixed metal particle feed needs room for ten stacks at
+64 items per stack. The trinium compound feed requires a researched tray bank and 14,900 K.
+Each 1,000 mB charge leaves 200 mB of residual solution. Dehydrate ten charges of that
+solution together for two independent rolls, 48% for two naquadria dust and 52% for one
+enriched naquadah dust.
+
+Give the Dehydrator a second fluid outlet for the water from making polyimide or diethyl
+ether. The polyimide batch returns 144 mB and the ether batch returns 1,000 mB. The
+ether route keeps its sulfuric acid. Chemistry without Core shares these two recipes.
+
 ## Separating mineral fractions
 
 Mix two crushed or washed ruby, sapphire or green sapphire ores with 3,000 mB of aqua regia.
@@ -862,11 +897,11 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The pack catalog covers 1,113 transformations on 1,160 complete routes before native GT8 copies.
-These include 558 equation routes, 148 formulations, 449 recoveries and five isotope selections.
+The pack catalog covers 1,133 transformations on 1,180 complete routes before native GT8 copies.
+These include 561 equation routes, 149 formulations, 465 recoveries and five isotope selections.
 The [recipe book](src/main/java/cc/aoii/chemistry/recipe/RecipeBook.java) selects the standalone
-catalog by default. Core adds 62 routes to the 1,098 common entries through `Reactions.withPackMaterials`
-using 57 registered material and item keys. The shared entries, including
+catalog by default. Core adds 77 routes to the 1,103 common entries through `Reactions.withPackMaterials`
+using 60 registered material and item keys. The shared entries, including
 sand, bone meal and sphalerite, retain the same quantities in both catalogs. The 17 resin
 carriers have separate engraving recipes for each installation. Another 21 electrode templates
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two

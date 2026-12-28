@@ -3,86 +3,11 @@
 package cc.aoii.chemistry.recipe;
 
 import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
-import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
-import com.gregtechceu.gtceu.common.data.GTMaterials;
-import net.minecraft.world.item.Item;
-
-import static cc.aoii.chemistry.material.IndustrialMixtures.*;
-import static cc.aoii.chemistry.material.InorganicCompounds.*;
-import static cc.aoii.chemistry.material.OrganicCompounds.*;
-import static cc.aoii.chemistry.material.Polymers.*;
-import static cc.aoii.chemistry.material.Refining.*;
-import static cc.aoii.chemistry.material.Solutions.*;
-import static com.gregtechceu.gtceu.api.GTValues.*;
-import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
-import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
-import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
 
 public final class Dehydration {
     private Dehydration() {}
 
     public static void register(RecipeBook book) {
         ReactionRecipes.industrial(book, Group.DEHYDRATION);
-        var DEHYDRATOR_RECIPES = book.machine(ChemicalProcess.DEHYDRATOR);
-        if (DEHYDRATOR_RECIPES != null) {
-            book.recipe(DEHYDRATOR_RECIPES, "residual_triniite_solution")
-                    .inputFluids(ResidualTriniiteSolution, 2000)
-                    .outputItems(TagPrefix.dust, GTMaterials.Salt)
-                    .outputItems(TagPrefix.dust, SodiumNitrate, 20)
-                    .chancedOutput(TagPrefix.dust, GTMaterials.Naquadria, 2, 4800)
-                    .chancedOutput(TagPrefix.dust, GTMaterials.NaquadahEnriched, 5200)
-                    .EUt(7680)
-                    .duration(190)
-                    .save(book.output());
-            book.recipe(DEHYDRATOR_RECIPES, "monomethylhydrazine")
-                    .inputItems(TagPrefix.dust, GTMaterials.Carbon)
-                    .inputFluids(Hydrazine, 1000)
-                    .inputFluids(GTMaterials.Hydrogen, 2000)
-                    .outputFluids(Monomethylhydrazine.getFluid(1000))
-                    .EUt(240)
-                    .duration(240)
-                    .save(book.output());
-            book.recipe(DEHYDRATOR_RECIPES, "polyimide")
-                    .inputFluids(Paa, 144)
-                    .outputFluids(Polyimide.getFluid(144))
-                    .EUt(30)
-                    .duration(270)
-                    .save(book.output());
-            book.recipe(DEHYDRATOR_RECIPES, "stearic_acid")
-                    .inputFluids(DeglyceratedSoap, 1000)
-                    .outputItems(TagPrefix.dust, GTMaterials.Salt)
-                    .outputFluids(StearicAcid.getFluid(800))
-                    .EUt(2000)
-                    .duration(160)
-                    .save(book.output());
-            book.recipe(DEHYDRATOR_RECIPES, "diethyl_ether")
-                    .circuitMeta(1)
-                    .notConsumableFluid(GTMaterials.SulfuricAcid.getFluid(1000))
-                    .inputFluids(GTMaterials.Ethanol, 2000)
-                    .outputFluids(DiethylEther.getFluid(1000))
-                    .EUt(750)
-                    .duration(120)
-                    .save(book.output());
-        }
-    }
-
-    public interface Inputs {
-        Item grapheneIronPlate();
-    }
-
-    public static void register(RecipeBook book, Inputs inputs) {
-        register(book);
-        var DEHYDRATOR_RECIPES = book.machine(ChemicalProcess.DEHYDRATOR);
-        if (DEHYDRATOR_RECIPES != null) {
-            book.recipe(DEHYDRATOR_RECIPES, "graphene_iron_plate")
-                    .notConsumable(TagPrefix.rodLong, GTMaterials.YttriumBariumCuprate)
-                    .inputItems(TagPrefix.dust, GTMaterials.Sodium, 3)
-                    .inputFluids(GlucoseIronSolution, 1000)
-                    .outputItems(inputs.grapheneIronPlate())
-                    .outputItems(TagPrefix.gem, GTMaterials.Salt, 6)
-                    .EUt(120)
-                    .duration(40)
-                    .save(book.output());
-        }
     }
 }

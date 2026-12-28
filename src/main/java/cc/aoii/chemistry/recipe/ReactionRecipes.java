@@ -88,6 +88,7 @@ public final class ReactionRecipes {
             case COMPACT_GAS_COMPRESSOR -> ProcessMachines.COMPACT_GAS_COMPRESSOR;
             case REACTION_FURNACE -> book.machine(ChemicalProcess.REACTION_FURNACE);
             case DEHYDRATOR -> book.machine(ChemicalProcess.DEHYDRATOR);
+            case VACUUM_DRYER -> book.machine(ChemicalProcess.VACUUM_DRYING);
             case EVAPORATION_PLANT -> book.machine(ChemicalProcess.EVAPORATION);
             case RETORT -> ProcessMachines.RETORT;
             case EVAPORATOR -> ProcessMachines.EVAPORATOR;
@@ -184,6 +185,7 @@ public final class ReactionRecipes {
             case PURIFIED_ORE -> TagPrefix.crushedPurified;
             case CATALYST -> ChemicalForms.CATALYST;
             case ROD -> TagPrefix.rod;
+            case LONG_ROD -> TagPrefix.rodLong;
             case GEM -> TagPrefix.gem;
             case INGOT -> TagPrefix.ingot;
             case NUGGET -> TagPrefix.nugget;

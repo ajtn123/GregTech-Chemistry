@@ -34,7 +34,7 @@ public final class ReactionCatalog {
     public enum Equipment {
         REACTOR, LARGE_REACTOR, MIXER, FERMENTER, CENTRIFUGE, EXTRACTOR, ELECTROLYZER, DISTILLATION, BLAST_FURNACE,
         REACTION_FURNACE, GAS_COMPRESSOR, COMPACT_GAS_COMPRESSOR, FILTER_PRESS, VACUUM_FREEZER, DISTILLERY,
-        FLUID_HEATER, DEHYDRATOR, EVAPORATION_PLANT, SIFTER, CHEMICAL_BATH, THERMAL_CENTRIFUGE,
+        FLUID_HEATER, DEHYDRATOR, VACUUM_DRYER, EVAPORATION_PLANT, SIFTER, CHEMICAL_BATH, THERMAL_CENTRIFUGE,
         ELECTROMAGNETIC_SEPARATOR, CRACKER, DIGESTION, DISSOLUTION, RARE_EARTH_CENTRIFUGE, POLYMERIZER, SOLIDIFIER,
         DESULFURIZER, PETROCHEMICAL_PLANT, STEAM_CRACKER, ARC_GENERATOR,
         RETORT(new Controls(Species.Form.DUST, 1300, List.of(new Rating(1350, 300), new Rating(1600, 600)))),
@@ -65,7 +65,7 @@ public final class ReactionCatalog {
 
         private boolean requiresBook() {
             return switch (this) {
-                case REACTION_FURNACE, GAS_COMPRESSOR, DEHYDRATOR, EVAPORATION_PLANT, ARC_GENERATOR,
+                case REACTION_FURNACE, GAS_COMPRESSOR, DEHYDRATOR, VACUUM_DRYER, EVAPORATION_PLANT, ARC_GENERATOR,
                      DIGESTION, DISSOLUTION, RARE_EARTH_CENTRIFUGE, POLYMERIZER,
                      DESULFURIZER, PETROCHEMICAL_PLANT, STEAM_CRACKER -> true;
                 default -> false;
@@ -73,13 +73,13 @@ public final class ReactionCatalog {
         }
 
         private boolean needsHeat() {
-            return this == BLAST_FURNACE || this == REACTION_FURNACE || this == DIGESTION;
+            return this == BLAST_FURNACE || this == REACTION_FURNACE || this == DIGESTION || this == VACUUM_DRYER;
         }
     }
 
     /** The recipe pass owns the namespace and pack gates, independently of the machine that runs the route. */
     public enum Group {
-        BASE, GAS_COMPRESSION, ROASTING, BRINE, MINERAL_SEPARATION, DEHYDRATION, MIXING,
+        BASE, GAS_COMPRESSION, ROASTING, BRINE, MINERAL_SEPARATION, DEHYDRATION, VACUUM_DRYING, MIXING,
         HEATING, COOLING, CHEMICAL_REACTIONS, CENTRIFUGATION, DISTILLATION, FERMENTATION,
         ELECTROLYSIS, NAQUADAH, RARE_EARTH, POLYMERIZATION, PLATINUM_GROUP,
         DESULFURIZATION, PETROCHEMISTRY, STEAM_CRACKING, CRACKING, DIGESTION_TREATMENT, DISSOLUTION_TREATMENT, CHEMICAL_BATHS;
@@ -310,6 +310,7 @@ public final class ReactionCatalog {
                 case DIGESTION -> validateSlots(batch, route, 1, 1, 1, 1);
                 case DISSOLUTION -> validateSlots(batch, route, 2, 2, 2, 1);
                 case DEHYDRATOR -> validateSlots(batch, route, 2, 6, 2, 2);
+                case VACUUM_DRYER -> validateSlots(batch, route, 0, 9, 1, 2);
                 case ARC_GENERATOR -> validateSlots(batch, route, 6, 1, 6, 1);
                 case CRACKER -> validateSlots(batch, route, 1, 0, 2, 2);
                 case DISTILLERY -> validateSlots(batch, route, 1, 1, 1, 1);

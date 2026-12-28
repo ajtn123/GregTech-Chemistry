@@ -35,6 +35,7 @@ public final class Reactions {
         new PackMinerals(catalog, keys).register();
         CeramicReactions.pack(catalog, keys);
         BoardReactions.pack(catalog, keys);
+        DryingReactions.pack(catalog, keys);
         IndustrialCentrifuges.pack(catalog, keys);
         Leaching.pack(catalog, keys);
         RefineryFinishing.pack(catalog, keys);
@@ -75,6 +76,7 @@ public final class Reactions {
         new FurnaceCompounds(catalog).register();
         CeramicFeedstocks.register(catalog);
         BoardReactions.register(catalog);
+        DryingReactions.register(catalog);
         OreRoasting.register(catalog);
         ElectrodeReactions.register(catalog);
         return catalog.build();

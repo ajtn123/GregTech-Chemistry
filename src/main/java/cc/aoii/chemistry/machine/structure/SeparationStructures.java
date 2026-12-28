@@ -3,6 +3,7 @@
 package cc.aoii.chemistry.machine.structure;
 
 import cc.aoii.chemistry.machine.ChemicalEquipment;
+import cc.aoii.chemistry.machine.DryingChamber;
 import cc.aoii.chemistry.machine.structure.PlantParts.Ability;
 import cc.aoii.chemistry.machine.structure.PlantParts.Alloy;
 import cc.aoii.chemistry.machine.structure.PlantParts.Casing;
@@ -90,7 +91,13 @@ final class SeparationStructures {
         return new PlantLayout(template("vacuum_drying_furnace"))
                 .where('~', controller(definition))
                 .where('C', abilities(MUFFLER).setExactLimit(1))
-                .where('A', blocks(parts.casing(Casing.RED_STEEL_CASING))
+                .where('A', blocks(parts.casing(Casing.RED_STEEL_CASING)).setMinGlobalLimited(2)
+                        .or(machines(parts.hatch(Hatch.DRYING_TRAYS)).setMaxGlobalLimited(DryingChamber.MAX_TRAYS, 0))
+                        .or(machines(parts.hatch(Hatch.VIBRATION_UNIT)).setMaxGlobalLimited(1, 0))
+                        .or(machines(parts.hatch(Hatch.VACUUM_INTERFACE)).setMaxGlobalLimited(1, 0))
+                        .or(abilities(parts.ability(Ability.THREAD_HATCH)).setMaxGlobalLimited(1, 0))
+                        .or(abilities(INPUT_LASER).setMaxGlobalLimited(2, 0))
+                        .or(abilities(parts.ability(Ability.OVERCLOCK_HATCH)).setMaxGlobalLimited(1, 0))
                         .or(abilities(INPUT_ENERGY).setMaxGlobalLimited(2).setPreviewCount(1))
                         .or(abilities(MAINTENANCE).setExactLimit(1))
                         .or(abilities(IMPORT_FLUIDS).setMaxGlobalLimited(2).setPreviewCount(1))
@@ -120,49 +127,6 @@ final class SeparationStructures {
                 .where('L', blocks(parts.casing(Casing.LASER_CASING)))
                 .where('M', blocks(ChemicalEquipment.Glass.CHEMICAL_GRADE_GLASS.entry.get()))
                 .where('N', blocks(GTBlocks.FILTER_CASING.get()));
-    }
-
-    static PlantLayout megaVacuumDryingFurnace(MultiblockMachineDefinition definition, PlantParts parts) {
-        return new PlantLayout(template("mega_vacuum_drying_furnace"))
-                .where('~', controller(definition))
-                .where('A', blocks(ChemicalEquipment.Casing.HIGH_PRESSURE_PIPE_CASING.entry.get()))
-                .where('B', blocks(GTBlocks.CASING_STAINLESS_CLEAN.get()))
-                .where('C', blocks(parts.casing(Casing.IRIDIUM_CASING)))
-                .where('D', blocks(GTBlocks.CASING_GRATE.get()))
-                .where('E', blocks(parts.casing(Casing.PRESSURE_CONTAINMENT_CASING)))
-                .where('F', blocks(parts.casing(Casing.RED_STEEL_CASING)))
-                .where('G', blocks(GTBlocks.CASING_STAINLESS_CLEAN.get()))
-                .where('H', heatingCoils())
-                .where('I', blocks(GTBlocks.CASING_TUNGSTENSTEEL_PIPE.get()))
-                .where('J', parts.frame(GTMaterials.Tungsten))
-                .where('K', blocks(GTBlocks.COMPUTER_CASING.get()))
-                .where('L', blocks(GTBlocks.COMPUTER_HEAT_VENT.get()))
-                .where('M', blocks(GTBlocks.HIGH_POWER_CASING.get()))
-                .where('O', blocks(GTBlocks.HERMETIC_CASING_LuV.get()))
-                .where('P', blocks(GTBlocks.CASING_TUNGSTENSTEEL_GEARBOX.get()))
-                .where('Q', blocks(GTBlocks.FILTER_CASING.get()))
-                .where('a', blocks(GTBlocks.HIGH_POWER_CASING.get())
-                        .or(parts.autoThreadLaserAbilities(definition))
-                        .or(abilities(MAINTENANCE).setExactLimit(1)));
-    }
-
-    static PlantLayout molecularOscillationDehydrator(MultiblockMachineDefinition definition, PlantParts parts) {
-        return new PlantLayout(template("molecular_oscillation_dehydrator"))
-                .where('~', controller(definition))
-                .where('A', blocks(parts.casing(Casing.MOLECULAR_CASING)))
-                .where('B', blocks(parts.casing(Casing.CONTAINMENT_FIELD_GENERATOR)))
-                .where('C', blocks(parts.casing(Casing.DEGENERATE_RHENIUM_CONSTRAINED_CASING)))
-                .where('a', blocks(parts.casing(Casing.IRIDIUM_CASING))
-                        .or(parts.autoThreadLaserAbilities(definition))
-                        .or(abilities(MAINTENANCE).setExactLimit(1)))
-                .where('D', blocks(parts.casing(Casing.IRIDIUM_CASING)))
-                .where('E', blocks(parts.casing(Casing.RED_STEEL_CASING)))
-                .where('F', blocks(parts.casing(Casing.AMPROSIUM_PIPE_CASING)))
-                .where('G', heatingCoils())
-                .where('H', blocks(parts.casing(Casing.PRESSURE_CONTAINMENT_CASING)))
-                .where('I', blocks(parts.casing(Casing.AMPROSIUM_GEARBOX)))
-                .where('J', blocks(GTBlocks.CASING_GRATE.get()))
-                .where('K', parts.frame(parts.alloy(Alloy.HastelloyN)));
     }
 
     static PlantLayout dissolvingTank(MultiblockMachineDefinition definition, PlantParts parts) {
