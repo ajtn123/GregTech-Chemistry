@@ -76,7 +76,7 @@ batch's temperature in kelvin and absolute pressure in kPa. Leave either value a
 the fastest supported point on that axis. The listed time and power apply at the full operating
 point. A steel vessel can have a slower automatic setting. Fixed recipes ignore both fields.
 
-The single-block tiers share 28 adjustable programs. The lined controller runs all 28 and ten more.
+The single-block tiers share 37 adjustable programs. The lined controller runs all 37 and ten more.
 The normal voltage requirement, catalyst, circuit and recipe lock still apply. For a reversible
 reaction, choose the desired feeds and circuit, then lock the recipe. Changing the controls cannot
 reverse the reaction. When a setting falls outside the window, the controller leaves the feed in place.
@@ -137,8 +137,12 @@ GT applies the coil discount and overclocks before each job reserves its final E
 | Methane from synthesis gas | 480–760 K | 300–600 kPa | High pressure |
 | Steam reforming | 900–1,250 K | 100–200 kPa | Low pressure |
 | Methanol from either carbon oxide or elemental feeds | 480–620 K | 300–600 kPa | High pressure |
-| Methyl acetate | 360–520 K | 100–350 kPa | Low pressure |
-| Methyl acetate hydrolysis | 320–420 K | 200–500 kPa | High pressure |
+| Methyl acetate, ethyl acrylate and dimethyl terephthalate | 360–520 K | 100–350 kPa | Low pressure |
+| Hydrolysis of those three esters | 320–420 K | 200–500 kPa | High pressure |
+| Ethylene oxide | 440–570 K | 200–500 kPa | High pressure |
+| Ethylene glycol and isopropyl alcohol | 340–480 K | 200–500 kPa | High pressure |
+| Diethylene glycol | 420–560 K | 100–300 kPa | Low pressure |
+| Ethanolamine | 350–510 K | 300–600 kPa | High pressure |
 | Peroxide carrier hydrogenation | 330–410 K | 300–600 kPa | High pressure |
 | Peroxide and carrier recovery | 300–370 K | 100–350 kPa | High pressure |
 | Dinitrogen tetroxide from nitrogen dioxide | 293–340 K | 250–600 kPa | **Low temperature** and high pressure |
@@ -196,12 +200,14 @@ original pressure, even across a reload. Finished and paused orders free the pum
 ## Selecting a reaction direction
 
 Select the circuit and supply the listed feeds. In the Chemical Plant you can also lock the
-direction in one chamber and pipe its output to another. The controls above apply to the plant.
-Ordinary reactors run the selected recipe at its listed cost before overclocking.
+direction in one chamber and pipe its output to another. The plant and ordinary reactors use
+the same settings before their own discounts and overclocks. Check the lining on a large reactor.
 
 | Reactor | Forward recipe | Reverse recipe |
 | --- | --- | --- |
 | Chemical or Large Chemical | Circuit 1 combines methanol and acetic acid into methyl acetate and water | Circuit 2 uses the ester and water to return methanol and acetic acid. Keep one sodium hydroxide dust in the input. |
+| Chemical or Large Chemical | Acrylic acid and ethanol make ethyl acrylate and 1,000 mB of water | Circuit 2 uses both products to recover both feeds. |
+| Chemical or Large Chemical | Terephthalic acid and two buckets of methanol make dimethyl terephthalate and 2,000 mB of water | Circuit 2 uses both products to return the acid and both buckets of methanol. |
 | Chemical or Large Chemical | Circuit 2 converts 2,000 mB nitrogen dioxide to 1,000 mB dinitrogen tetroxide | Circuit 22 restores the 2,000 mB of nitrogen dioxide. |
 | Large Chemical | Circuit 24 converts carbon monoxide and hydrogen to methane and water | Circuit 23 reforms the methane and water into the original gases. |
 
@@ -209,6 +215,26 @@ For acetic acid from methanol and carbon monoxide alone, set circuit 3. That kee
 supplied oxalic acid line from switching products. For hydrogen peroxide, run the two carrier
 steps in separate chambers. Return ethylanthraquinone to hydrogenation, keep 1,000 mB of
 anthracene in the oxidation inlet and replenish the hydrogen and oxygen feeds.
+
+## Making solvents
+
+For ethyl acrylate and dimethyl terephthalate, leave the circuit out for synthesis. Hold
+1,000 or 2,000 mB of sulfuric acid respectively in the third inlet. The reverse direction
+requires one reusable sodium hydroxide dust. It consumes exactly the water the forward
+recipe released. Either direction can run alone for as long as its inputs and power last.
+
+For methanol and ammonia, circuits 1, 2 and 3 select methylamine, dimethylamine and
+trimethylamine. Each takes one bucket of ammonia. The circuit number gives the number
+of methanol buckets needed and the number of water buckets returned. Check voltage
+separately. Circuit 2 is available at MV. Circuits 1 and 3 need EV. The LV chloromethane
+alternative now yields one bucket of trimethylamine, six salt dusts and 18 bicarbonate dusts.
+
+For [ethylene oxide](src/main/java/cc/aoii/chemistry/reaction/SolventReactions.java), choose
+circuit 6. Water and circuit 1 turn it into glycol. Ammonia and circuit 2 turn it into
+ethanolamine. Two glycol batches on circuit 2 supply the diethylene glycol used in plating.
+The [cleanroom imide batch](src/main/java/cc/aoii/chemistry/reaction/OrganicIntermediates.java)
+fits 11 succinic anhydride dusts and one sodium dust in the two item slots. Keep 6,000 mB of
+methanol and 1,000 mB of toluene in the two solvent inlets. The third tank takes the reagent.
 
 ## Using a Retort
 
@@ -778,10 +804,10 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The pack catalog covers 1,022 transformations on 1,067 complete routes before native GT8 copies.
-These include 494 equation routes, 121 formulations, 447 recoveries and five isotope selections.
+The pack catalog covers 1,068 transformations on 1,115 complete routes before native GT8 copies.
+These include 532 equation routes, 131 formulations, 447 recoveries and five isotope selections.
 The [recipe book](src/main/java/cc/aoii/chemistry/recipe/RecipeBook.java) selects the standalone
-catalog by default. Core adds 38 routes to the 1,029 common entries through `Reactions.withPackMaterials`
+catalog by default. Core adds 38 routes to the 1,077 common entries through `Reactions.withPackMaterials`
 using 41 registered material and item keys. The shared entries, including
 sand, bone meal and sphalerite, retain the same quantities in both catalogs. The 17 resin
 carriers have separate engraving recipes for each installation. Another 21 electrode templates

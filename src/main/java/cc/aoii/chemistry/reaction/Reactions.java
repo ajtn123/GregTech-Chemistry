@@ -61,6 +61,8 @@ public final class Reactions {
         ResinFeedstocks.register(catalog);
         PolymerReactions.register(catalog);
         OrganicReactions.register(catalog);
+        SolventReactions.register(catalog);
+        OrganicIntermediates.register(catalog);
         ReactorFeeds.register(catalog);
         Chlorosilanes.register(catalog);
         AromaticReactions.register(catalog);

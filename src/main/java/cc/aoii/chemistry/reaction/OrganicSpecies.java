@@ -74,6 +74,19 @@ final class OrganicSpecies {
     static final Species VINYL_ACETATE = liquid("vinyl_acetate", "C4H6O2");
     static final Species TETRAFLUOROETHYLENE = gas("tetrafluoroethylene", "C2F4");
     static final Species STYRENE = liquid("styrene", "C8H8");
+    static final Species ACETALDEHYDE = organic("acetaldehyde", "C2H4O");
+    static final Species ANILINE = organic("aniline", "C6H7N");
+    static final Species ETHYLENE_GLYCOL = organic("ethyleneglycol", "C2H6O2");
+    static final Species METHYLAMINE = organic("methylamine", "CH5N");
+    static final Species TEREPHTHALIC_ACID = organic("terephthalicacid", "C8H6O4");
+
+    static Species organic(String path, String formula) {
+        return Species.of("gregtech_chemistry:" + path, LIQUID, 1000, formula);
+    }
+
+    static Species compoundDust(String path, int count, String formula) {
+        return Species.of("gregtech_chemistry:" + path, DUST, count, formula);
+    }
 
     static Species feed(String name, Species.Form phase) {
         return Species.stream("gtceu:" + name, phase);

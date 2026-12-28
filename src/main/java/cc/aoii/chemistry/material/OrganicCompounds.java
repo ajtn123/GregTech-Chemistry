@@ -812,7 +812,7 @@ public final class OrganicCompounds {
     public static final MaterialRegistryEntry DimethylTerephthalate = OWNER.material("dimethylterephthalate", b -> b
             .fluid()
             .color(0xd1d1d1)
-            .components(Carbon, 10, Hydrogen, 10, Hydrogen, 4)
+            .components(Carbon, 10, Hydrogen, 10, Oxygen, 4)
             .flags(DISABLE_DECOMPOSITION)
             .iconSet(DULL));
 
@@ -857,7 +857,7 @@ public final class OrganicCompounds {
 
     public static final MaterialRegistryEntry SodiumToluenesulfonate = OWNER.material("sodium_toluenesulfonate", b -> b
             .fluid()
-            .components(Carbon, 7, Hydrogen, 7, Sulfur, 3, Oxygen, 3, Sodium, 1)
+            .components(Carbon, 7, Hydrogen, 7, Sulfur, 1, Oxygen, 3, Sodium, 1)
             .flags(DISABLE_DECOMPOSITION)
             .color(0xb5b41d)
             .iconSet(LIMPID));

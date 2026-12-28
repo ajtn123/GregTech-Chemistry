@@ -64,8 +64,8 @@ final class ResinFeedstocks {
     }
 
     private static void glycols(Builder catalog) {
-        var oxide = solution("propylene_oxide", "C3H6O");
-        var glycol = solution("propylene_glycol", "C3H8O2");
+        var oxide = organic("propylene_oxide", "C3H6O");
+        var glycol = organic("propylene_glycol", "C3H8O2");
         catalog.supported("propylene/oxide", balance(of(PROPENE, HYDROGEN_PEROXIDE), of(oxide, WATER)), TS1.amount(1),
                 CHEMICAL_REACTIONS.run(LARGE_REACTOR, "propylene_oxide", 200, 7680).using(METHANOL.amount(1000)));
         catalog.add("propylene/glycol", RULE, balance(of(oxide, WATER), of(glycol)),
@@ -84,7 +84,7 @@ final class ResinFeedstocks {
                 balance(of(dust("phosphorus", 1, "P"), SODIUM_HYDROXIDE, WATER), of(salt, phosphine)),
                 CHEMICAL_REACTIONS.run(LARGE_REACTOR, "phosphine", 300, 7680).using(ETHANOL.amount(1000)));
         var crude = Species.stream("gregtech_chemistry:crude_diisobutylphosphine", LIQUID);
-        var purified = solution("diisobutylphosphine", "C8H19P");
+        var purified = organic("diisobutylphosphine", "C8H19P");
         catalog.formulate("flotation/crude", new Formulation("The registered crude grade is measured by volume.",
                         amounts(ISOBUTYLENE.amount(2000), phosphine.amount(1000)), Map.of(crude, 3000)),
                 CHEMICAL_REACTIONS.run(LARGE_REACTOR, crude.path(), 300, 122880));
@@ -100,29 +100,24 @@ final class ResinFeedstocks {
 
     private static void urethane(Builder catalog) {
         // Keep the one acid unit from the first liquor through to the five-unit return at the tower.
-        var first = solution("diaminodiphenylmethanmixture", "C13H15ClN2");
-        var second = solution("diphenylmethanediisocyanatemixture", "C15H15Cl5N2O2");
+        var first = organic("diaminodiphenylmethanmixture", "C13H15ClN2");
+        var second = organic("diphenylmethanediisocyanatemixture", "C15H15Cl5N2O2");
         var mdi = Species.of("gregtech_chemistry:diphenylmethane_diisocyanate", DUST, 29, "C15H10N2O2");
-        catalog.add("urethane/diamine", RULE, balance(of(FORMALDEHYDE, solution("aniline", "C6H7N"),
+        catalog.add("urethane/diamine", RULE, balance(of(FORMALDEHYDE, ANILINE,
                         HYDROCHLORIC_ACID), of(first, WATER)).discard(WATER, 1000),
                 CHEMICAL_REACTIONS.run(LARGE_REACTOR, first.path(), 320, 7680).inCleanroom());
-        catalog.add("urethane/precursor", RULE, balance(of(first, solution("phosgene", "COCl2")), of(second)),
+        catalog.add("urethane/precursor", RULE, balance(of(first, organic("phosgene", "COCl2")), of(second)),
                 CHEMICAL_REACTIONS.run(LARGE_REACTOR, second.path(), 600, 7680));
         catalog.add("urethane/isocyanate", RULE, balance(of(second), of(mdi, HYDROCHLORIC_ACID)),
                 Group.DISTILLATION.run(DISTILLATION, "diphenylmethane_diisocyanate_dust", 700, 1920));
 
-        var resin = solution("polyurethane", "C17H16N2O4");
-        var glycol = solution("ethyleneglycol", "C2H6O2");
-        var blend = Species.solution("gregtech_chemistry:viscoelastic_polyurethane", 2000, CALCITE, resin, glycol);
-        catalog.add("urethane/blend", RULE, balance(of(CALCITE, resin, glycol), of(blend)),
+        var resin = organic("polyurethane", "C17H16N2O4");
+        var blend = Species.solution("gregtech_chemistry:viscoelastic_polyurethane", 2000, CALCITE, resin, ETHYLENE_GLYCOL);
+        catalog.add("urethane/blend", RULE, balance(of(CALCITE, resin, ETHYLENE_GLYCOL), of(blend)),
                 MIXING.run(MIXER, blend.path(), 110, 120));
         catalog.formulate("urethane/foam", new Formulation("Air expands the prepared resin to twice the liquid volume.",
                         amounts(blend.amount(1000), feed("air", GAS).amount(1000)),
                         Map.of(Species.stream("gregtech_chemistry:viscoelastic_polyurethane_foam", LIQUID), 2000)),
                 MIXING.run(MIXER, "viscoelastic_polyurethane_foam", 150, 120));
-    }
-
-    private static Species solution(String id, String formula) {
-        return Species.of("gregtech_chemistry:" + id, LIQUID, 1000, formula);
     }
 }

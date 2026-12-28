@@ -837,7 +837,7 @@ public final class InorganicCompounds {
 
     public static final MaterialRegistryEntry LithiumAluminiumHydride = OWNER.material("lithium_aluminium_hydride", b -> b
             .dust()
-            .components(Lithium, 1, Aluminium, 1, Hydrogen, 1)
+            .components(Lithium, 1, Aluminium, 1, Hydrogen, 4)
             .color(0xabd7df).iconSet(DULL)
             .flags(DISABLE_DECOMPOSITION));
 

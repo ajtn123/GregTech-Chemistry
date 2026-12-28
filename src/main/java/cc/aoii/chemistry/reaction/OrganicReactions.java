@@ -93,14 +93,12 @@ final class OrganicReactions {
                 CHEMICAL_REACTIONS.run(REACTOR, "formaldehyde_a", 300, 30).using(silver.amount(1)));
 
         var osmium = Species.of("gtceu:osmium_tetroxide", CATALYST, 1, "OsO4");
-        var acetaldehyde = Species.of("gregtech_chemistry:acetaldehyde", LIQUID, 1000, "C2H4O");
         var cleavage = new Equation(amounts(ACETONE.amount(1000), OXYGEN.amount(1000)),
-                amounts(FORMALDEHYDE.amount(1000), acetaldehyde.amount(1000)));
+                amounts(FORMALDEHYDE.amount(1000), ACETALDEHYDE.amount(1000)));
         catalog.add("aldehyde/acetone", HANDWRITTEN, cleavage.consumeAid(osmium.amount(1)),
                 CHEMICAL_REACTIONS.run(REACTOR, "acetaldehyde", 320, 480));
 
-        var terephthalic = Species.of("gregtech_chemistry:terephthalicacid", LIQUID, 1000, "C8H6O4");
-        catalog.add("aromatics/terephthalic", RULE, balance(of(PHTHALIC_ACID), of(terephthalic)),
+        catalog.add("aromatics/terephthalic", RULE, balance(of(PHTHALIC_ACID), of(TEREPHTHALIC_ACID)),
                 CHEMICAL_REACTIONS.run(REACTOR, "terephthalicacid", 800, 480)
                         .using(dust("cadmium", 1, "Cd").amount(1), SODIUM_BISULFATE.amount(1), SULFURIC_ACID.amount(1000)));
     }
@@ -121,8 +119,7 @@ final class OrganicReactions {
     }
 
     private static void amines(Builder catalog) {
-        var methylamine = Species.of("gregtech_chemistry:methylamine", LIQUID, 1000, "CH5N");
-        var mono = balance(of(AMMONIA, METHANOL), of(methylamine, WATER));
+        var mono = balance(of(AMMONIA, METHANOL), of(METHYLAMINE, WATER));
         var dimethyl = balance(of(AMMONIA, METHANOL), of(WATER, DIMETHYLAMINE));
         var chloramine = balance(of(HYPOCHLOROUS_ACID, AMMONIA), of(WATER, MONOCHLORAMINE));
         catalog.add("amine/methyl", RULE, mono, CHEMICAL_REACTIONS.run(REACTOR, "methylamine", 80, 1920).circuit(1));

@@ -38,8 +38,8 @@ class ChamberProgramTest {
             assertEquals(new Cost((cost.ticks() * 3 + 1) / 2, (cost.euPerTick() + 1) / 2),
                     program.preview(rating, slow.kelvin(), slow.kpa(), cost.euPerTick(), cost).cost());
         }
-        assertEquals(28, ordinary);
-        assertEquals(38, large);
+        assertEquals(37, ordinary);
+        assertEquals(47, large);
     }
 
     @Test void automaticSetupQuotesTheNominalBatchForEveryAdjustableDirection() {
