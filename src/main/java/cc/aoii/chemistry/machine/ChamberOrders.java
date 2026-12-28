@@ -110,14 +110,20 @@ final class ChamberOrders {
         if (preview == null) return null;
         limit = preview.limit();
         if (limit != Limit.NONE) return null;
+        return configure(origin, preview);
+    }
+
+    /** Ordinary reactors and plant chambers quote the same batch before the host applies overclocks. */
+    static GTRecipe configure(GTRecipe source, ChamberProgram.Preview preview) {
+        if (preview.limit() != Limit.NONE) throw new IllegalArgumentException("Blocked reactor program");
         var point = preview.point();
         var cost = preview.cost();
-        var batch = origin.copy();
-        batch.data = origin.data.copy();
+        var batch = source.copy();
+        batch.data = source.data.copy();
         batch.data.putInt("vessel_kelvin", point.kelvin());
         batch.data.putInt("vessel_kpa", point.kpa());
         batch.duration = cost.ticks();
-        EURecipeCapability.putEUContent(batch.tickInputs, origin.getInputEUt().withVoltage(cost.euPerTick()));
+        EURecipeCapability.putEUContent(batch.tickInputs, source.getInputEUt().withVoltage(cost.euPerTick()));
         return batch;
     }
 

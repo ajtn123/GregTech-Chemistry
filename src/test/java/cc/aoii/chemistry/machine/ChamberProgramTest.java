@@ -14,6 +14,32 @@ import java.util.Locale;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ChamberProgramTest {
+    @Test void ordinaryReactorLookupNeverAssignsControlsToAFixedRecipe() {
+        int ordinary = 0;
+        int large = 0;
+        for (var plan : Reactions.CATALOG.plans()) {
+            var route = plan.route();
+            if (route.equipment() != Equipment.REACTOR && route.equipment() != Equipment.LARGE_REACTOR) continue;
+            var program = ChamberProgram.find(plan.reaction(), route.direction().name().toLowerCase(Locale.ROOT));
+            if (route.conditions().chamber() == null) {
+                assertNull(program, route.path());
+                continue;
+            }
+            assertNotNull(program, route.path());
+            if (route.equipment() == Equipment.REACTOR) ordinary++;
+            large++; // Includes GT8's automatic copies.
+            var rating = ChamberProgram.rating(ChamberProgram.MAX_KELVIN);
+            var slow = program.select(rating, program.window().favorHeat() ? program.window().minKelvin()
+                            : program.window().maxKelvin(),
+                    program.window().favorPressure() ? program.window().minKpa() : program.window().maxKpa());
+            var cost = route.cost();
+            assertEquals(new Cost((cost.ticks() * 3 + 1) / 2, (cost.euPerTick() + 1) / 2),
+                    program.preview(rating, slow.kelvin(), slow.kpa(), cost.euPerTick(), cost).cost());
+        }
+        assertEquals(28, ordinary);
+        assertEquals(38, large);
+    }
+
     @Test void automaticSetupQuotesTheNominalBatchForEveryAdjustableDirection() {
         var rating = ChamberProgram.rating(ChamberProgram.MAX_KELVIN);
         for (var plan : Reactions.CATALOG.plans()) {

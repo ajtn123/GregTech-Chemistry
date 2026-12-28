@@ -44,6 +44,24 @@ GT8 values the single reactor's hardware for recycling. Core derives a dismantli
 from the Assembler batch, so four reactors together refund two universal circuits. GT8 alone
 keeps its original nine-slot hand craft. Large Chemical Reactors keep their own controller recipe.
 
+## Setting a reactor
+
+Open **K** on the left of a Chemical Reactor or Large Chemical Reactor. The fields set the next
+batch's temperature in kelvin and absolute pressure in kPa. Leave either value at **0** to select
+the fastest supported point on that axis. With both at zero, the batch takes the listed time and
+power. Leave the machine on a fixed recipe and it ignores both fields.
+
+The single-block tiers share 28 adjustable programs. The large controller runs all 28 and ten more.
+The normal voltage requirement, catalyst, circuit and recipe lock still apply. For a reversible
+reaction, choose the desired feeds and circuit, then lock the recipe. Changing the controls cannot
+reverse the reaction. When a setting falls outside the window, the controller leaves the feed in place.
+
+For example, put five calcite dusts and circuit 1 in an LV reactor. At 1,050 K and 200 kPa,
+one charge takes 300 ticks at 15 EU/t. Automatic control chooses 1,600 K and 100 kPa for 200 ticks
+at 30 EU/t. Both settings yield two quicklime dusts and 1,000 mB of carbon dioxide. The preview
+quotes the base cost before overclocking. A change made while the first batch runs applies to the
+next one, even after a save and reload.
+
 ## Running independent chambers
 
 In GTOCEuM the Chemical Plant runs Large Chemical Reactor recipes. Its LuV controller still needs
@@ -68,7 +86,7 @@ pause the chamber, supply its ingredients and press **Lock / next** until you se
 The first press during production locks the current batch. **Auto** clears the lock. Each direction
 is a separate recipe. A missing lock target waits until the recipe returns or you clear it.
 
-Hover the **Chemical Plant** line on either reactor recipe in JEI to see its operating range
+In the pack, hover **Reactor settings** on either reactor recipe in JEI to see its operating range
 and fastest setting with full coils. In a chamber, check the **Next** lines for the direction,
 actual targets, guaranteed output and cost of one batch before discounts, overclocking and parallel
 work. The preview uses the installed coils. A locked program keeps its preview even when paused
