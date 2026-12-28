@@ -16,14 +16,15 @@ public record Species(String id, Form form, int units, Map<String, Integer> atom
 
     public enum Form {
         DUST, SMALL_DUST, TINY_DUST, ORE, CRUSHED_ORE, PURIFIED_ORE, GEM, EXQUISITE_GEM, CRYSTAL_SEED, ARTIFICIAL_GEM,
-        CATALYST, ROD, NUGGET, INGOT, HOT_INGOT, LONG_ROD, PLATE, FOIL, FLAKE, MILLED, ITEM, LIQUID, GAS, PLASMA;
+        CATALYST, ROD, NUGGET, INGOT, HOT_INGOT, LONG_ROD, PLATE, FOIL, FLAKE, MILLED, ITEM,
+        LIQUID, GAS, PLASMA, DISCHARGED;
 
         public boolean solid() {
             return switch (this) {
                 case DUST, SMALL_DUST, TINY_DUST, ORE, CRUSHED_ORE, PURIFIED_ORE, GEM, EXQUISITE_GEM,
                      CRYSTAL_SEED, ARTIFICIAL_GEM, CATALYST, ROD, NUGGET, INGOT, HOT_INGOT,
                      LONG_ROD, PLATE, FOIL, FLAKE, MILLED, ITEM -> true;
-                case LIQUID, GAS, PLASMA -> false;
+                case LIQUID, GAS, PLASMA, DISCHARGED -> false;
             };
         }
     }
@@ -40,7 +41,7 @@ public record Species(String id, Form form, int units, Map<String, Integer> atom
         }
         Objects.requireNonNull(form);
         Objects.requireNonNull(assay);
-        if (assay == Assay.POWDER && (form != Form.DUST || charge != 0)) {
+        if (assay == Assay.POWDER && (form != Form.DUST && form != Form.SMALL_DUST || charge != 0)) {
             throw new IllegalArgumentException("A powder blend must be a neutral dust");
         }
         if (form == Form.ITEM && units != 1) {

@@ -39,6 +39,9 @@ public final class Reactions {
         CrystalReactions.pack(catalog, keys);
         FuelBlends.pack(catalog, keys);
         PhaseChanges.pack(catalog, keys);
+        new PowderBlends(catalog).pack(keys);
+        AdvancedBlends.register(catalog, keys);
+        PackBlends.register(catalog, keys);
         TriniumReactions.pack(catalog, keys);
         PackFurnace.register(catalog, keys);
         FlotationFeed.pack(catalog, keys, treatments);
@@ -79,6 +82,8 @@ public final class Reactions {
         AromaticReactions.register(catalog);
         new Fractionation(catalog).register();
         Blending.register(catalog);
+        SolutionBlends.register(catalog);
+        ProcessBlends.register(catalog);
         FuelBlends.register(catalog);
         new PowderBlends(catalog).register();
         new IndustrialSalts(catalog).register();

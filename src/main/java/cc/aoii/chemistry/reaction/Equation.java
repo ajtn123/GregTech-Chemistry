@@ -89,7 +89,7 @@ public record Equation(Map<Species, Integer> inputs, Map<Species, Integer> outpu
         BigInteger scale = ONE;
         for (var feed : feeds.keySet()) {
             if (feed.unassayed() || feed.charge() != 0 ||
-                    feed.form().solid() && feed.form() != Species.Form.DUST) {
+                    feed.form().solid() && feed.form() != Species.Form.DUST && feed.form() != Species.Form.SMALL_DUST) {
                 throw new IllegalArgumentException("Expected an assayed powder or fluid, got " + feed.id());
             }
             var units = BigInteger.valueOf(feed.units());

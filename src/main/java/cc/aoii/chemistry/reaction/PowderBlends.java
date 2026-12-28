@@ -5,6 +5,7 @@ package cc.aoii.chemistry.reaction;
 import java.util.Map;
 
 import static cc.aoii.chemistry.reaction.InorganicSpecies.*;
+import static cc.aoii.chemistry.reaction.PackReagent.*;
 import static cc.aoii.chemistry.reaction.ReactionCatalog.Equipment.CENTRIFUGE;
 import static cc.aoii.chemistry.reaction.ReactionCatalog.Equipment.MIXER;
 import static cc.aoii.chemistry.reaction.ReactionCatalog.Group.BASE;
@@ -77,6 +78,40 @@ final class PowderBlends {
         var product = Equation.powder(id, dusts, feeds);
         catalog.add("powder/" + route.path(), PARAMETERIZED, new Equation(feeds, amounts(product.amount(dusts))), route);
         return product;
+    }
+
+    /** Reuse the actual upstream powder assay, including the fractions in a single dust. */
+    static Species basePowder(String path) {
+        var outputs = Reactions.CATALOG.find(MIXER, path).batch().outputs();
+        var powder = outputs.keySet().iterator().next();
+        if (outputs.size() != 1 || powder.assay() != Species.Assay.POWDER || !powder.path().equals(path)) {
+            throw new IllegalArgumentException("Expected a single base alloy " + path);
+        }
+        return powder;
+    }
+
+    private static Species smallMetal(Species metal) {
+        return new Species(metal.id(), SMALL_DUST, 4 * metal.units(), metal.atoms(), 0, Species.Assay.POWDER);
+    }
+
+    void pack(PackReagent.Keys keys) {
+        var titanium = dust("titanium", 1, "Ti");
+        var copper = blend(keys.id(COPPER_ALLOY), 2, MIXING.run(MIXER, "copper_alloy_ingot_dust", 120, 30).circuit(2),
+                COPPER.amount(1), SILICON.amount(1));
+        blend(keys.id(HASTELLOY_N), 25, MIXING.run(MIXER, "hastelloy_n_dust", 1000, 1920).circuit(5),
+                IRIDIUM.amount(2), MOLYBDENUM.amount(4), CHROMIUM.amount(2), titanium.amount(2), NICKEL.amount(15));
+        blend(keys.id(ALUMINIUM_BRONZE), 7, MIXING.run(MIXER, "aluminium_bronze_dust", 400, 30).circuit(1),
+                ALUMINIUM.amount(1), basePowder("bronze").amount(6));
+        blend(keys.id(EGLIN_STEEL), 13, MIXING.run(MIXER, "eglin_steel_dust", 600, 120),
+                IRON.amount(4), basePowder("kanthal").amount(1), basePowder("invar").amount(5),
+                SULFUR.amount(1), SILICON.amount(1), CARBON.amount(1));
+        blend(keys.id(NITINOL_A), 5, MIXING.run(MIXER, "nitinol_a_dust", 500, 120).circuit(10),
+                NICKEL.amount(2), titanium.amount(3));
+        // One output slot. Half of the original 85:10:2:3 charge is exactly five stacks and a circuit.
+        blend(keys.id(TITANIUM_TB6), 50, MIXING.run(MIXER, "titanium_tb6_dust", 3250, 480).circuit(14),
+                titanium.amount(42), smallMetal(titanium).amount(2), VANADIUM.amount(5),
+                STEEL.amount(1), smallMetal(ALUMINIUM).amount(6));
+        SpecialtyAlloys.register(catalog, keys, copper);
     }
 
     private void commonMetals() {

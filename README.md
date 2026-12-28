@@ -434,11 +434,34 @@ steel carries one fifth of each amount into the new alloy.
 | Stainless steel | 3 | Six iron, one nickel, one manganese and one chromium | 9 dusts |
 | Potin | 3 | Six copper, two tin and one lead | 9 dusts |
 | Tin alloy | None | One iron dust and 144 mB liquid tin | 288 mB |
+| Titanium TB6 (Core) | 14 | 42 titanium dust, two small titanium dust, five vanadium dust, one steel dust and six small aluminium dust | 50 dusts |
 
 Core requires an 800 K heat source for tin alloy. Without Core, Chemistry also offers a
 circuit 1 mix of one tin dust and one iron dust. Both installations keep hand mixing, the
 two stainless steel selectors and the cleanroom for lanthanum fullerene. Oxygenated
 superconductors use explicit yields, including 16 dusts for the indium and tin cuprate.
+
+## Mixing process materials
+
+The pack has 189 Mixer routes. The last 59 cover chemical solutions, alloy powders,
+cell cultures and special materials. Standalone Chemistry includes 22 of these.
+
+* For TB6, use all five powder slots and circuit 14 in an HV Mixer. The small dusts
+  each count as a quarter. A 3,250-tick batch keeps the 85/10/2/3 ratio and fits in
+  one output stack.
+* For mixed astatide salts, add one dust each of holmium, thulium, copernicium and
+  flerovium to 3,000 mB of astatide solution and 1,500 mB of distilled water. The tower
+  can recover all 3,000 mB of sulfuric acid from the resulting 4,500 mB of dilute
+  acid. To make cerium sulfate, mix one cerium dust with 2,000 mB each of sulfuric
+  acid and oxygen.
+* Keep moss carpet in the Mixer for rooted dirt. Each charge has a 10% chance of
+  consuming it. Field generators for hydrazine, sunnarium and antihydrogen stay
+  in their slots.
+* Send the discharged iron-chromium electrolyte to the flow cell. The plasma inputs
+  for the crude catalyst require the plasma grade of both helium and nitrogen.
+* Prepare both photoresists in a cleanroom, the four cell and medium batches in
+  a sterile cleanroom and turbid dragon blood in a Law Cleanroom. Magneto Resonatic
+  dust requires zero gravity.
 
 ## Mixing fuels and coolant
 
@@ -1050,11 +1073,11 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The pack catalog covers 1,229 transformations on 1,276 complete routes before native GT8 copies.
-These include 572 equation routes, 193 formulations, 506 recoveries and five isotope selections.
+The pack catalog covers 1,288 transformations on 1,335 complete routes before native GT8 copies.
+These include 591 equation routes, 233 formulations, 506 recoveries and five isotope selections.
 The [recipe book](src/main/java/cc/aoii/chemistry/recipe/RecipeBook.java) selects the standalone
-catalog by default. Core adds 148 routes to the 1,128 common entries through `Reactions.withPackMaterials`
-using 105 registered material and item keys, two of them optional. The shared entries, including
+catalog by default. Core adds 185 routes to the 1,150 common entries through `Reactions.withPackMaterials`
+using 156 registered material and item keys, two of them optional. The shared entries, including
 sand, bone meal and sphalerite, retain the same quantities in both catalogs. The 17 resin
 carriers have separate engraving recipes for each installation. Another 21 electrode templates
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two

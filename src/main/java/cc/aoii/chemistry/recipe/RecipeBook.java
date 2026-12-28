@@ -2,6 +2,7 @@
 package cc.aoii.chemistry.recipe;
 
 import cc.aoii.chemistry.reaction.ReactionCatalog;
+import cc.aoii.chemistry.reaction.ReactionCatalog.Conditions;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Route;
 import cc.aoii.chemistry.reaction.Reactions;
 import cc.aoii.chemistry.reaction.Species;
@@ -22,12 +23,13 @@ public record RecipeBook(RecipeOutput output, String namespace, Function<Chemica
                          Function<Species.Form, TagPrefixEntry> prefixes) {
     @FunctionalInterface
     public interface Requirements {
-        void apply(GTRecipeTypeEntry machine, String id, GTRecipeBuilder recipe, int contactKelvin);
+        void apply(GTRecipeTypeEntry machine, String id, GTRecipeBuilder recipe, Conditions conditions);
     }
 
     public RecipeBook(RecipeOutput output, String namespace, Function<ChemicalProcess, GTRecipeTypeEntry> machines) {
-        this(output, namespace, machines, (machine, id, recipe, contactKelvin) -> {}, Reactions.standalone(),
-                ReactionRecipes::itemPrefix);
+        this(output, namespace, machines, (machine, id, recipe, conditions) -> {
+            if (conditions.zeroGravity()) throw new IllegalStateException("Missing gravity integration for " + id);
+        }, Reactions.standalone(), ReactionRecipes::itemPrefix);
     }
 
     public GTRecipeTypeEntry machine(ChemicalProcess machine) {
@@ -35,16 +37,16 @@ public record RecipeBook(RecipeOutput output, String namespace, Function<Chemica
     }
 
     public GTRecipeBuilder recipe(GTRecipeTypeEntry type, String path) {
-        return recipe(type, path, 0);
+        return recipe(type, path, Conditions.NONE);
     }
 
     GTRecipeBuilder recipe(GTRecipeTypeEntry type, Route route) {
-        return recipe(type, route.path(), route.conditions().contactKelvin());
+        return recipe(type, route.path(), route.conditions());
     }
 
-    private GTRecipeBuilder recipe(GTRecipeTypeEntry type, String path, int contactKelvin) {
+    private GTRecipeBuilder recipe(GTRecipeTypeEntry type, String path, Conditions conditions) {
         var recipe = type.recipeBuilder(Identifier.fromNamespaceAndPath(namespace, path));
-        requirements.apply(type, path, recipe, contactKelvin);
+        requirements.apply(type, path, recipe, conditions);
         return recipe;
     }
 

@@ -133,8 +133,8 @@ public final class ReactionCatalog {
 
     /** A direction can require its own tool, thermal contact, cleanroom and Chemical Plant operating range. */
     public record Conditions(int contactKelvin, Room room, List<Species.Portion> catalysts,
-                             OperatingWindow chamber, boolean towerOnly, boolean steel) {
-        private static final Conditions NONE = new Conditions(0, Room.NONE, List.of(), null, false, false);
+                             OperatingWindow chamber, boolean towerOnly, boolean steel, boolean zeroGravity) {
+        public static final Conditions NONE = new Conditions(0, Room.NONE, List.of(), null, false, false, false);
 
         public Conditions {
             Objects.requireNonNull(room);
@@ -172,7 +172,7 @@ public final class ReactionCatalog {
             Objects.requireNonNull(conditions);
             Objects.requireNonNull(scale);
             if (!path.matches("[a-z0-9_./-]+") || circuit < 0 || circuit > 32 ||
-                    (group == Group.BASE && conditions.contactKelvin > 0) ||
+                    (group == Group.BASE && (conditions.contactKelvin > 0 || conditions.zeroGravity)) ||
                     (conditions.towerOnly && equipment != Equipment.DISTILLATION) ||
                     (conditions.steel && (equipment != Equipment.REACTOR || cost.euPerTick() > 128)) ||
                     (conditions.chamber != null && equipment != Equipment.REACTOR && equipment != Equipment.LARGE_REACTOR) ||
@@ -231,7 +231,12 @@ public final class ReactionCatalog {
         public Route contact(int kelvin) {
             if (kelvin <= 0) throw new IllegalArgumentException("A heat contact needs a positive temperature");
             return with(new Conditions(kelvin, conditions.room, conditions.catalysts, conditions.chamber,
-                    conditions.towerOnly, conditions.steel));
+                    conditions.towerOnly, conditions.steel, conditions.zeroGravity));
+        }
+
+        public Route inZeroGravity() {
+            return with(new Conditions(conditions.contactKelvin, conditions.room, conditions.catalysts,
+                    conditions.chamber, conditions.towerOnly, conditions.steel, true));
         }
 
         public Route inCleanroom() {
@@ -243,7 +248,7 @@ public final class ReactionCatalog {
                 throw new IllegalArgumentException("Conflicting cleanroom requirements for " + path);
             }
             return with(new Conditions(conditions.contactKelvin, room, conditions.catalysts, conditions.chamber,
-                    conditions.towerOnly, conditions.steel));
+                    conditions.towerOnly, conditions.steel, conditions.zeroGravity));
         }
 
         public Route using(Species.Portion... catalysts) {
@@ -251,25 +256,25 @@ public final class ReactionCatalog {
                 throw new IllegalArgumentException("Specify all reusable charges once for " + path);
             }
             return with(new Conditions(conditions.contactKelvin, conditions.room, List.of(catalysts),
-                    conditions.chamber, conditions.towerOnly, conditions.steel));
+                    conditions.chamber, conditions.towerOnly, conditions.steel, conditions.zeroGravity));
         }
 
         /** Ordinary reactors and the plant use the same standard window before overclocking. */
         public Route inChamber(OperatingWindow range) {
             return with(new Conditions(conditions.contactKelvin, conditions.room, conditions.catalysts,
-                    Objects.requireNonNull(range), conditions.towerOnly, conditions.steel));
+                    Objects.requireNonNull(range), conditions.towerOnly, conditions.steel, conditions.zeroGravity));
         }
 
         /** Opt the ordinary recipe's large copy into a steel vessel. Dedicated large routes need PTFE. */
         public Route inSteel() {
             return with(new Conditions(conditions.contactKelvin, conditions.room, conditions.catalysts,
-                    conditions.chamber, conditions.towerOnly, true));
+                    conditions.chamber, conditions.towerOnly, true, conditions.zeroGravity));
         }
 
         /** Some feeds require the complete tower and must never create a small still alternative. */
         public Route towerOnly() {
             return with(new Conditions(conditions.contactKelvin, conditions.room, conditions.catalysts,
-                    conditions.chamber, true, conditions.steel));
+                    conditions.chamber, true, conditions.steel, conditions.zeroGravity));
         }
 
         private Route with(Conditions replacement) {
@@ -302,7 +307,16 @@ public final class ReactionCatalog {
             }
             switch (route.equipment) {
                 case REACTOR -> validateSlots(batch, route, 2, 2, 3, 2);
-                case MIXER -> validateSlots(batch, route, 6, 1, 2, 1);
+                case MIXER -> {
+                    validateSlots(batch, route, 6, 1, 2, 1);
+                    for (var side : List.of(batch.inputs(), batch.outputs())) {
+                        side.forEach((material, count) -> {
+                            if (material.form().solid() && count > 64) {
+                                throw new IllegalArgumentException("Oversized Mixer stack in " + route.path);
+                            }
+                        });
+                    }
+                }
                 case ELECTROLYZER -> validateSlots(batch, route, 2, 6, 1, 6);
                 case CHEMICAL_BATH -> validateSlots(batch, route, 1, 6, 2, 1);
                 case CENTRIFUGE -> validateSlots(batch, route, 2, 6, 2, 6);

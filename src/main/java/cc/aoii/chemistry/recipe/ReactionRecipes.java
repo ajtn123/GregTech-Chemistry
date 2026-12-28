@@ -2,6 +2,7 @@
 package cc.aoii.chemistry.recipe;
 
 import cc.aoii.chemistry.Chemistry;
+import cc.aoii.chemistry.fluid.ChemicalPhases;
 import cc.aoii.chemistry.item.ChemicalForms;
 import cc.aoii.chemistry.machine.ProcessMachines;
 import cc.aoii.chemistry.machine.VesselCondition;
@@ -112,7 +113,7 @@ public final class ReactionRecipes {
                 recipe.notConsumableFluid(fluid(material(catalyst), catalyst, charge.amount()));
             }
         }
-        inputs(recipe, plan.batch().inputs(), prefixes);
+        inputs(recipe, plan.batch().inputs(), plan.batch().inputChances(), prefixes);
         outputs(recipe, plan.batch().outputs(), prefixes);
         for (var roll : plan.batch().rolls()) {
             var product = roll.product();
@@ -147,12 +148,18 @@ public final class ReactionRecipes {
     }
 
     static void inputs(GTRecipeBuilder recipe, Map<Species, Integer> inputs) {
-        inputs(recipe, inputs, ReactionRecipes::itemPrefix);
+        inputs(recipe, inputs, Map.of(), ReactionRecipes::itemPrefix);
     }
 
-    private static void inputs(GTRecipeBuilder recipe, Map<Species, Integer> inputs,
+    private static void inputs(GTRecipeBuilder recipe, Map<Species, Integer> inputs, Map<Species, Integer> chances,
                                Function<Species.Form, TagPrefixEntry> prefixes) {
         inputs.forEach((species, amount) -> {
+            if (chances.containsKey(species)) {
+                var stack = species.form() == Species.Form.ITEM ? item(species, amount) :
+                        ChemicalHelper.get(prefixes.apply(species.form()), material(species), amount);
+                recipe.chancedInput(stack, chances.get(species));
+                return;
+            }
             if (species.form() == Species.Form.ITEM) {
                 recipe.inputItems(item(species, amount));
                 return;
@@ -200,7 +207,8 @@ public final class ReactionRecipes {
             case FOIL -> TagPrefix.foil;
             case FLAKE, MILLED, CRYSTAL_SEED, ARTIFICIAL_GEM ->
                     throw new IllegalStateException("The pack must supply its prefix for " + form);
-            case LIQUID, GAS, PLASMA, ITEM -> throw new IllegalArgumentException("Expected a material prefix, got " + form);
+            case LIQUID, GAS, PLASMA, DISCHARGED, ITEM ->
+                    throw new IllegalArgumentException("Expected a material prefix, got " + form);
         };
     }
 
@@ -217,6 +225,7 @@ public final class ReactionRecipes {
             case GAS -> FluidStorageKeys.GAS;
             case LIQUID -> FluidStorageKeys.LIQUID;
             case PLASMA -> FluidStorageKeys.PLASMA;
+            case DISCHARGED -> ChemicalPhases.ENERGY_RELEASE;
             default -> throw new IllegalArgumentException("Expected a fluid for " + species.id());
         };
         var fluid = material.getFluid(phase, amount);

@@ -10,6 +10,11 @@ public sealed interface Batch permits Equation, Formulation, Recovery, IsotopeSe
     Map<Species, Integer> outputs();
     String assayNote();
 
+    /** Required at startup, with a per-ten-thousand chance to consume the supplied solid. */
+    default Map<Species, Integer> inputChances() {
+        return Map.of();
+    }
+
     default Map<Species, Integer> losses() {
         return Map.of();
     }
