@@ -35,7 +35,9 @@ final class ReactorStructures {
                         .or(machines(parts.hatch(Hatch.MACHINE_ACCESS_LINK)).setMaxGlobalLimited(1, 0))
                         .or(abilities(MAINTENANCE).setExactLimit(1)))
                 .where('c', heatingCoils())
-                .where('d', blocks(GTBlocks.CASING_POLYTETRAFLUOROETHYLENE_PIPE.get()));
+                .where('d', blocks(GTBlocks.CASING_POLYTETRAFLUOROETHYLENE_PIPE.get())
+                        .or(blocks(ChemicalEquipment.Casing.HIGH_PRESSURE_PIPE_CASING.entry.get())
+                                .setMaxGlobalLimited(2, 0)));
     }
 
     static PlantLayout chemicalComplex(MultiblockMachineDefinition definition, PlantParts parts) {

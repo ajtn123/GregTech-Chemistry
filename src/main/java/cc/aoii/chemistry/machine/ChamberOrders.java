@@ -1,0 +1,163 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+package cc.aoii.chemistry.machine;
+
+import cc.aoii.chemistry.machine.ChamberSchedule.Demand;
+import cc.aoii.chemistry.machine.ChamberSchedule.State;
+import cc.aoii.chemistry.reaction.OperatingWindow.Cost;
+import cc.aoii.chemistry.reaction.OperatingWindow.Limit;
+import cc.aoii.chemistry.reaction.OperatingWindow.Rating;
+import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
+import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
+import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
+import com.gregtechceu.gtceu.api.recipe.content.Content;
+import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+
+import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
+
+/** Short-lived search state shared by sequential starts. The caller has already scoped the hatches. */
+final class ChamberOrders {
+    private final ChamberRecipeLogic logic;
+    GTRecipe origin;
+    GTRecipe modified;
+    State obstruction;
+    Limit limit;
+
+    ChamberOrders(ChamberRecipeLogic logic) {
+        this.logic = logic;
+    }
+
+    GTRecipe resolve(String name) {
+        if (name.isEmpty()) return null;
+        var id = Identifier.tryParse(name);
+        if (id == null) return null;
+        var entry = logic.getRecipeManager().recipeMap().byKey(ResourceKey.create(Registries.RECIPE, id));
+        return entry != null && entry.value() instanceof GTRecipe recipe && valid(recipe) ? recipe : null;
+    }
+
+    private boolean valid(GTRecipe recipe) {
+        return recipe != null && recipe.id != null && recipe.getType() == logic.getRLMachine().getRecipeType();
+    }
+
+    private boolean supplied(GTRecipe recipe) {
+        // GT's simulated match writes the selected handler color. Keep the registry template clean.
+        return RecipeHelper.handleRecipe(logic.getRLMachine(), recipe.copy(), IO.IN, recipe.inputs,
+                Map.of(), false, true).isSuccess();
+    }
+
+    /** A deliberate player action. A running order remains selectable even after its feed was consumed. */
+    String nextLock(String current, GTRecipe paid) {
+        if (current.isEmpty() && paid != null) return paid.id.toString();
+        var options = new TreeSet<String>();
+        if (paid != null) options.add(paid.id.toString());
+        var matches = logic.searchRecipe();
+        while (matches.hasNext()) {
+            var recipe = matches.next();
+            if (valid(recipe) && supplied(recipe)) options.add(recipe.id.toString());
+        }
+        if (options.isEmpty()) return current;
+        var next = options.higher(current);
+        return next == null ? options.first() : next;
+    }
+
+    private GTRecipe select(String lock, GTRecipe requested) {
+        if (requested != null) {
+            if (!valid(requested) || (!lock.isEmpty() && !lock.equals(requested.id.toString()))) return null;
+            return supplied(requested) ? requested : null;
+        }
+        if (!lock.isEmpty()) {
+            var recipe = resolve(lock);
+            if (recipe == null) {
+                obstruction = State.UNAVAILABLE;
+                return null;
+            }
+            return supplied(recipe) ? recipe : null;
+        }
+        GTRecipe found = null;
+        var matches = logic.searchRecipe();
+        while (matches.hasNext()) {
+            var recipe = matches.next();
+            if (!valid(recipe) || (found != null && recipe.id.equals(found.id)) || !supplied(recipe)) continue;
+            // Losing power or filling a product tank must never silently select a different reaction.
+            if (found != null) {
+                obstruction = State.AMBIGUOUS;
+                return null;
+            }
+            found = recipe;
+        }
+        return found;
+    }
+
+    static ChamberProgram program(GTRecipe recipe) {
+        return recipe == null ? null : ChamberProgram.find(recipe.data.getStringOr("chemistry_reaction", ""),
+                recipe.data.getStringOr("chemistry_direction", ""));
+    }
+
+    private GTRecipe configure(Rating rating, int kelvin, int kpa) {
+        var batch = origin.copy();
+        var program = program(origin);
+        if (program == null) return batch;
+        var point = program.select(rating, kelvin, kpa);
+        limit = program.window().limit(rating, point);
+        if (limit != Limit.NONE) return null;
+        var input = origin.getInputEUt();
+        if (input.isEmpty() || input.voltage() > Integer.MAX_VALUE || origin.duration < 1) return null;
+        var cost = program.window().cost(rating, point, new Cost(origin.duration, (int) input.voltage()));
+        batch.data = origin.data.copy();
+        batch.data.putInt("vessel_kelvin", point.kelvin());
+        batch.data.putInt("vessel_kpa", point.kpa());
+        batch.duration = cost.ticks();
+        EURecipeCapability.putEUContent(batch.tickInputs, input.withVoltage(cost.euPerTick()));
+        return batch;
+    }
+
+    Demand prepare(String lock, GTRecipe requested, Rating rating, int kelvin, int kpa, long availablePower) {
+        obstruction = State.IDLE;
+        limit = Limit.NONE;
+        modified = null;
+        origin = select(lock, requested);
+        if (origin == null) return null;
+        var host = logic.getRLMachine();
+        obstruction = State.CONDITIONS;
+        if (origin.getInputEUt().voltage() > logic.hostVoltage()) {
+            limit = Limit.VOLTAGE;
+            return null;
+        }
+        var configured = configure(rating, kelvin, kpa);
+        if (configured == null) return null;
+        modified = host.fullModifyRecipe(configured);
+        if (modified == null || !RecipeHelper.checkConditions(modified, logic).isSuccess()) return null;
+        if (!complete(origin.outputs, modified.outputs) || !complete(origin.tickOutputs, modified.tickOutputs)) {
+            obstruction = State.OUTPUT;
+            return null;
+        }
+
+        var match = RecipeHelper.matchContents(host, modified);
+        if (!match.isSuccess()) {
+            obstruction = match.io() == IO.OUT ? State.OUTPUT
+                    : match.capability() == EURecipeCapability.CAP ? State.POWER : State.IDLE;
+            return null;
+        }
+        long power = modified.getInputEUt().getTotalEU();
+        if (power <= 0 || modified.parallels <= 0 || modified.duration <= 0) return null;
+        if (power > availablePower) {
+            obstruction = State.POWER;
+            return null;
+        }
+        return new Demand(modified.parallels, power);
+    }
+
+    private static boolean complete(Map<RecipeCapability<?>, List<Content>> expected,
+                                    Map<RecipeCapability<?>, List<Content>> result) {
+        for (var entry : expected.entrySet()) {
+            if (result.getOrDefault(entry.getKey(), List.of()).size() < entry.getValue().size()) return false;
+        }
+        return true;
+    }
+}

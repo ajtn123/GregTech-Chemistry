@@ -43,6 +43,52 @@ GT8 values the single reactor's hardware for recycling. Core derives a dismantli
 from the Assembler batch, so four reactors together refund two universal circuits. GT8 alone
 keeps its original nine-slot hand craft. Large Chemical Reactors keep their own controller recipe.
 
+## Running independent chambers
+
+In GTOCEuM the Chemical Plant runs Large Chemical Reactor recipes. Its LuV controller still needs
+chemical plant environment control research. The 12 inner pipes can all be PTFE. Replace one or
+two with a High-Pressure Pipe Casing to add chambers. The Parallel Hatch changes how many batches
+can run together. It never unlocks another chamber.
+
+| Chamber button | Paint for dedicated material ports | High-pressure pipes required |
+| --- | --- | ---: |
+| A | Blue | 0 |
+| B | Orange | 0 |
+| C | Lime | 1 |
+| D | Purple | 2 |
+
+Select a letter to pause, enable or configure that chamber. It takes ingredients from its own
+color first and uses unpainted ports for the remainder. Each chamber has separate switches for
+shared inputs and shared outputs. Other colors are disconnected. Use one color on both the item
+bus and fluid hatch of an isolated line. Power remains common. Feed recycled products back with pipes.
+
+An unlocked chamber starts only when its inputs identify one recipe. To choose between several,
+pause the chamber, supply its ingredients and press **Lock / next** until you see the right recipe.
+The first press during production locks the current batch. **Auto** clears the lock. Each direction
+is a separate recipe. A missing lock target waits until the recipe returns or you clear it.
+
+The default limit is one batch per chamber. The total allowance is the larger of the installed
+chamber count and the Parallel Hatch setting. For example, a four-chamber plant with a hatch set
+to 15 can request 4, 1, 8 and 2 batches if its hatches and power supply can sustain them.
+GT applies the coil discount and overclocks before each job reserves its final EU/t.
+
+| Adjustable reaction | Temperature | Absolute pressure | Faster at |
+| --- | ---: | ---: | --- |
+| Calcite to quicklime | 1,050–1,600 K | 100–200 kPa | Low pressure |
+| Magnesite to magnesia | 1,255–1,600 K | 100–200 kPa | Low pressure |
+| Either reverse carbonation | 350–650 K | 200–600 kPa | High pressure |
+| Sodium bicarbonate from salt | 293–350 K | 200–600 kPa | High pressure |
+| Ammonia recovery from ammonium chloride | 373–480 K | 100–200 kPa | Low pressure |
+
+Enter **0** on either control for the fastest available setting on that axis. The installed coils
+limit temperature. Higher temperature speeds up the batch and increases power draw. Other recipes
+use their own fixed conditions. Changes apply at the next start. Feeding cold material or filling a
+product tank never changes a running batch's temperature, pressure or direction.
+
+A full outlet holds the finished batch, including every rolled product, without drawing more power.
+The chamber tries again when its destination has space. Pausing, unloading or removing a pipe upgrade
+preserves the job in the same slot. Restore the pipe to resume. Keep the controller in place.
+
 ## Using a Retort
 
 The LV and MV Retorts work with or without Core. Each craft uses a hull, a pump, two heating coils,

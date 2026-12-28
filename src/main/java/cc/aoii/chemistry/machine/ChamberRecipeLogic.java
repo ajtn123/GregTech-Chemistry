@@ -1,0 +1,451 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+package cc.aoii.chemistry.machine;
+
+import cc.aoii.chemistry.machine.ChamberSchedule.Capacity;
+import cc.aoii.chemistry.machine.ChamberSchedule.Demand;
+import cc.aoii.chemistry.machine.ChamberSchedule.State;
+import cc.aoii.chemistry.reaction.OperatingWindow.Limit;
+import cc.aoii.chemistry.reaction.OperatingWindow.Rating;
+import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
+import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.capability.recipe.IRecipeCapabilityHolder;
+import com.gregtechceu.gtceu.api.machine.multiblock.CoilWorkableElectricMultiblockMachine;
+import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
+import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
+import com.gregtechceu.gtceu.api.recipe.content.Content;
+import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
+import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
+import com.google.common.math.LongMath;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.DyeColor;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+
+import static cc.aoii.chemistry.machine.ChamberSchedule.SIZE;
+
+/**
+ * One server subscription for all chambers. The ordinary GT progress fields mirror a job for external
+ * observers. Only the tagged paid batches and per-slot controls below own work across a save or repair.
+ */
+public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSchedule.Jobs {
+    public static final int MAX_PARALLELS = 65536;
+    private static final String SLOT = "chemical_chamber";
+    private static final int ALL = (1 << SIZE) - 1;
+
+    @SaveField private int enabled = ALL;
+    @SaveField private int sharedInputs = ALL;
+    @SaveField private int sharedOutputs = ALL;
+    @SaveField private int[] requested = {1, 1, 1, 1};
+    @SaveField private int[] kelvin = new int[SIZE];
+    @SaveField private int[] kpa = new int[SIZE];
+    @SaveField private int[] elapsed = new int[SIZE];
+    @SaveField private int nextChamber;
+    @SaveField private int nextPaid;
+    @SaveField private final List<String> locks = new ArrayList<>();
+    @SaveField private final List<GTRecipe> paid = new ArrayList<>();
+
+    private final ChamberSchedule schedule = new ChamberSchedule();
+    private final ChamberPorts ports = new ChamberPorts();
+    private final ChamberOrders orders = new ChamberOrders(this);
+    private final GTRecipe[] jobs = new GTRecipe[SIZE];
+    private final GTRecipe[] originals = new GTRecipe[SIZE];
+    private final GTRecipe[] previews = new GTRecipe[SIZE];
+    private final Demand[] demands = new Demand[SIZE];
+    private final Limit[] limits = new Limit[SIZE];
+    private int installed;
+    private long power;
+    private Rating rating = ChamberProgram.rating(293);
+    private IRecipeCapabilityHolder selected;
+    private int parallelLimit = 1;
+    private long voltageLimit = Long.MAX_VALUE;
+    private boolean searchPending;
+    private boolean dispatching;
+    private boolean checkedParts;
+    private boolean canWork;
+    private GTRecipe explicit;
+    private int admitted = -1;
+    private Demand offer;
+    private State blocked;
+
+    private CoilWorkableElectricMultiblockMachine plant() {
+        return (CoilWorkableElectricMultiblockMachine) getMachine();
+    }
+
+    public void form(String name) {
+        if (isRemote() || !plant().isFormed()) return;
+        installed = ChamberSchedule.BASE;
+        var pipe = ChemicalEquipment.Casing.HIGH_PRESSURE_PIPE_CASING.entry.get();
+        for (var entry : plant().getPatternState(name).getCache().values()) {
+            if (entry.getBlockState().is(pipe) && installed < SIZE) installed++;
+        }
+        rating = ChamberProgram.rating(plant().getCoilType().getCoilTemperature());
+        var source = plant().getEnergyContainer();
+        power = LongMath.saturatedMultiply(source.getInputVoltage(), source.getInputAmperage());
+        ports.attach(plant());
+        ports.rebuild(sharedInputs, sharedOutputs);
+        restore();
+        markLastRecipeDirty();
+        updateTickSubscription();
+    }
+
+    public void detach() {
+        installed = 0;
+        power = 0;
+        releaseView();
+        ports.clear();
+        schedule.restore(nextChamber, nextPaid);
+        Arrays.fill(previews, null);
+    }
+
+    private void restore() {
+        Arrays.fill(jobs, null);
+        Arrays.fill(demands, null);
+        Arrays.fill(originals, null);
+        Arrays.fill(limits, Limit.NONE);
+        for (var job : paid) {
+            int slot = job.data.getIntOr(SLOT, -1);
+            if (slot < 0 || slot >= SIZE || jobs[slot] != null) continue;
+            jobs[slot] = job;
+            originals[slot] = orders.resolve(job.id.toString());
+            demands[slot] = new Demand(job.parallels, job.getInputEUt().getTotalEU());
+        }
+        schedule.restore(nextChamber, nextPaid);
+    }
+
+    @Override public void onMachineLoad() {
+        super.onMachineLoad();
+        if (!isRemote() && installed > 0) restore();
+    }
+
+    public IRecipeCapabilityHolder scopedHandlers() { return selected; }
+    public long parallelLimit() { return parallelLimit; }
+    public long voltageLimit() { return voltageLimit; }
+    long hostVoltage() { return plant().getMaxVoltage(); }
+    public int installed() { return installed; }
+    public int totalParallels() {
+        int hatch = plant().getParallelHatch().map(h -> h.getCurrentParallel()).orElse(1);
+        return Math.max(installed, hatch);
+    }
+    public long ratedPower() { return power; }
+    public long usedPower() { return isSuspend() ? 0 : schedule.drawn(); }
+    public int heatLimit() { return rating.maxKelvin(); }
+    public DyeColor color(int slot) { return ChamberPorts.color(slot); }
+    public State state(int slot) { return slot < installed ? schedule.state(slot) : State.MISSING; }
+    public Limit limit(int slot) { return limits[slot] == null ? Limit.NONE : limits[slot]; }
+    public GTRecipe batch(int slot) { return jobs[slot]; }
+    public int elapsed(int slot) { return elapsed[slot]; }
+    public int requested(int slot) { return requested[slot]; }
+    public int kelvin(int slot) { return kelvin[slot]; }
+    public int kpa(int slot) { return kpa[slot]; }
+    public String lock(int slot) { return locks.size() > slot ? locks.get(slot) : ""; }
+    public boolean enabled(int slot) { return (enabled & (1 << slot)) != 0; }
+    public boolean sharedInputs(int slot) { return (sharedInputs & (1 << slot)) != 0; }
+    public boolean sharedOutputs(int slot) { return (sharedOutputs & (1 << slot)) != 0; }
+
+    public Component operatingRange(int slot) {
+        var program = ChamberOrders.program(previews[slot] == null ? jobs[slot] : previews[slot]);
+        return program == null ? null : VesselCondition.range(program.window(),
+                program.window().minKelvin() > rating.maxKelvin() ? null : rating);
+    }
+
+    private void changed(boolean reroute) {
+        if (reroute && installed > 0) ports.rebuild(sharedInputs, sharedOutputs);
+        markLastRecipeDirty();
+        getMachine().setChanged();
+        updateTickSubscription();
+    }
+
+    public void setEnabled(int slot, boolean value) {
+        if (isRemote() || enabled(slot) == value) return;
+        enabled ^= 1 << slot;
+        changed(false);
+    }
+
+    public void setSharedInputs(int slot, boolean value) {
+        if (isRemote() || sharedInputs(slot) == value) return;
+        sharedInputs ^= 1 << slot;
+        changed(true);
+    }
+
+    public void setSharedOutputs(int slot, boolean value) {
+        if (isRemote() || sharedOutputs(slot) == value) return;
+        sharedOutputs ^= 1 << slot;
+        changed(true);
+    }
+
+    public void setRequested(int slot, int value) {
+        if (isRemote()) return;
+        requested[slot] = Math.clamp(value, 1, MAX_PARALLELS);
+        changed(false);
+    }
+
+    public void setKelvin(int slot, int value) {
+        if (isRemote()) return;
+        kelvin[slot] = ChamberProgram.temperatureTarget(value);
+        changed(false);
+    }
+
+    public void setKpa(int slot, int value) {
+        if (isRemote()) return;
+        kpa[slot] = ChamberProgram.pressureTarget(value);
+        changed(false);
+    }
+
+    /** The client can only request a cycle. All recipe IDs come from the server's plant book. */
+    public void selectRecipe(int slot, boolean clear) {
+        if (isRemote() || dispatching || slot < 0 || slot >= SIZE) return;
+        if (!clear && slot >= installed) return;
+        while (locks.size() < SIZE) locks.add("");
+        if (ports.changed()) ports.rebuild(sharedInputs, sharedOutputs);
+        selected = ports.view(slot);
+        try {
+            locks.set(slot, clear ? "" : orders.nextLock(lock(slot), jobs[slot]));
+            previews[slot] = orders.resolve(lock(slot));
+        } finally {
+            releaseView();
+        }
+        changed(false);
+    }
+
+    private void releaseView() {
+        selected = null;
+        parallelLimit = 1;
+        voltageLimit = Long.MAX_VALUE;
+    }
+
+    @Override public boolean supportsRecipeLock() { return false; }
+
+    @Override public EnergyStack.WithIO getDisplayEUt() {
+        return EnergyStack.WithIO.fromVoltage(usedPower());
+    }
+
+    @Override public void updateTickSubscription() {
+        if (!dispatching) searchPending = true;
+        super.updateTickSubscription();
+    }
+
+    @Override public void serverTick() {
+        dispatch(true, null);
+    }
+
+    @Override public void findAndHandleRecipe() {
+        dispatch(false, null);
+    }
+
+    @Override public boolean checkMatchedRecipeAvailable(GTRecipe match) {
+        return match != null && dispatch(false, match);
+    }
+
+    @Override public void setupRecipe(GTRecipe recipe) {
+        // External callers may pass a modified copy. Reapply this chamber's own caps to the registry recipe.
+        if (isRemote() || dispatching || recipe == null || recipe.id == null) return;
+        checkMatchedRecipeAvailable(orders.resolve(recipe.id.toString()));
+    }
+
+    private boolean needsTick() {
+        if (schedule.drawn() != 0) return true;
+        for (int slot = 0; slot < installed; slot++) {
+            if (jobs[slot] != null && enabled(slot) && !finished(slot)) return true;
+        }
+        return false;
+    }
+
+    private boolean dispatch(boolean tick, GTRecipe request) {
+        if (dispatching || installed == 0 || isRemote() || isSuspend() || !plant().isRecipeLogicAvailable()) return false;
+        long now = getMachine().getOffsetTimer();
+        boolean search = !tick || recipeDirty || now % 20 == 0 || (searchPending && now % 5 == 0);
+        if (!search && !needsTick()) return false;
+        dispatching = true;
+        explicit = request;
+        admitted = -1;
+        checkedParts = false;
+        boolean changedPorts = ports.changed();
+        if (changedPorts) ports.rebuild(sharedInputs, sharedOutputs);
+        // Notifications are coalesced. A quiet plant only checks for unannounced changes once per second.
+        search |= changedPorts;
+        if (search) {
+            searchPending = false;
+            recipeDirty = false;
+            clearFailureReason();
+        }
+        try {
+            schedule.visit(this, new Capacity(installed, totalParallels(), power), enabled, tick, search);
+            nextChamber = schedule.firstWaiting();
+            nextPaid = schedule.firstPaid();
+            publish(tick);
+            return admitted >= 0;
+        } finally {
+            releaseView();
+            explicit = null;
+            dispatching = false;
+        }
+    }
+
+    /** Keep one stable representative for GT probes and the pack's machine access link. */
+    private void publish(boolean tick) {
+        int running = -1;
+        int waiting = -1;
+        for (int i = 0; i < SIZE; i++) {
+            if (jobs[i] == null) continue;
+            if (waiting == -1) waiting = i;
+            if (running == -1 && state(i) == State.RUNNING) running = i;
+        }
+        int first = explicit != null && admitted >= 0 ? admitted : running >= 0 ? running : waiting;
+        var shown = first < 0 ? null : jobs[first];
+        boolean switched = shown != lastRecipe;
+        isActive = shown != null;
+        lastRecipe = shown;
+        lastUnrolledRecipe = shown;
+        lastOriginRecipe = first < 0 ? null : originals[first];
+        progress = first < 0 ? 0 : elapsed[first];
+        duration = first < 0 ? 0 : shown.duration;
+        if (tick && schedule.drawn() > 0) totalContinuousRunningTime++;
+        if (suspendAfterFinish && running < 0) {
+            suspendAfterFinish = false;
+            setStatus(Status.SUSPEND);
+        } else {
+            setStatus(running >= 0 ? Status.WORKING : isActive ? Status.WAITING : Status.IDLE);
+        }
+        if (switched) getSyncDataHolder().resyncAllFields();
+        if (switched || admitted >= 0 || (tick && schedule.drawn() > 0)) getMachine().setChanged();
+    }
+
+    @Override public Demand current(int slot) { return demands[slot]; }
+
+    @Override public boolean finished(int slot) {
+        return jobs[slot] != null && elapsed[slot] >= jobs[slot].duration;
+    }
+
+    @Override public Demand prepare(int slot, int availableParallels, long availablePower) {
+        blocked = State.IDLE;
+        if (suspendAfterFinish || (explicit != null && admitted >= 0)) return null;
+        selected = ports.view(slot);
+        parallelLimit = Math.min(requested[slot], availableParallels);
+        voltageLimit = availablePower;
+        try {
+            offer = orders.prepare(lock(slot), explicit, rating, kelvin[slot], kpa[slot], availablePower);
+            previews[slot] = orders.origin == null && !lock(slot).isEmpty() ? orders.resolve(lock(slot)) : orders.origin;
+            limits[slot] = orders.limit;
+            blocked = orders.obstruction;
+            return offer;
+        } finally {
+            releaseView();
+        }
+    }
+
+    @Override public State obstruction(int slot) { return blocked; }
+
+    @Override public boolean commit(int slot) {
+        selected = ports.view(slot);
+        try {
+            var modified = orders.modified;
+            blocked = State.CONDITIONS;
+            if (!plant().beforeWorking(modified)) return false;
+            var job = RecipeHelper.doPrerolls(modified, chanceCaches);
+            job.data = modified.data.copy();
+            job.data.putInt(SLOT, slot);
+            job.data.putLong("chamber_voltage", orders.origin.getInputEUt().voltage());
+            startingRecipe = job;
+            consumedInputs.clear();
+            if (!handleRecipeIO(job, IO.IN).isSuccess()) {
+                plant().afterWorking();
+                blocked = State.IDLE;
+                return false;
+            }
+            freezeProducts(job);
+            paid.add(job);
+            jobs[slot] = job;
+            originals[slot] = orders.origin;
+            demands[slot] = offer;
+            elapsed[slot] = 0;
+            admitted = slot;
+            return true;
+        } finally {
+            startingRecipe = null;
+            releaseView();
+        }
+    }
+
+    // GT's preroll collapses ranged ingredients. Resolve probability rolls too, once after payment.
+    private void freezeProducts(GTRecipe job) {
+        for (var entry : job.outputs.entrySet()) {
+            var products = entry.getValue();
+            var random = new ArrayList<Content>();
+            for (var item : products) if (item.isChanced()) random.add(item);
+            products.removeIf(item -> item.chance() < item.maxChance());
+            if (random.isEmpty()) continue;
+            var capability = entry.getKey();
+            var roll = job.getChanceLogicForCapability(capability, IO.OUT, false);
+            for (var won : roll.roll(capability, random, chanceCaches.get(capability), job.getTotalRuns())) {
+                products.add(new Content(won.content(), won.maxChance(), won.maxChance()));
+            }
+        }
+        job.outputs.values().removeIf(List::isEmpty);
+    }
+
+    @Override public State advance(int slot) {
+        var job = jobs[slot];
+        selected = ports.view(slot);
+        try {
+            if (job.data.getLongOr("chamber_voltage", 0L) > hostVoltage()) {
+                limits[slot] = Limit.VOLTAGE;
+                return State.CONDITIONS;
+            }
+            if (job.data.getIntOr("vessel_kelvin", 0) > rating.maxKelvin()) {
+                limits[slot] = Limit.INCOMPATIBLE;
+                return State.CONDITIONS;
+            }
+            limits[slot] = Limit.NONE;
+            if (!RecipeHelper.checkConditions(job, this).isSuccess()) return State.CONDITIONS;
+            var match = RecipeHelper.matchTickRecipe(plant(), job);
+            if (!match.isSuccess()) return match.io() == IO.OUT ? State.OUTPUT
+                    : match.capability() == EURecipeCapability.CAP ? State.POWER : State.CONDITIONS;
+            if (!checkedParts) {
+                canWork = plant().onWorking();
+                checkedParts = true;
+            }
+            if (!canWork) return State.CONDITIONS;
+            var tick = job.tickInputs.size() == 1 && job.tickInputs.containsKey(EURecipeCapability.CAP)
+                    && job.tickOutputs.isEmpty() ? job : RecipeHelper.doTickPrerolls(job, chanceCaches, job);
+            if (!handleTickRecipeIO(tick, IO.IN).isSuccess()) return State.POWER;
+            if (!handleTickRecipeIO(tick, IO.OUT).isSuccess()) return State.OUTPUT;
+            elapsed[slot]++;
+            return State.RUNNING;
+        } finally {
+            releaseView();
+        }
+    }
+
+    @Override public boolean export(int slot) {
+        var job = jobs[slot];
+        selected = ports.view(slot);
+        try {
+            if (!RecipeHelper.handleRecipe(plant(), job, IO.OUT, job.outputs, Map.of(), false, true).isSuccess()
+                    || !handleRecipeIO(job, IO.OUT).isSuccess()) return false;
+            plant().afterWorking();
+            paid.removeIf(batch -> batch == job);
+            demands[slot] = null;
+            jobs[slot] = null;
+            originals[slot] = null;
+            elapsed[slot] = 0;
+            consecutiveRecipes++;
+            getMachine().setChanged();
+            return true;
+        } finally {
+            releaseView();
+        }
+    }
+
+    /** An external stop must never run the inherited one-job finish path or discard another slot. */
+    @Override public void interruptRecipe() {
+        setStatus(Status.SUSPEND);
+    }
+
+    @Override public void onRecipeFinish() {
+        // Only the scheduler can export a fully paid batch. GT's displayed recipe is a mirror.
+    }
+}
