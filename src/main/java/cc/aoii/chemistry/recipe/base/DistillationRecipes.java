@@ -19,18 +19,6 @@ final class DistillationRecipes {
                 .outputFluids(Lubricant.getFluid(12))
                 .duration(16).EUt(96).save(provider);
 
-        DISTILLATION_RECIPES.recipeBuilder("distill_dilute_hcl")
-                .inputFluids(DilutedHydrochloricAcid.getFluid(2000))
-                .outputFluids(HydrochloricAcid.getFluid(1000))
-                .outputFluids(Water.getFluid(1000))
-                .duration(600).EUt(64).save(provider);
-
-        DISTILLATION_RECIPES.recipeBuilder("distill_dilute_sulfuric")
-                .inputFluids(DilutedSulfuricAcid.getFluid(3000))
-                .outputFluids(SulfuricAcid.getFluid(2000))
-                .outputFluids(Water.getFluid(1000))
-                .duration(600).EUt(VA[MV]).save(provider);
-
         DISTILLATION_RECIPES.recipeBuilder("distill_charcoal_byproducts")
                 .inputFluids(CharcoalByproducts.getFluid(1000))
                 .chancedOutput(dust, Charcoal, 2500)

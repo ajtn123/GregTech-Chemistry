@@ -2,6 +2,7 @@
 // Adapted from GregTech CEu (GregTech-Modern f013911b). See NOTICE.md.
 package cc.aoii.chemistry.recipe.base;
 
+import cc.aoii.chemistry.recipe.ReactionRecipes;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 
 import net.minecraft.data.recipes.RecipeOutput;
@@ -20,6 +21,7 @@ public final class BaseChemistry {
     private BaseChemistry() {}
 
     public static void init(RecipeOutput provider) {
+        ReactionRecipes.base(provider);
         AcidRecipes.init(provider);
         BrewingRecipes.init(provider);
         ChemicalBathRecipes.init(provider);
@@ -102,24 +104,6 @@ public final class BaseChemistry {
                 .inputItems(ingot, Polycaprolactam)
                 .outputItems(Items.STRING, 32)
                 .duration(80).EUt(48).save(provider);
-
-        // CaCO3 + 2NaCl -> Na2CO3 + CaCl2
-        BLAST_RECIPES.recipeBuilder("soda_ash_from_calcite")
-                .inputItems(dust, Calcite, 5)
-                .inputItems(dust, Salt, 4)
-                .outputItems(dust, SodaAsh, 6)
-                .outputItems(dust, CalciumChloride, 3)
-                .duration(120).EUt(VA[MV]).blastFurnaceTemp(1500)
-                .save(provider);
-
-        // 2NaOH + CO2 -> Na2CO3 + H20
-        CHEMICAL_RECIPES.recipeBuilder("soda_ash_from_carbon_dioxide")
-                .inputItems(dust, SodiumHydroxide, 6)
-                .inputFluids(CarbonDioxide.getFluid(1000))
-                .outputItems(dust, SodaAsh, 6)
-                .outputFluids(Water.getFluid(1000))
-                .duration(80).EUt(VA[HV])
-                .save(provider);
 
         PYROLYSE_RECIPES.recipeBuilder("activated_carbon_from_carbon").circuitMeta(1)
                 .inputItems(dust, Carbon)

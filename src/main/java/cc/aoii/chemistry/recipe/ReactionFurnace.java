@@ -3,6 +3,7 @@
 package cc.aoii.chemistry.recipe;
 
 import cc.aoii.chemistry.item.ChemicalForms;
+import cc.aoii.chemistry.reaction.ReactionCatalog.Equipment;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
@@ -484,14 +485,7 @@ public final class ReactionFurnace {
                     .duration(100)
                     .blastFurnaceTemp(2600)
                     .save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "carbon_dioxide")
-                    .inputItems(TagPrefix.dust, GTMaterials.Magnesite, 5)
-                    .outputItems(TagPrefix.dust, GTMaterials.Magnesia, 2)
-                    .outputFluids(GTMaterials.CarbonDioxide.getFluid(1000))
-                    .EUt(30)
-                    .duration(240)
-                    .blastFurnaceTemp(1255)
-                    .save(book.output());
+            ReactionRecipes.industrial(book, Equipment.REACTION_FURNACE, REACTION_FURNACE_RECIPES);
             book.recipe(REACTION_FURNACE_RECIPES, "poly_aluminium_chloride")
                     .circuitMeta(1)
                     .inputItems(TagPrefix.dust, AluminiumChloride, 4)

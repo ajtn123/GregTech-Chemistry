@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+package cc.aoii.chemistry.reaction;
+
+import cc.aoii.chemistry.reaction.ReactionCatalog.Builder;
+import cc.aoii.chemistry.reaction.ReactionCatalog.Equipment;
+import cc.aoii.chemistry.reaction.ReactionCatalog.Plan;
+import org.junit.jupiter.api.Test;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import static cc.aoii.chemistry.reaction.InorganicReactions.CATALOG;
+import static cc.aoii.chemistry.reaction.InorganicSpecies.*;
+import static cc.aoii.chemistry.reaction.ReactionCatalog.Direction.*;
+import static cc.aoii.chemistry.reaction.ReactionCatalog.Equipment.*;
+import static cc.aoii.chemistry.reaction.ReactionCatalog.Method.*;
+import static cc.aoii.chemistry.reaction.ReactionCatalog.Route.run;
+import static org.junit.jupiter.api.Assertions.*;
+
+class InorganicReactionsTest {
+    private static Plan plan(Equipment machine, String path) {
+        var plan = CATALOG.find(machine, path);
+        assertNotNull(plan, () -> machine + "/" + path);
+        return plan;
+    }
+
+    @Test
+    void solvayClosesTheLoopAndMatchesTheIntegratedBlastFurnace() {
+        var lime = plan(REACTOR, "quicklime_from_calcite");
+        var bicarbonate = plan(REACTOR, "sodium_bicarbonate_from_salt");
+        var soda = plan(ELECTROLYZER, "soda_ash_from_bicarbonate");
+        var recovery = plan(REACTOR, "calcium_chloride_from_quicklime");
+        var shortcut = plan(BLAST_FURNACE, "soda_ash_from_calcite");
+        assertEquals(1500, shortcut.route().coilKelvin());
+        var net = Equation.combine(lime.equation(), bicarbonate.equation().times(2), soda.equation(), recovery.equation());
+        assertEquals(Map.of(CALCITE, 5, SALT, 4), net.inputs());
+        assertEquals(Map.of(SODA_ASH, 6, CALCIUM_CHLORIDE, 3), net.outputs());
+        assertEquals(net, shortcut.equation());
+        assertEquals(400, bicarbonate.route().cost().ticks());
+        assertEquals(480, 4 * bicarbonate.route().cost().euPerTick());
+        assertEquals(Map.of(SALT, 8, CARBON_DIOXIDE, 4000, WATER, 4000, AMMONIA, 4000),
+                bicarbonate.equation().times(4).inputs());
+        assertEquals(Map.of(SODIUM_BICARBONATE, 24, AMMONIUM_CHLORIDE, 8), bicarbonate.equation().times(4).outputs());
+        assertEquals(List.of(AMMONIUM_CHLORIDE, SODIUM_BICARBONATE),
+                List.copyOf(bicarbonate.equation().outputs().keySet()));
+        assertEquals(List.of(NITROGEN, HYDROGEN, OXYGEN),
+                List.copyOf(plan(LARGE_REACTOR, "nitric_acid_from_elements").equation().inputs().keySet()));
+    }
+
+    @Test
+    void bothCarbonatesAreReversibleButTheFurnaceIsOneWayAndStillNeedsHeat() {
+        for (var machine : List.of(REACTOR, RETORT)) {
+            for (var pair : List.of(List.of("quicklime_from_calcite", "calcite_from_quicklime"),
+                    List.of("magnesia_from_magnesite", "magnesite_from_magnesia"))) {
+                var hot = plan(machine, pair.getFirst());
+                var cold = plan(machine, pair.getLast());
+                assertEquals(hot.reaction(), cold.reaction());
+                assertEquals(FORWARD, hot.route().direction());
+                assertEquals(REVERSE, cold.route().direction());
+                assertEquals(hot.equation().reverse(), cold.equation());
+                assertEquals(1000, hot.equation().outputs().get(CARBON_DIOXIDE));
+            }
+        }
+        var furnace = plan(REACTION_FURNACE, "carbon_dioxide");
+        assertEquals(1255, furnace.route().coilKelvin());
+        assertEquals(plan(REACTOR, "magnesia_from_magnesite").equation(), furnace.equation());
+        assertNull(CATALOG.find(REACTION_FURNACE, "magnesite_from_magnesia"));
+        assertEquals(1, plan(REACTOR, "calcite_from_quicklime").route().circuit());
+        assertEquals(1, plan(REACTOR, "calcium_hydroxide").route().circuit());
+        assertEquals(2, plan(REACTOR, "soda_ash_from_carbon_dioxide").route().circuit());
+    }
+
+    @Test
+    void saltWaterAndDilutionsConserveSolventAndPreserveTowerCutOrder() {
+        var brine = plan(MIXER, "salt_water").equation();
+        assertEquals(brine.reverse(), plan(CENTRIFUGE, "salt_water_separation").equation());
+        var alkali = plan(ELECTROLYZER, "salt_water_electrolysis").equation();
+        assertEquals(Map.of(SODIUM_HYDROXIDE, 3, CHLORINE, 1000, HYDROGEN, 1000), alkali.outputs());
+        var hcl = plan(REACTOR, "hydrochloric_acid").equation();
+        var neutralize = plan(REACTOR, "neutralize_sodium_hydroxide").equation();
+        assertEquals(neutralize.reverse(), Equation.combine(brine, alkali, hcl));
+        var dilute = plan(MIXER, "dilute_sulfuric").equation();
+        assertEquals(Map.of(SULFURIC_ACID, 2000, WATER, 1000), dilute.inputs());
+        assertEquals(Map.of(DILUTED_SULFURIC, 3000), dilute.outputs());
+        var distill = plan(DISTILLATION, "distill_dilute_sulfuric").equation();
+        assertEquals(dilute.reverse(), distill);
+        assertEquals(List.of(SULFURIC_ACID, WATER), List.copyOf(distill.outputs().keySet()));
+        assertEquals(plan(MIXER, "dilute_hcl").equation().reverse(), plan(DISTILLATION, "distill_dilute_hcl").equation());
+    }
+
+    @Test
+    void pressureGradesAndHandwrittenRoutesUseTheSameCatalog() {
+        assertEquals(8, CATALOG.routes(GAS_COMPRESSOR).size());
+        for (var plan : CATALOG.routes(GAS_COMPRESSOR)) {
+            boolean steam = plan.route().path().equals("high_pressure_steam");
+            assertEquals(steam ? 120000 : 1000, plan.equation().inputs().values().iterator().next());
+            assertEquals(steam ? 30000 : 1000, plan.equation().outputs().values().iterator().next());
+            assertEquals(PARAMETERIZED, plan.method());
+        }
+        var trona = plan(ELECTROLYZER, "trona_electrolysis");
+        assertEquals(HANDWRITTEN, trona.method());
+        assertEquals(Map.of(TRONA, 16), trona.equation().inputs());
+        assertEquals(Map.of(SODA_ASH, 6, SODIUM_BICARBONATE, 6, WATER, 2000), trona.equation().outputs());
+    }
+
+    @Test
+    void nativeLookupHasDistinctFeedsOrCircuitsIncludingImplicitLargeReactors() {
+        record Key(Equipment machine, Set<Species> inputs, int circuit) {}
+        var paths = new HashMap<Key, String>();
+        for (var plan : CATALOG.plans()) {
+            var route = plan.route();
+            var machines = route.equipment() == REACTOR ? List.of(REACTOR, LARGE_REACTOR) : List.of(route.equipment());
+            for (var machine : machines) {
+                var key = new Key(machine, plan.equation().inputs().keySet(), route.circuit());
+                assertNull(paths.putIfAbsent(key, route.path()), "GT lookup would shadow " + route.path());
+            }
+        }
+    }
+
+    @Test
+    void alternatePhasesUseDifferentBindingsButAFormHasExactlyOneUnitScale() {
+        var liquid = OXYGEN.grade(OXYGEN.id(), Species.Form.LIQUID, 1000);
+        var change = Equation.balance(List.of(OXYGEN), List.of(liquid));
+        var builder = new Builder();
+        builder.add("test", PARAMETERIZED, change, run(MIXER, "condense", 1, 1),
+                run(MIXER, "evaporate", 1, 1).reversed());
+        var catalog = builder.build();
+        assertEquals("condense", catalog.candidates(OXYGEN.id(), OXYGEN.form()).getFirst().route().path());
+        assertEquals("evaporate", catalog.candidates(liquid.id(), liquid.form()).getFirst().route().path());
+        assertTrue(catalog.candidates(liquid.id(), Species.Form.DUST).isEmpty());
+        var conflict = OXYGEN.grade(OXYGEN.id(), OXYGEN.form(), 500);
+        builder.add("conflict", PARAMETERIZED, Equation.balance(List.of(conflict), List.of(liquid)),
+                run(MIXER, "conflict", 1, 1));
+        assertThrows(IllegalArgumentException.class, builder::build);
+    }
+
+    @Test
+    void lookupRetainsAlternativesButBlocksDuplicateIdsAndAutomaticCopies() {
+        var candidates = CATALOG.candidates(MAGNESITE.id(), MAGNESITE.form());
+        assertEquals(Set.of(REACTOR, REACTION_FURNACE, RETORT),
+                candidates.stream().map(p -> p.route().equipment()).collect(Collectors.toSet()));
+        assertEquals(CATALOG.plans(), InorganicReactions.create().plans());
+        assertThrows(UnsupportedOperationException.class, candidates::clear);
+        var builder = new Builder();
+        var eq = plan(REACTOR, "magnesia_from_magnesite").equation();
+        var option = run(REACTOR, "a", 1, 1);
+        builder.add("a", RULE, eq, option, run(REACTOR, "b", 2, 1).circuit(2));
+        assertEquals(2, builder.build().candidates(MAGNESITE.id(), MAGNESITE.form()).size());
+        assertThrows(IllegalArgumentException.class, () -> builder.add("a", RULE, eq, option));
+        builder.add("duplicate", RULE, eq, run(LARGE_REACTOR, "a", 1, 1));
+        assertThrows(IllegalArgumentException.class, builder::build);
+        var sameMachine = new Builder();
+        sameMachine.add("duplicate", RULE, eq, option, option);
+        assertThrows(IllegalArgumentException.class, sameMachine::build);
+    }
+}

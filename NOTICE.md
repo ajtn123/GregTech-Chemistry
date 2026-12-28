@@ -21,6 +21,7 @@ The source paths below are relative to `com.gtocore`. The new packages are under
 | `electrochemistry/` and `machine/` | `api/electrochemistry/`, `common/machine/` hatches, electrochemical workstation, fuel cells, steam cracking and purification units | Separate reaction matching, durability, yields, dosing and water quality from the pack's controllers. |
 | `machine/structure/` | `common/data/machines/` | Adapt the Java layouts, port rules and process choices to a shared plant definition. The pack supplies its own structure files and flotation extension. |
 | `recipe/` | `common/data/GTORecipeTypes`, `data/recipe/classified/`, `processing/` and `generated/PetrochemRecipes` | Port the chemical processes to GT8's recipe builder, inject the machine types and reload output, and resolve ingredients through GT materials. |
+| `reaction/InorganicReactions` | `data/recipe/MiscRecipe`, `data/recipe/classified/GasCompressor` and `data/recipe/classified/ReactionFurnace` | Retain circuit selections, gas compression ratios and costs, and magnesite roasting requirements in shared reaction definitions. |
 | `assets/gregtech_chemistry/lang/` | Material name literals in the above Java declarations | English and Simplified Chinese names under the new material and form keys, with additional labels by Chemistry contributors. |
 
 ## GregTech CEu and integrations
@@ -28,11 +29,15 @@ The source paths below are relative to `com.gtocore`. The new packages are under
 The 19 base processing groups and the common recipes in [recipe/base](src/main/java/cc/aoii/chemistry/recipe/base)
 adapt the [native chemical recipes](https://github.com/ajtn123/GregTech-Modern/tree/f013911b33680b6b3c1fe3462c74bfc2d659634d/src/main/java/com/gregtechceu/gtceu/data/recipe/serialized/chemistry)
 by the GregTech CEu team and contributors under LGPL-3.0-only. Chemistry maintains its own entry point and
-implementations. The original sources remain the standalone fallback in GT8.
+implementations. The original sources remain the standalone fallback in GT8. The material units
+and native route parameters in [the reaction catalog](src/main/java/cc/aoii/chemistry/reaction)
+also draw on these recipes. Chemistry derives the amounts from balanced equations and adds
+explicit equipment options, including the Retort.
 
 The [GTOCEuM fork of GregTech CEu](https://github.com/ajtn123/GregTech-Modern/tree/26.1.2-gto)
 by the GregTech CEu team and contributors supplies the material API and the multiblock, hatch and
-model templates used by the equipment under LGPL-3.0-only.
+model templates used by the equipment under LGPL-3.0-only. The LV and MV Retorts reference
+the corresponding GT8 electric furnace model parts at runtime.
 
 Chemistry contributors wrote the optional Stellaris and Extra Botany Revived integrations and
 associated data. The addon includes no GregTech Odyssey textures, external structure files or GTOLib sources.

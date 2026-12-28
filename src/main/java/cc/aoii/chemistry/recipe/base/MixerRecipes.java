@@ -34,12 +34,6 @@ final class MixerRecipes {
                 .outputFluids(Glue.getFluid(2500))
                 .duration(50).EUt(VA[ULV]).save(provider);
 
-        MIXER_RECIPES.recipeBuilder("salt_water")
-                .inputItems(dust, Salt, 2)
-                .inputFluids(Water.getFluid(1000))
-                .outputFluids(SaltWater.getFluid(1000))
-                .duration(40).EUt(VA[ULV]).save(provider);
-
         MIXER_RECIPES.recipeBuilder("cetane_diesel_from_biodiesel")
                 .inputFluids(BioDiesel.getFluid(1000))
                 .inputFluids(Tetranitromethane.getFluid(40))

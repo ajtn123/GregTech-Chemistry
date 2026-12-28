@@ -16,7 +16,6 @@ final class TitaniumRecipes {
 
     public static void init(RecipeOutput provider) {
         titaniumProcess(provider);
-        solvayProcess(provider);
         bauxiteProcess(provider);
         ilmeniteProcess(provider);
     }
@@ -52,50 +51,6 @@ final class TitaniumRecipes {
                 .outputItems(dust, MagnesiumChloride, 6)
                 .blastFurnaceTemp(Titanium.value().getBlastTemperature() + 200)
                 .duration(800).EUt(VA[HV]).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("salt_from_magnesium_chloride")
-                .inputItems(dust, MagnesiumChloride, 3)
-                .inputItems(dust, Sodium, 2)
-                .outputItems(dust, Magnesium, 1)
-                .outputItems(dust, Salt, 4)
-                .duration(200).EUt(VA[HV]).save(provider);
-    }
-
-    private static void solvayProcess(RecipeOutput provider) {
-        // CaCO3 -> CaO + CO2
-        CHEMICAL_RECIPES.recipeBuilder("quicklime_from_calcite")
-                .circuitMeta(1)
-                .inputItems(dust, Calcite, 5)
-                .outputItems(dust, Quicklime, 2)
-                .outputFluids(CarbonDioxide.getFluid(1000))
-                .duration(200).EUt(VA[LV]).save(provider);
-
-        // NaCl(H2O) + CO2 + NH3 -> NH4Cl + NaHCO3
-        CHEMICAL_RECIPES.recipeBuilder("sodium_bicarbonate_from_salt")
-                .inputItems(dust, Salt, 2)
-                .inputFluids(CarbonDioxide.getFluid(1000))
-                .inputFluids(Ammonia.getFluid(1000))
-                .inputFluids(Water.getFluid(1000))
-                .outputItems(dust, AmmoniumChloride, 2)
-                .outputItems(dust, SodiumBicarbonate, 6)
-                .duration(400).EUt(VA[MV]).save(provider);
-
-        // 2NaHCO3 -> Na2CO3 + CO2 + H2O
-        ELECTROLYZER_RECIPES.recipeBuilder("soda_ash_from_bicarbonate")
-                .inputItems(dust, SodiumBicarbonate, 12)
-                .outputItems(dust, SodaAsh, 6)
-                .outputFluids(CarbonDioxide.getFluid(1000))
-                .outputFluids(Water.getFluid(1000))
-                .duration(200).EUt(VA[MV]).save(provider);
-
-        // 2NH4Cl + CaO -> CaCl2 + 2NH3 + H2O
-        CHEMICAL_RECIPES.recipeBuilder("calcium_chloride_from_quicklime")
-                .inputItems(dust, AmmoniumChloride, 4)
-                .inputItems(dust, Quicklime, 2)
-                .outputItems(dust, CalciumChloride, 3)
-                .outputFluids(Ammonia.getFluid(2000))
-                .outputFluids(Water.getFluid(1000))
-                .duration(200).EUt(VA[MV]).save(provider);
     }
 
     private static void bauxiteProcess(RecipeOutput provider) {

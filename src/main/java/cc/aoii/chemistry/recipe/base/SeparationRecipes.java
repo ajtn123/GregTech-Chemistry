@@ -299,12 +299,6 @@ final class SeparationRecipes {
                 .outputItems(dust, Electrum)
                 .save(provider);
 
-        CENTRIFUGE_RECIPES.recipeBuilder("salt_water_separation").duration(51).EUt(VA[LV])
-                .inputFluids(SaltWater.getFluid(1000))
-                .outputItems(dust, Salt, 2)
-                .outputFluids(Water.getFluid(1000))
-                .save(provider);
-
         CENTRIFUGE_RECIPES.recipeBuilder("muddy_mangrove_roots")
                 .inputItems(new ItemStack(Blocks.MUDDY_MANGROVE_ROOTS))
                 .outputItems(new ItemStack(Blocks.MANGROVE_ROOTS))
@@ -318,31 +312,12 @@ final class SeparationRecipes {
                 .outputFluids(Hydrogen.getFluid(1000))
                 .duration(150).EUt(VA[LV]).save(provider);
 
-        ELECTROLYZER_RECIPES.recipeBuilder("salt_water_electrolysis")
-                .inputFluids(SaltWater.getFluid(1000))
-                .outputItems(dust, SodiumHydroxide, 3)
-                .outputFluids(Chlorine.getFluid(1000))
-                .outputFluids(Hydrogen.getFluid(1000))
-                .duration(720).EUt(VA[LV]).save(provider);
-
         ELECTROLYZER_RECIPES.recipeBuilder("sphalerite_electrolysis")
                 .inputItems(dust, Sphalerite, 2)
                 .outputItems(dust, Zinc)
                 .outputItems(dust, Sulfur)
                 .chancedOutput(dust, Gallium, 750)
                 .duration(200).EUt(VA[LV]).save(provider);
-
-        ELECTROLYZER_RECIPES.recipeBuilder("water_electrolysis")
-                .inputFluids(Water.getFluid(1000))
-                .outputFluids(Hydrogen.getFluid(2000))
-                .outputFluids(Oxygen.getFluid(1000))
-                .duration(1500).EUt(VA[LV]).save(provider);
-
-        ELECTROLYZER_RECIPES.recipeBuilder("distilled_water_electrolysis")
-                .inputFluids(DistilledWater.getFluid(1000))
-                .outputFluids(Hydrogen.getFluid(2000))
-                .outputFluids(Oxygen.getFluid(1000))
-                .duration(1500).EUt(VA[LV]).save(provider);
 
         ELECTROLYZER_RECIPES.recipeBuilder("bone_meal_electrolysis")
                 .inputItems(Items.BONE_MEAL, 3)
@@ -402,13 +377,6 @@ final class SeparationRecipes {
                 .outputItems(dust, Carbon, 64)
                 .duration(768).EUt(VA[LV]).save(provider);
 
-        ELECTROLYZER_RECIPES.recipeBuilder("trona_electrolysis")
-                .inputItems(dust, Trona, 16)
-                .outputItems(dust, SodaAsh, 6)
-                .outputItems(dust, SodiumBicarbonate, 6)
-                .outputFluids(Water.getFluid(2000))
-                .duration(784).EUt(VA[LV] * 2L).save(provider);
-
         ELECTROLYZER_RECIPES.recipeBuilder("bauxite_electrolysis")
                 .inputItems(dust, Bauxite, 15)
                 .outputItems(dust, Aluminium, 6)
@@ -431,13 +399,6 @@ final class SeparationRecipes {
                 .outputFluids(Hydrogen.getFluid(2000))
                 .outputFluids(Oxygen.getFluid(4000))
                 .duration(210).EUt(960).save(provider);
-
-        ELECTROLYZER_RECIPES.recipeBuilder("sodium_hydroxide_electrolysis")
-                .inputItems(dust, SodiumHydroxide, 3)
-                .outputItems(dust, Sodium)
-                .outputFluids(Oxygen.getFluid(1000))
-                .outputFluids(Hydrogen.getFluid(1000))
-                .duration(150).EUt(60).save(provider);
 
         ELECTROLYZER_RECIPES.recipeBuilder("sugar_electrolysis")
                 .inputItems(dust, Sugar, 3)

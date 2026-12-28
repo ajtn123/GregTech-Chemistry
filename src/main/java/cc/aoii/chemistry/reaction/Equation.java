@@ -1,0 +1,151 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+package cc.aoii.chemistry.reaction;
+
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import static java.math.BigInteger.ONE;
+import static java.math.BigInteger.ZERO;
+
+/** Quantities are actual GT item counts or mB. Insertion order determines the output slot order. */
+public record Equation(Map<Species, Integer> inputs, Map<Species, Integer> outputs) {
+    public Equation {
+        inputs = side(inputs);
+        outputs = side(outputs);
+        var totals = new LinkedHashMap<String, BigInteger>();
+        accumulate(totals, inputs, 1);
+        accumulate(totals, outputs, -1);
+        totals.values().removeIf(ZERO::equals);
+        if (!totals.isEmpty()) throw new IllegalArgumentException("Unbalanced equation " + totals);
+    }
+
+    private static Map<Species, Integer> side(Map<Species, Integer> amounts) {
+        if (amounts.isEmpty()) throw new IllegalArgumentException("Empty reaction side");
+        amounts.forEach((species, quantity) -> {
+            if (quantity <= 0 || quantity % species.units() != 0) {
+                throw new IllegalArgumentException("Invalid amount of " + species.id() + ": " + quantity);
+            }
+        });
+        return Collections.unmodifiableMap(new LinkedHashMap<>(amounts));
+    }
+
+    private static void accumulate(Map<String, BigInteger> totals, Map<Species, Integer> side, int sign) {
+        side.forEach((species, quantity) -> {
+            var count = BigInteger.valueOf(sign * (quantity / species.units()));
+            species.atoms().forEach((atom, n) -> totals.merge(atom, count.multiply(BigInteger.valueOf(n)), BigInteger::add));
+            totals.merge("charge", count.multiply(BigInteger.valueOf(species.charge())), BigInteger::add);
+        });
+    }
+
+    public Equation reverse() {
+        return new Equation(outputs, inputs);
+    }
+
+    /** Preserve the machine's hatch and viewer order after combining several equations. */
+    public Equation inputOrder(Species... order) {
+        var ordered = new LinkedHashMap<Species, Integer>();
+        for (var feed : order) {
+            if (!inputs.containsKey(feed) || ordered.put(feed, inputs.get(feed)) != null) {
+                throw new IllegalArgumentException("Invalid input order at " + feed.id());
+            }
+        }
+        if (ordered.size() != inputs.size()) throw new IllegalArgumentException("Incomplete input order");
+        return new Equation(ordered, outputs);
+    }
+
+    public Equation times(int batches) {
+        if (batches < 1) throw new IllegalArgumentException("Non-positive batch count");
+        return new Equation(scale(inputs, batches), scale(outputs, batches));
+    }
+
+    private static Map<Species, Integer> scale(Map<Species, Integer> side, int batches) {
+        var result = new LinkedHashMap<Species, Integer>();
+        side.forEach((material, amount) -> result.put(material, Math.multiplyExact(amount, batches)));
+        return result;
+    }
+
+    /** Only explicitly selected chains may cancel internal streams. Distinct grades never cancel. */
+    public static Equation combine(Equation... steps) {
+        var net = new LinkedHashMap<Species, Long>();
+        for (var step : steps) {
+            step.inputs.forEach((s, q) -> net.merge(s, -(long) q, Math::addExact));
+            step.outputs.forEach((s, q) -> net.merge(s, (long) q, Math::addExact));
+        }
+        var feeds = new LinkedHashMap<Species, Integer>();
+        var products = new LinkedHashMap<Species, Integer>();
+        net.forEach((s, q) -> {
+            if (q < 0) feeds.put(s, Math.toIntExact(Math.negateExact(q)));
+            if (q > 0) products.put(s, Math.toIntExact(q));
+        });
+        return new Equation(feeds, products);
+    }
+
+    /**
+     * Balance an author's approved participants once when building the catalog. Each row is a conserved
+     * element or charge. Only a unique, strictly positive ratio is allowed. Underdetermined product
+     * splits must use an explicit balanced equation instead of silently picking a yield.
+     */
+    public static Equation balance(List<Species> feeds, List<Species> products) {
+        var all = new ArrayList<>(feeds);
+        all.addAll(products);
+        if (feeds.isEmpty() || products.isEmpty() || all.stream().distinct().count() != all.size()) {
+            throw new IllegalArgumentException("Expected distinct reactants and products");
+        }
+        int columns = all.size();
+        var names = all.stream().map(Species::id).toList();
+        var elements = all.stream().flatMap(s -> s.atoms().keySet().stream()).distinct().sorted().toList();
+        var rows = new BigInteger[elements.size() + 1][columns];
+        for (int c = 0; c < columns; c++) {
+            var substance = all.get(c);
+            long sign = c < feeds.size() ? 1 : -1;
+            for (int r = 0; r < elements.size(); r++) {
+                rows[r][c] = BigInteger.valueOf(sign * substance.atoms().getOrDefault(elements.get(r), 0));
+            }
+            rows[elements.size()][c] = BigInteger.valueOf(sign * substance.charge());
+        }
+
+        // A positive solution necessarily includes the last species. Fix that coefficient as
+        // the scale and diagonalize the preceding columns using only integer row operations.
+        int last = columns - 1;
+        for (int c = 0; c < last; c++) {
+            int pivot = c;
+            while (pivot < rows.length && rows[pivot][c].signum() == 0) pivot++;
+            if (pivot >= rows.length) throw new IllegalArgumentException("No unique balance for " + names);
+            var swap = rows[c];
+            rows[c] = rows[pivot];
+            rows[pivot] = swap;
+            for (int r = 0; r < rows.length; r++) {
+                if (r == c || rows[r][c].signum() == 0) continue;
+                var factor = rows[r][c];
+                var divisor = factor.gcd(rows[c][c]);
+                var left = rows[c][c].divide(divisor);
+                var right = factor.divide(divisor);
+                for (int j = 0; j < columns; j++) {
+                    rows[r][j] = rows[r][j].multiply(left).subtract(rows[c][j].multiply(right));
+                }
+            }
+        }
+        for (int r = last; r < rows.length; r++) {
+            if (rows[r][last].signum() != 0) throw new IllegalArgumentException("Impossible balance for " + names);
+        }
+        BigInteger scale = ONE;
+        for (int c = 0; c < last; c++) {
+            var denominator = rows[c][c].abs().divide(rows[c][c].gcd(rows[c][last]));
+            scale = scale.divide(scale.gcd(denominator)).multiply(denominator);
+        }
+        var inputs = new LinkedHashMap<Species, Integer>();
+        var outputs = new LinkedHashMap<Species, Integer>();
+        for (int c = 0; c < columns; c++) {
+            var count = c == last ? scale : scale.multiply(rows[c][last]).negate().divide(rows[c][c]);
+            if (count.signum() <= 0) throw new IllegalArgumentException("Non-positive balance for " + names);
+            var species = all.get(c);
+            int quantity = count.multiply(BigInteger.valueOf(species.units())).intValueExact();
+            (c < feeds.size() ? inputs : outputs).put(species, quantity);
+        }
+        return new Equation(inputs, outputs);
+    }
+}

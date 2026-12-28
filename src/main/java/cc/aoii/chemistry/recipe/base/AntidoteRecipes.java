@@ -14,7 +14,7 @@ final class AntidoteRecipes {
 
     public static void init(RecipeOutput provider) {
         paracetamolProcess(provider);
-        potassiumHydroxideProcess(provider);
+        potassiumIodideProcess(provider);
         prussianBlueProcess(provider);
         dtpaProcess(provider);
     }
@@ -42,14 +42,7 @@ final class AntidoteRecipes {
                 .duration(100).EUt(VA[LV]).save(provider);
     }
 
-    private static void potassiumHydroxideProcess(RecipeOutput provider) {
-        CHEMICAL_RECIPES.recipeBuilder("potassium_hydroxide")
-                .inputItems(dust, RockSalt, 2)
-                .inputFluids(Water.getFluid(1000))
-                .outputItems(dust, PotassiumHydroxide, 3)
-                .outputFluids(HydrochloricAcid.getFluid(1000))
-                .duration(100).EUt(VA[MV]).save(provider);
-
+    private static void potassiumIodideProcess(RecipeOutput provider) {
         CHEMICAL_RECIPES.recipeBuilder("potassium_iodide")
                 .inputItems(dust, PotassiumHydroxide, 3)
                 .inputItems(dust, Iodine, 1)
@@ -60,12 +53,6 @@ final class AntidoteRecipes {
     }
 
     private static void prussianBlueProcess(RecipeOutput provider) {
-        CHEMICAL_RECIPES.recipeBuilder("calcium_hydroxide")
-                .inputItems(dust, Quicklime, 2)
-                .inputFluids(Water.getFluid(1000))
-                .outputItems(dust, CalciumHydroxide, 3)
-                .duration(100).EUt(VHA[MV]).save(provider);
-
         CHEMICAL_RECIPES.recipeBuilder("formic_acid")
                 .inputFluids(CarbonDioxide.getFluid(1000))
                 .inputFluids(Water.getFluid(1000))

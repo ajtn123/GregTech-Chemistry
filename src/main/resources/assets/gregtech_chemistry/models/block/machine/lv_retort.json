@@ -1,0 +1,19 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "gtceu:machine",
+  "machine": "gregtech_chemistry:lv_retort",
+  "variants": {
+    "recipe_logic_status=idle": {
+      "model": "gtceu:block/machine/lv_electric_furnace/part_0"
+    },
+    "recipe_logic_status=working": {
+      "model": "gtceu:block/machine/lv_electric_furnace/part_1"
+    },
+    "recipe_logic_status=waiting": {
+      "model": "gtceu:block/machine/lv_electric_furnace/part_2"
+    },
+    "recipe_logic_status=suspend": {
+      "model": "gtceu:block/machine/lv_electric_furnace/part_3"
+    }
+  }
+}

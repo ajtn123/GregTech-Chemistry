@@ -1,5 +1,7 @@
 {
   "values": [
+    "gregtech_chemistry:lv_retort",
+    "gregtech_chemistry:mv_retort",
     {
       "id": "gregtech_chemistry:process_plant",
       "required": false

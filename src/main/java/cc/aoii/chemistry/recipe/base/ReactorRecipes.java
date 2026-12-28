@@ -109,21 +109,6 @@ final class ReactorRecipes {
                 .outputFluids(DilutedHydrochloricAcid.getFluid(2000))
                 .duration(480).EUt(96).save(provider);
 
-        CHEMICAL_RECIPES.recipeBuilder("hydrochloric_acid")
-                .inputFluids(Chlorine.getFluid(1000))
-                .inputFluids(Hydrogen.getFluid(1000))
-                .outputFluids(HydrochloricAcid.getFluid(1000))
-                .duration(60).EUt(VA[ULV]).save(provider);
-
-        // NaCl + H2SO4 -> NaHSO4 + HCl
-        CHEMICAL_RECIPES.recipeBuilder("sodium_bisulfate_from_salt")
-                .inputItems(dust, Salt, 2)
-                .circuitMeta(1)
-                .inputFluids(SulfuricAcid.getFluid(1000))
-                .outputItems(dust, SodiumBisulfate, 7)
-                .outputFluids(HydrochloricAcid.getFluid(1000))
-                .duration(60).EUt(VA[LV]).save(provider);
-
         CHEMICAL_RECIPES.recipeBuilder("iron_3_chloride")
                 .inputItems(dust, Iron)
                 .inputFluids(HydrochloricAcid.getFluid(3000))
@@ -511,44 +496,12 @@ final class ReactorRecipes {
                 .outputFluids(DinitrogenTetroxide.getFluid(1000))
                 .duration(640).EUt(VA[LV]).save(provider);
 
-        CHEMICAL_RECIPES.recipeBuilder("sodium_bisulfate_from_hydroxide")
-                .inputItems(dust, SodiumHydroxide, 3)
-                .inputFluids(SulfuricAcid.getFluid(1000))
-                .outputItems(dust, SodiumBisulfate, 7)
-                .outputFluids(Water.getFluid(1000))
-                .duration(60).EUt(VA[LV]).save(provider);
-
         CHEMICAL_RECIPES.recipeBuilder("gelled_toluene")
                 .inputItems(Items.SUGAR, 9)
                 .inputItems(dust, Polyethylene)
                 .inputFluids(Toluene.getFluid(1000))
                 .outputItems(GELLED_TOLUENE, 20)
                 .duration(140).EUt(192).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("calcite_from_calcium")
-                .inputItems(dust, Calcium)
-                .inputItems(dust, Carbon)
-                .inputFluids(Oxygen.getFluid(3000))
-                .outputItems(dust, Calcite, 5)
-                .duration(500).EUt(VA[LV]).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("calcite_from_quicklime")
-                .inputItems(dust, Quicklime, 2)
-                .inputFluids(CarbonDioxide.getFluid(1000))
-                .outputItems(dust, Calcite, 5)
-                .duration(80).EUt(VA[LV]).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("magnesite_from_magnesia")
-                .inputItems(dust, Magnesia, 2)
-                .inputFluids(CarbonDioxide.getFluid(1000))
-                .outputItems(dust, Magnesite, 5)
-                .duration(80).EUt(VA[LV]).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("magnesia_from_magnesite")
-                .inputItems(dust, Magnesite, 5)
-                .outputItems(dust, Magnesia, 2)
-                .outputFluids(CarbonDioxide.getFluid(1000))
-                .duration(240).EUt(VA[LV]).save(provider);
 
         CHEMICAL_RECIPES.recipeBuilder("rubber")
                 .inputItems(dust, RawRubber, 9)
@@ -675,12 +628,6 @@ final class ReactorRecipes {
                 .inputItems(dust, Potassium)
                 .outputFluids(SodiumPotassium.getFluid(1000))
                 .duration(300).EUt(VA[LV]).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("salt")
-                .inputItems(dust, Sodium)
-                .inputFluids(Chlorine.getFluid(1000))
-                .outputItems(dust, Salt, 2)
-                .duration(200).EUt(VA[ULV]).save(provider);
 
         CHEMICAL_RECIPES.recipeBuilder("butraldehyde")
                 .inputFluids(Propene.getFluid(1000))
