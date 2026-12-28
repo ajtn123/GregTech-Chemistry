@@ -172,7 +172,7 @@ public final class ReactionRecipes {
             case INGOT -> TagPrefix.ingot;
             case NUGGET -> TagPrefix.nugget;
             case HOT_INGOT -> TagPrefix.ingotHot;
-            case LIQUID, GAS, ITEM -> throw new IllegalArgumentException("Expected a material prefix, got " + form);
+            case LIQUID, GAS, PLASMA, ITEM -> throw new IllegalArgumentException("Expected a material prefix, got " + form);
         };
     }
 
@@ -188,6 +188,7 @@ public final class ReactionRecipes {
         var phase = switch (species.form()) {
             case GAS -> FluidStorageKeys.GAS;
             case LIQUID -> FluidStorageKeys.LIQUID;
+            case PLASMA -> FluidStorageKeys.PLASMA;
             default -> throw new IllegalArgumentException("Expected a fluid for " + species.id());
         };
         var fluid = material.getFluid(phase, amount);

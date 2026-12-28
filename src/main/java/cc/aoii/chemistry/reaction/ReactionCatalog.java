@@ -82,7 +82,7 @@ public final class ReactionCatalog {
         BASE, GAS_COMPRESSION, ROASTING, BRINE, MINERAL_SEPARATION, DEHYDRATION, MIXING,
         HEATING, COOLING, CHEMICAL_REACTIONS, CENTRIFUGATION, DISTILLATION, FERMENTATION,
         ELECTROLYSIS, NAQUADAH, RARE_EARTH, POLYMERIZATION, PLATINUM_GROUP,
-        DESULFURIZATION, PETROCHEMISTRY, STEAM_CRACKING, DIGESTION_TREATMENT, DISSOLUTION_TREATMENT, CHEMICAL_BATHS;
+        DESULFURIZATION, PETROCHEMISTRY, STEAM_CRACKING, CRACKING, DIGESTION_TREATMENT, DISSOLUTION_TREATMENT, CHEMICAL_BATHS;
 
         public Route run(Equipment machine, String path, int ticks, int euPerTick) {
             return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0,
@@ -297,6 +297,7 @@ public final class ReactionCatalog {
                 case DISSOLUTION -> validateSlots(batch, route, 2, 2, 2, 1);
                 case DEHYDRATOR -> validateSlots(batch, route, 2, 6, 2, 2);
                 case ARC_GENERATOR -> validateSlots(batch, route, 6, 1, 6, 1);
+                case CRACKER -> validateSlots(batch, route, 1, 0, 2, 2);
                 case DISTILLERY -> validateSlots(batch, route, 1, 1, 1, 1);
                 case FERMENTER -> validateSlots(batch, route, 1, 1, 1, 1);
                 case LARGE_REACTOR -> validateSlots(batch, route, 3, 3, 5, 4);

@@ -35,6 +35,7 @@ public final class Reactions {
         new PackMinerals(catalog, keys).register();
         IndustrialCentrifuges.pack(catalog, keys);
         Leaching.pack(catalog, keys);
+        RefineryFinishing.pack(catalog, keys);
         return catalog.build();
     }
 
@@ -56,6 +57,8 @@ public final class Reactions {
         PlatinumReactions.register(catalog);
         NaquadahReactions.register(catalog);
         PetroleumReactions.register(catalog);
+        RefineryFinishing.register(catalog);
+        ResinFeedstocks.register(catalog);
         PolymerReactions.register(catalog);
         OrganicReactions.register(catalog);
         ReactorFeeds.register(catalog);

@@ -123,8 +123,13 @@ class SeparationReactionsTest {
 
     @Test
     void distilleryCutsKeepSolidsAndAccountForEveryUncollectedFraction() {
+        checkCuts(CATALOG, 256);
+        checkCuts(PackFixture.CATALOG, 265);
+    }
+
+    private static void checkCuts(ReactionCatalog catalog, int expected) {
         int cuts = 0;
-        for (var tower : CATALOG.routes(DISTILLATION)) {
+        for (var tower : catalog.routes(DISTILLATION)) {
             var whole = tower.batch();
             var fluids = whole.outputs().keySet().stream().filter(s -> !s.form().solid()).toList();
             var options = tower.distilleryCuts();
@@ -146,7 +151,11 @@ class SeparationReactionsTest {
                 });
             }
         }
-        assertEquals(237, cuts);
+        assertEquals(expected, cuts);
+    }
+
+    @Test
+    void singleCutsCarryTheirOwnSolidsAndLosses() {
         var acetate = CATALOG.find(DISTILLATION, "distill_dissolved_calcium_acetate").distilleryCuts();
         assertEquals(2, acetate.get(1).circuit());
         assertEquals(Map.of(QUICKLIME, 2, CARBON_DIOXIDE, 1000), acetate.get(1).batch().outputs());

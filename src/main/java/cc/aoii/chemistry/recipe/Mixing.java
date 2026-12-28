@@ -75,14 +75,6 @@ public final class Mixing {
                 .EUt(122880)
                 .duration(400)
                 .save(book.output());
-        book.recipe(MIXER_RECIPES, "viscoelastic_polyurethane")
-                .inputItems(TagPrefix.dust, GTMaterials.Calcite, 5)
-                .inputFluids(Polyurethane, 1000)
-                .inputFluids(EthyleneGlycol, 1000)
-                .outputFluids(ViscoelasticPolyurethane.getFluid(2000))
-                .EUt(120)
-                .duration(110)
-                .save(book.output());
         book.recipe(MIXER_RECIPES, "astatide_solution")
                 .inputItems(TagPrefix.dust, GTMaterials.Astatine)
                 .inputFluids(GTMaterials.SulfuricAcid, 1000)
@@ -104,15 +96,6 @@ public final class Mixing {
                 .outputFluids(GTMaterials.Hydrogen.getFluid(1000))
                 .EUt(120)
                 .duration(100)
-                .save(book.output());
-        book.recipe(MIXER_RECIPES, "silica_gel_base")
-                .inputItems(TagPrefix.dust, GTMaterials.SiliconDioxide, 3)
-                .inputItems(TagPrefix.dust, GTMaterials.SodiumHydroxide, 3)
-                .inputFluids(GTMaterials.DistilledWater, 1000)
-                .outputFluids(SilicaGelBase.getFluid(1000))
-                .EUt(120)
-                .duration(80)
-                .cleanroom(CleanroomType.CLEANROOM)
                 .save(book.output());
         book.recipe(MIXER_RECIPES, "gamma_rays_photoresist")
                 .inputItems(TagPrefix.dust, Borocarbide, 29)
@@ -138,18 +121,6 @@ public final class Mixing {
                 .outputFluids(EuvPhotoresist.getFluid(1000))
                 .EUt(524288)
                 .duration(400)
-                .cleanroom(CleanroomType.CLEANROOM)
-                .save(book.output());
-        book.recipe(MIXER_RECIPES, "xenoxene_mixture")
-                .inputItems(TagPrefix.dustTiny, Radox)
-                .inputItems(TagPrefix.dust, GTMaterials.Antimony)
-                .inputItems(TagPrefix.dust, GTMaterials.Osmium)
-                .inputItems(TagPrefix.dust, GTMaterials.EnderEye)
-                .inputFluids(Xenoxene, 1000)
-                .inputFluids(GTMaterials.Xenon, 9000)
-                .outputFluids(XenoxeneMixture.getFluid(10000))
-                .EUt(1966080)
-                .duration(800)
                 .cleanroom(CleanroomType.CLEANROOM)
                 .save(book.output());
         book.recipe(MIXER_RECIPES, "sodium_aluminium_hydride_dust")
@@ -199,20 +170,6 @@ public final class Mixing {
                 .EUt(1920)
                 .duration(480)
                 .cleanroom(CleanroomType.CLEANROOM)
-                .save(book.output());
-        book.recipe(MIXER_RECIPES, "viscoelastic_polyurethane_foam")
-                .inputFluids(ViscoelasticPolyurethane, 1000)
-                .inputFluids(GTMaterials.Air, 1000)
-                .outputFluids(ViscoelasticPolyurethaneFoam.getFluid(2000))
-                .EUt(120)
-                .duration(150)
-                .save(book.output());
-        book.recipe(MIXER_RECIPES, "naquadah_solution")
-                .inputItems(TagPrefix.dust, GTMaterials.Naquadah, 2)
-                .inputFluids(AmmoniumNitrateSolution, 1000)
-                .outputFluids(NaquadahSolution.getFluid(1000))
-                .EUt(30720)
-                .duration(400)
                 .save(book.output());
         book.recipe(MIXER_RECIPES, "ti_al_chloride")
                 .inputItems(TagPrefix.dust, AluminiumChloride, 4)
@@ -279,7 +236,6 @@ public final class Mixing {
         Item protonatedFullereneSievingMatrix();
         Item saturatedFullereneSievingMatrix();
         Item scrap();
-        MaterialRegistryEntry taranium();
         MaterialRegistryEntry triniumCompoundFront();
         MaterialRegistryEntry tungstenBoronMixture();
     }
@@ -315,14 +271,6 @@ public final class Mixing {
                 .outputFluids(MoltenCalciumSalts.getFluid(1000))
                 .EUt(30)
                 .duration(160)
-                .save(book.output());
-        book.recipe(MIXER_RECIPES, "enriched_xenoxene")
-                .inputItems(TagPrefix.dust, inputs.taranium())
-                .inputFluids(PurifiedXenoxene, 10000)
-                .inputFluids(RadoxGas, 100)
-                .outputFluids(EnrichedXenoxene.getFluid(10000))
-                .EUt(491520)
-                .duration(600)
                 .save(book.output());
         book.recipe(MIXER_RECIPES, "actinium_trinium_hydroxides_dust")
                 .inputItems(TagPrefix.dust, ActiniumTriniumHydroxides, 58)

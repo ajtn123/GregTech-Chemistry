@@ -1674,13 +1674,6 @@ public final class ChemicalReactions {
                 .EUt(7680)
                 .duration(50)
                 .save(book.output());
-        book.recipe(LARGE_CHEMICAL_RECIPES, "diphenylmethanediisocyanatemixture")
-                .inputFluids(DiaminodiphenylmethanMixture, 1000)
-                .inputFluids(Phosgene, 2000)
-                .outputFluids(DiphenylmethanediisocyanateMixture.getFluid(1000))
-                .EUt(7680)
-                .duration(600)
-                .save(book.output());
         book.recipe(LARGE_CHEMICAL_RECIPES, "silver_perchlorate_dust")
                 .inputItems(TagPrefix.dust, SilverOxide, 3)
                 .inputItems(TagPrefix.dust, SodiumPerchlorate, 12)
@@ -1812,15 +1805,6 @@ public final class ChemicalReactions {
                 .outputFluids(Photopolymer.getFluid(8000))
                 .EUt(30720)
                 .duration(340)
-                .cleanroom(CleanroomType.CLEANROOM)
-                .save(book.output());
-        book.recipe(LARGE_CHEMICAL_RECIPES, "diaminodiphenylmethanmixture")
-                .inputFluids(GTMaterials.Formaldehyde, 1000)
-                .inputFluids(Aniline, 2000)
-                .inputFluids(GTMaterials.HydrochloricAcid, 1000)
-                .outputFluids(DiaminodiphenylmethanMixture.getFluid(1000))
-                .EUt(7680)
-                .duration(320)
                 .cleanroom(CleanroomType.CLEANROOM)
                 .save(book.output());
         book.recipe(LARGE_CHEMICAL_RECIPES, "tetraacetyldinitrosohexaazaisowurtzitane_dust")

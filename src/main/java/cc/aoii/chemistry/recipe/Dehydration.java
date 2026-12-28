@@ -4,7 +4,6 @@ package cc.aoii.chemistry.recipe;
 
 import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
-import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import net.minecraft.world.item.Item;
@@ -27,14 +26,6 @@ public final class Dehydration {
         ReactionRecipes.industrial(book, Group.DEHYDRATION);
         var DEHYDRATOR_RECIPES = book.machine(ChemicalProcess.DEHYDRATOR);
         if (DEHYDRATOR_RECIPES != null) {
-            book.recipe(DEHYDRATOR_RECIPES, "silica_gel_dust")
-                    .inputFluids(SilicaGelBase, 1000)
-                    .outputItems(TagPrefix.dust, SilicaGel, 3)
-                    .outputItems(TagPrefix.dust, GTMaterials.Salt, 2)
-                    .EUt(480)
-                    .duration(130)
-                    .cleanroom(CleanroomType.CLEANROOM)
-                    .save(book.output());
             book.recipe(DEHYDRATOR_RECIPES, "residual_triniite_solution")
                     .inputFluids(ResidualTriniiteSolution, 2000)
                     .outputItems(TagPrefix.dust, GTMaterials.Salt)

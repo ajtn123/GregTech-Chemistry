@@ -413,6 +413,25 @@ one-in-three chance of recovering carbon dust. The 35 petroleum tower recipes ge
 170 single-fluid options. Check [the ordered products](src/main/java/cc/aoii/chemistry/reaction/PetroleumFractions.java)
 before connecting outlets.
 
+## Finishing refinery streams
+
+Feed the tower 5,000 mB of raw Radox for five ash dusts and eleven fluid cuts. The last
+five outlets give 100 mB each of superheavy Radox, heavy Radox, diluted xenoxene, light
+Radox and superlight Radox, in that order. Reserve 10 mB of **silver plasma** per 100 mB
+of feed for each [cracking step](src/main/java/cc/aoii/chemistry/reaction/RefineryFinishing.java).
+Heavy to light gives 20 mB, light to superlight gives 50 mB and superlight to cracked
+gives 100 mB. The gas tower recovers 200 mB of light Radox with each 100 mB of gas.
+
+With Core installed, the fluorine and radon lines each produce 800 mB of fuel per bucket
+of cracked feed. Keep the enriched naquadah waste from the first tower and the naquadria
+waste from the second. Core also supplies the Taranium dust for xenoxene enrichment.
+
+For [resin feedstocks](src/main/java/cc/aoii/chemistry/reaction/ResinFeedstocks.java),
+prepare silica gel base in a cleanroom. Send it to the Reaction Furnace for titanium
+silicalite-1. Each propylene oxide batch consumes one catalyst dust. Keep 1,000 mB of
+methanol in the reactor as a reusable fluid. The polymerizer also retains the potassium
+hydroxide used for polypropylene glycol. The urethane line returns its acid at the tower.
+
 ## Making plastics
 
 Use ethylene for polyethylene, vinyl chloride for PVC, tetrafluoroethylene for PTFE,
@@ -759,11 +778,11 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The pack catalog covers 990 transformations on 1,035 complete routes before native GT8 copies.
-These include 486 equation routes, 108 formulations, 436 recoveries and five isotope selections.
+The pack catalog covers 1,022 transformations on 1,067 complete routes before native GT8 copies.
+These include 494 equation routes, 121 formulations, 447 recoveries and five isotope selections.
 The [recipe book](src/main/java/cc/aoii/chemistry/recipe/RecipeBook.java) selects the standalone
-catalog by default. Core adds 35 routes to the 1,000 common entries through `Reactions.withPackMaterials`
-using 38 registered material and item keys. The shared entries, including
+catalog by default. Core adds 38 routes to the 1,029 common entries through `Reactions.withPackMaterials`
+using 41 registered material and item keys. The shared entries, including
 sand, bone meal and sphalerite, retain the same quantities in both catalogs. The 17 resin
 carriers have separate engraving recipes for each installation. Another 21 electrode templates
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two
