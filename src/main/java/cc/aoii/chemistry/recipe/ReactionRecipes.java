@@ -13,6 +13,7 @@ import cc.aoii.chemistry.reaction.Species;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
+import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.TagPrefixEntry;
@@ -47,7 +48,7 @@ public final class ReactionRecipes {
         if (group == Group.BASE) throw new IllegalArgumentException("Use the native pass for base recipes");
         for (var plan : CATALOG.group(group)) {
             var type = machine(plan.route().equipment(), book);
-            if (type != null) write(plan, book.recipe(type, plan.route().path()), book.output());
+            if (type != null) write(plan, book.recipe(type, plan.route()), book.output());
         }
     }
 
@@ -112,6 +113,7 @@ public final class ReactionRecipes {
         recipe.addData("chemistry_reaction", reaction);
         recipe.addData("chemistry_direction", route.direction().name().toLowerCase(Locale.ROOT));
         if (route.equipment().controlled()) recipe.addCondition(new VesselCondition(route));
+        if (route.environment().cleanroom()) recipe.cleanroom(CleanroomType.CLEANROOM);
         if (route.circuit() > 0) recipe.circuitMeta(route.circuit());
         int coil = route.coil().resolve(s -> material(s).getBlastTemperature());
         if (coil > 0) recipe.blastFurnaceTemp(coil);
@@ -141,6 +143,7 @@ public final class ReactionRecipes {
             case TINY_DUST -> TagPrefix.dustTiny;
             case PURIFIED_ORE -> TagPrefix.crushedPurified;
             case CATALYST -> ChemicalForms.CATALYST;
+            case ROD -> TagPrefix.rod;
             case INGOT -> TagPrefix.ingot;
             case HOT_INGOT -> TagPrefix.ingotHot;
             case LIQUID, GAS -> throw new IllegalArgumentException("Expected a solid, got " + form);

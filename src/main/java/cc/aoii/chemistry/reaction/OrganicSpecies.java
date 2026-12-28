@@ -38,6 +38,27 @@ final class OrganicSpecies {
     static final Species CYCLOHEXANE = liquid("cyclohexane", "C6H12");
     static final Species OCTANE = liquid("octane", "C8H18");
     static final Species CETANE = Species.of("gregtech_chemistry:cetane", LIQUID, 1000, "C16H34");
+    static final Species ETHANOL = liquid("ethanol", "C2H6O");
+    static final Species METHANOL = liquid("methanol", "CH4O");
+    static final Species ACETONE = liquid("acetone", "C3H6O");
+    static final Species ISOPRENE = liquid("isoprene", "C5H8");
+    static final Species CHLOROBENZENE = liquid("chlorobenzene", "C6H5Cl");
+    static final Species DICHLOROBENZENE = liquid("dichlorobenzene", "C6H4Cl2");
+    static final Species ALLYL_CHLORIDE = liquid("allyl_chloride", "C3H5Cl");
+    static final Species EPICHLOROHYDRIN = liquid("epichlorohydrin", "C3H5ClO");
+    static final Species BISPHENOL_A = liquid("bisphenol_a", "C15H16O2");
+    static final Species CUMENE = gas("cumene", "C9H12");
+    static final Species PHTHALIC_ACID = liquid("phthalic_acid", "C8H6O4");
+    static final Species NAPHTHALENE = liquid("naphthalene", "C10H8");
+    static final Species DIMETHYLBENZENE = liquid("dimethylbenzene", "C8H10");
+    static final Species GLYCEROL = liquid("glycerol", "C3H8O3");
+    static final Species CHLOROFORM = liquid("chloroform", "CHCl3");
+    static final Species ETHYLBENZENE = liquid("ethylbenzene", "C8H10");
+    static final Species ACETIC_ACID = liquid("acetic_acid", "C2H4O2");
+    static final Species VINYL_CHLORIDE = gas("vinyl_chloride", "C2H3Cl");
+    static final Species VINYL_ACETATE = liquid("vinyl_acetate", "C4H6O2");
+    static final Species TETRAFLUOROETHYLENE = gas("tetrafluoroethylene", "C2F4");
+    static final Species STYRENE = liquid("styrene", "C8H8");
 
     static Species feed(String name, Species.Form phase) {
         return Species.stream("gtceu:" + name, phase);

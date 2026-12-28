@@ -22,12 +22,13 @@ public record Equation(Map<Species, Integer> inputs, Map<Species, Integer> outpu
     }
 
     public Equation {
-        inputs = side(inputs);
+        inputs = streams(inputs);
         outputs = streams(outputs);
         losses = losses.isEmpty() ? Map.of() : streams(losses);
         boolean unassayed = inputs.keySet().stream().anyMatch(Species::unassayed) ||
                 outputs.keySet().stream().anyMatch(Species::unassayed);
         if (unassayed) {
+            checkSolids(inputs);
             if (assayNote.isBlank() || !losses.isEmpty()) {
                 throw new IllegalArgumentException("An unassayed split needs a reason and cannot infer losses");
             }
@@ -35,9 +36,15 @@ public record Equation(Map<Species, Integer> inputs, Map<Species, Integer> outpu
             if (!assayNote.isEmpty() || losses.keySet().stream().anyMatch(Species::unassayed)) {
                 throw new IllegalArgumentException("All losses of an assayed process must be accounted for");
             }
-            // A partial recovery can split a whole solid batch between output and loss.
+            // A spent additive is charged and lost in identical units. Only material entering
+            // the reaction or being formed by it has to make up whole solid formula units.
+            var reacting = new LinkedHashMap<>(inputs);
             var formed = new LinkedHashMap<>(outputs);
-            losses.forEach((species, amount) -> formed.merge(species, amount, Math::addExact));
+            losses.forEach((species, amount) -> {
+                if (species.form().solid() && !formed.containsKey(species) && reacting.remove(species, amount)) return;
+                formed.merge(species, amount, Math::addExact);
+            });
+            checkSolids(reacting);
             checkSolids(formed);
             verify(inputs, outputs, losses);
         }
@@ -111,6 +118,20 @@ public record Equation(Map<Species, Integer> inputs, Map<Species, Integer> outpu
         return new Equation(inputs, delivered, lost, assayNote);
     }
 
+    /** Charge this item on each run, with no saleable residue or contribution to product yield. */
+    public Equation consumeAid(Species.Portion aid) {
+        var material = aid.species();
+        if (!material.form().solid() || material.unassayed() || inputs.containsKey(material) ||
+                outputs.containsKey(material) || losses.containsKey(material)) {
+            throw new IllegalArgumentException("Expected a distinct, assayed solid additive");
+        }
+        var feeds = new LinkedHashMap<>(inputs);
+        var spent = new LinkedHashMap<>(losses);
+        feeds.put(material, aid.amount());
+        spent.put(material, aid.amount());
+        return new Equation(feeds, outputs, spent, assayNote);
+    }
+
     private void requireClosed() {
         if (!assayNote.isEmpty() || !losses.isEmpty()) {
             throw new IllegalArgumentException("Cannot infer a route through losses or unassayed material");
@@ -124,14 +145,22 @@ public record Equation(Map<Species, Integer> inputs, Map<Species, Integer> outpu
 
     /** Preserve the machine's hatch and viewer order after combining several equations. */
     public Equation inputOrder(Species... order) {
+        return new Equation(reorder(inputs, order), outputs, losses, assayNote);
+    }
+
+    public Equation outputOrder(Species... order) {
+        return new Equation(inputs, reorder(outputs, order), losses, assayNote);
+    }
+
+    private static Map<Species, Integer> reorder(Map<Species, Integer> side, Species[] order) {
         var ordered = new LinkedHashMap<Species, Integer>();
-        for (var feed : order) {
-            if (!inputs.containsKey(feed) || ordered.put(feed, inputs.get(feed)) != null) {
-                throw new IllegalArgumentException("Invalid input order at " + feed.id());
+        for (var species : order) {
+            if (!side.containsKey(species) || ordered.put(species, side.get(species)) != null) {
+                throw new IllegalArgumentException("Invalid slot order at " + species.id());
             }
         }
-        if (ordered.size() != inputs.size()) throw new IllegalArgumentException("Incomplete input order");
-        return new Equation(ordered, outputs, losses, assayNote);
+        if (ordered.size() != side.size()) throw new IllegalArgumentException("Incomplete slot order");
+        return ordered;
     }
 
     public Equation times(int batches) {

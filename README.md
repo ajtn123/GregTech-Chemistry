@@ -80,6 +80,10 @@ GT applies the coil discount and overclocks before each job reserves its final E
 | Sodium bicarbonate from salt | 293–350 K | 200–600 kPa | High pressure |
 | Ammonia recovery from ammonium chloride | 373–480 K | 100–200 kPa | Low pressure |
 | Five hydrogen treatments for sulfur removal | 480–680 K | 300–600 kPa | High pressure |
+| Polyethylene with air or oxygen | 600–800 K | 100–600 kPa | High pressure |
+| PVC with oxygen | 700–900 K | 100–600 kPa | High pressure |
+| PVC with air, PTFE and polyvinyl acetate | 500–700 K | 100–600 kPa | High pressure |
+| Bulk addition with titanium tetrachloride | 650–850 K | 300–600 kPa | High pressure |
 
 Enter **0** on either control for the fastest available setting on that axis. The installed coils
 limit temperature. Higher temperature speeds up the batch and increases power draw. Other recipes
@@ -246,6 +250,50 @@ one-in-three chance of recovering carbon dust. The 35 petroleum tower recipes ge
 170 single-fluid options. Check [the ordered products](src/main/java/cc/aoii/chemistry/reaction/PetroleumFractions.java)
 before connecting outlets.
 
+## Making plastics
+
+Use ethylene for polyethylene, vinyl chloride for PVC, tetrafluoroethylene for PTFE,
+vinyl acetate for polyvinyl acetate and styrene for polystyrene. Each small batch takes
+144 mB of monomer and 1,000 mB of air or oxygen. A ruby rod stays in the machine.
+
+| Chemical Reactor | Air | Oxygen |
+| --- | --- | --- |
+| Polyethylene | Ruby rod, 600 K, 126 mB in 300 ticks at 7 EU/t | Circuit 4, 600 K, 144 mB in 160 ticks at 30 EU/t |
+| PVC | Circuit 1, 144 mB in 160 ticks at 30 EU/t | Ruby rod, 700 K, 144 mB in 180 ticks at 30 EU/t |
+| PTFE or polyvinyl acetate | Circuit 1, 144 mB in 160 ticks at 30 EU/t | Circuit 1, 216 mB in 160 ticks at 30 EU/t |
+
+Core supplies the three heat checks in this table. The [Chemical Plant](#running-independent-chambers)
+has independent temperature and pressure controls. The Polymerization Reactor uses circuit 1
+with oxygen for 216 mB of any of the five plastics. Only that machine accepts styrene for
+polystyrene. It can also use air on circuit 1 for 144 mB.
+
+For a bulk charge, feed 2,160 mB of monomer, 7,500 mB of gas and **100 mB of titanium
+tetrachloride**. The machine consumes all three. The Large Chemical Reactor gives 3,240 mB
+with air or 4,320 mB with oxygen for the four conventional plastics. Use circuit 3 for
+polyethylene and circuit 2 for the others. The Polymerization Reactor runs all five oxygen
+charges on circuit 2. Each bulk run costs 30 EU/t for 800 ticks before overclocking.
+
+### Supplying the line
+
+- **Ethylene.** Crack [naphtha](#refining-oil), or use circuit 1 with 1,000 mB ethanol and
+  2,000 mB sulfuric acid. The latter gives 1,000 mB ethylene and 3,000 mB dilute acid.
+  Distill that stream to get back all the acid and 1,000 mB of water.
+- **Epoxy.** Circuit 23 in the large reactor makes epichlorohydrin with water. Circuit 24
+  uses hypochlorous acid. Bisphenol A synthesis and the combined epoxy route each return
+  2,000 mB dilute hydrochloric acid for the 1,000 mB of acid supplied.
+- **Rubber.** Two buckets of propene on circuit 3 give one bucket each of methane and
+  isoprene. Circuit 1 with 144 mB isoprene and 2,000 mB gas gives one raw rubber dust with
+  air or three with oxygen. Cure nine dusts with one sulfur dust for 1,296 mB of rubber.
+- **Nylon 6.** Add 500 mB water and 1,000 mB sulfuric acid per 19 oxime dusts. Collect
+  19 caprolactam dusts and 1,500 mB dilute acid. One dust and 1,000 mB nitrogen give one
+  ingot in 150 ticks at 533 K in the blast furnace or 450 ticks in the Polymerization Reactor.
+- **Polybenzimidazole.** The nitrochlorobenzene wash returns 1,500 mB dilute acid. Supply
+  10,000 mB hydrogen for the next reduction. Phthalic acid from dimethylbenzene takes
+  6,000 mB oxygen, or use 6,500 mB oxygen for the naphthalene route. Each of these three
+  operations spends one tiny dust per batch or one full dust for nine batches. Esterification
+  uses 4,000 mB sulfuric acid and returns 6,000 mB dilute acid. Keep the zinc dust for
+  amination. The specialist polymerization route requires a cleanroom.
+
 ## Pairing electrodes
 
 An Electrolyzer takes a complete recipe and needs no membrane. In deposition mode an Electrochemical
@@ -373,6 +421,7 @@ three carbon to a 2,500 K Reaction Furnace for four metal dusts and 3,000 mB of 
 | High-pressure gases and energy storage and release phases | [ChemicalPhases](src/main/java/cc/aoii/chemistry/fluid/ChemicalPhases.java) |
 | Catalysts and membranes | [ChemicalForms](src/main/java/cc/aoii/chemistry/item/ChemicalForms.java) and [electrochemistry](src/main/java/cc/aoii/chemistry/electrochemistry) |
 | GT8 base chemistry | [recipe/base](src/main/java/cc/aoii/chemistry/recipe/base) |
+| Monomers, resins, engineering plastics and specialty blends | [PolymerReactions](src/main/java/cc/aoii/chemistry/reaction/PolymerReactions.java), [ResinReactions](src/main/java/cc/aoii/chemistry/reaction/ResinReactions.java), [EngineeringPolymers](src/main/java/cc/aoii/chemistry/reaction/EngineeringPolymers.java) and [SpecialtyPolymers](src/main/java/cc/aoii/chemistry/reaction/SpecialtyPolymers.java) |
 | Formula units, named solutions, balances, equipment options and operating ranges | [reaction](src/main/java/cc/aoii/chemistry/reaction) |
 | Platinum-group ore yields and metal recovery | [PlatinumReactions](src/main/java/cc/aoii/chemistry/reaction/PlatinumReactions.java) |
 | Leaching, reagents and selective extraction | [RareEarthLeaching](src/main/java/cc/aoii/chemistry/reaction/RareEarthLeaching.java), [RareEarthReagents](src/main/java/cc/aoii/chemistry/reaction/RareEarthReagents.java) and [ResinColumn](src/main/java/cc/aoii/chemistry/reaction/ResinColumn.java) |
@@ -405,22 +454,26 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    split explicitly. Both paths validate atoms and charge down to individual mB. Move any known
    loss to `discard` so the machine cannot export it. Use `catalyzed` to require a reusable
    solid outside the balanced quantities. Its charge stays fixed when a batch is divided.
+   Use `consumeAid` for a spent solid additive. The input and loss have the same quantity.
    For a variable grade, name a `Species.stream` and explain the missing assay. Use
    `Equation.declared` for whole batches or [Recovery](src/main/java/cc/aoii/chemistry/reaction/Recovery.java)
    for a one-way separation with partial solids or independent rolls. Put guaranteed
-   products first. Each roll uses its own output slot and a chance out of 10,000.
+   products first. Each roll uses its own output slot and stores a numerator and denominator.
+   Use a [Formulation](src/main/java/cc/aoii/chemistry/reaction/Formulation.java) for a measured
+   blend with an unassayed ingredient or product and a fixed charge. Supply a reason for the yield.
    Losses and unassayed streams cannot be reversed or cancelled through `Equation.combine`.
 3. Choose a registration group independently of the equipment. Set costs, selector, heat
    requirements and operating range. Use `Route.heated` for a fixed minimum or `Route.blast`
    for a margin above a hot product's blast temperature. The latter resolves on each reload.
+   A pack heat contact uses `contact`. Require a GT cleanroom with `inCleanroom`.
    Each reverse direction needs its own program. GT8 copies
    reactor recipes to large reactors and derives distillery cuts from tower recipes.
 4. Run the [reaction tests](src/test/java/cc/aoii/chemistry/reaction). In the pack, update
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The full catalog covers 457 transformations on 478 complete routes before native GT8 copies.
-These include 213 equation routes, 260 recoveries and five special programs. The 17 resin
+The full catalog covers 550 transformations on 583 complete routes before native GT8 copies.
+These include 254 equation routes, 64 formulations, 260 recoveries and five special programs. The 17 resin
 carriers have separate engraving recipes for each installation. Another 21 electrode templates
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two
 known formulas it also checks the complete equation, including any unrecovered products.

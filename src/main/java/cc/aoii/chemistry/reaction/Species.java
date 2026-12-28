@@ -12,11 +12,11 @@ import java.util.regex.Pattern;
  */
 public record Species(String id, Form form, int units, Map<String, Integer> atoms, int charge, boolean unassayed) {
     public enum Form {
-        DUST, SMALL_DUST, TINY_DUST, PURIFIED_ORE, CATALYST, INGOT, HOT_INGOT, LIQUID, GAS;
+        DUST, SMALL_DUST, TINY_DUST, PURIFIED_ORE, CATALYST, ROD, INGOT, HOT_INGOT, LIQUID, GAS;
 
         public boolean solid() {
             return switch (this) {
-                case DUST, SMALL_DUST, TINY_DUST, PURIFIED_ORE, CATALYST, INGOT, HOT_INGOT -> true;
+                case DUST, SMALL_DUST, TINY_DUST, PURIFIED_ORE, CATALYST, ROD, INGOT, HOT_INGOT -> true;
                 case LIQUID, GAS -> false;
             };
         }

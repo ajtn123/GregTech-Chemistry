@@ -20,8 +20,9 @@ public record ChamberProgram(OperatingWindow window) {
 
     private static Map<Key, ChamberProgram> programs() {
         var map = new HashMap<Key, ChamberProgram>();
-        for (var plan : Reactions.CATALOG.routes(Equipment.REACTOR)) {
+        for (var plan : Reactions.CATALOG.plans()) {
             var route = plan.route();
+            if (route.equipment() != Equipment.REACTOR && route.equipment() != Equipment.LARGE_REACTOR) continue;
             var retort = Reactions.CATALOG.find(Equipment.RETORT, route.path());
             // An ordinary reactor must already admit this exact reaction and direction. No access
             // to a specialist recipe book is conferred by matching a temperature or a path.
@@ -31,6 +32,10 @@ public record ChamberProgram(OperatingWindow window) {
                 window = retort.route().window();
             } else if (plan.reaction().startsWith("sulfur/hydrogen/")) {
                 window = new OperatingWindow(480, 680, 300, 600, true);
+            } else if (plan.reaction().startsWith("addition/")) {
+                boolean bulk = route.equipment() == Equipment.LARGE_REACTOR;
+                int minimum = Math.max(bulk ? 650 : 500, route.environment().contactKelvin());
+                window = new OperatingWindow(minimum, minimum + 200, bulk ? 300 : 100, 600, true);
             } else {
                 window = switch (plan.reaction()) {
                     case "solvay/bicarbonate" -> new OperatingWindow(293, 350, 200, 600, true);

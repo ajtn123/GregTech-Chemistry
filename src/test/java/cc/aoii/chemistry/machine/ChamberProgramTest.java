@@ -48,6 +48,22 @@ class ChamberProgramTest {
         assertNull(ChamberProgram.find("sulfur/direct/naphtha", "forward"));
     }
 
+    @Test void commercialResinBatchesUseTheirOwnChamberLimitsAndKeepSpecialistRoutesOut() {
+        var vessel = ChamberProgram.rating(1350);
+        var pe = ChamberProgram.find("addition/polyethylene/heated_oxygen", "forward");
+        var pvc = ChamberProgram.find("addition/polyvinyl_chloride/heated_oxygen", "forward");
+        var bulk = ChamberProgram.find("addition/polyethylene/bulk_oxygen", "forward");
+        assertEquals(Limit.NONE, pe.window().limit(vessel, pe.select(vessel, 600, 300)));
+        assertEquals(Limit.COLD, pe.window().limit(vessel, pe.select(vessel, 599, 300)));
+        assertEquals(Limit.COLD, pvc.window().limit(vessel, pvc.select(vessel, 600, 300)));
+        assertEquals(Limit.NONE, pvc.window().limit(vessel, pvc.select(vessel, 700, 300)));
+        assertEquals(Limit.LOW_PRESSURE, bulk.window().limit(vessel, bulk.select(vessel, 700, 299)));
+        assertEquals(new Point(850, 600), bulk.select(vessel, 0, 0));
+        assertNull(ChamberProgram.find("addition/polyethylene/oxygen", "forward"));
+        assertNull(ChamberProgram.find("addition/polystyrene/air", "forward"));
+        assertNull(ChamberProgram.find("addition/polyethylene/heated_air", "reverse"));
+    }
+
     @Test void automaticHeatTracksInstalledCoilsButManualSettingsCannotExceedThem() {
         var a = ChamberProgram.find("carbonate/magnesite", "forward");
         var cool = ChamberProgram.rating(1100);

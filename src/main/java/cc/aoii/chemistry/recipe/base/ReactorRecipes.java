@@ -20,27 +20,6 @@ import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
 final class ReactorRecipes {
 
     public static void init(RecipeOutput provider) {
-        CHEMICAL_RECIPES.recipeBuilder("raw_rubber_from_air")
-                .circuitMeta(1)
-                .inputFluids(Isoprene.getFluid(L))
-                .inputFluids(Air.getFluid(2000))
-                .outputItems(dust, RawRubber)
-                .duration(160).EUt(VA[LV]).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("raw_rubber_from_oxygen")
-                .circuitMeta(1)
-                .inputFluids(Isoprene.getFluid(L))
-                .inputFluids(Oxygen.getFluid(2000))
-                .outputItems(dust, RawRubber, 3)
-                .duration(160).EUt(VA[LV]).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("isoprene_from_methane")
-                .circuitMeta(3)
-                .inputFluids(Propene.getFluid(2000))
-                .outputFluids(Methane.getFluid(1000))
-                .outputFluids(Isoprene.getFluid(1000))
-                .duration(120).EUt(VA[LV]).save(provider);
-
         CHEMICAL_RECIPES.recipeBuilder("methane_from_elements")
                 .circuitMeta(1)
                 .inputItems(dust, Carbon)
@@ -48,34 +27,11 @@ final class ReactorRecipes {
                 .outputFluids(Methane.getFluid(1000))
                 .duration(3500).EUt(VA[LV]).save(provider);
 
-        CHEMICAL_RECIPES.recipeBuilder("isoprene_from_ethylene")
-                .inputFluids(Ethylene.getFluid(1000))
-                .inputFluids(Propene.getFluid(1000))
-                .outputFluids(Hydrogen.getFluid(2000))
-                .outputFluids(Isoprene.getFluid(1000))
-                .duration(120).EUt(VA[LV]).save(provider);
-
         CHEMICAL_RECIPES.recipeBuilder("sodium_sulfide")
                 .inputItems(dust, Sodium, 2)
                 .inputItems(dust, Sulfur)
                 .outputItems(dust, SodiumSulfide, 3)
                 .duration(60).EUt(VA[LV]).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("polyphenylene_sulfide_from_air")
-                .inputItems(dust, SodiumSulfide, 3)
-                .inputFluids(Dichlorobenzene.getFluid(1000))
-                .inputFluids(Air.getFluid(16000))
-                .outputItems(dust, Salt, 4)
-                .outputFluids(PolyphenyleneSulfide.getFluid(1000))
-                .duration(240).EUt(360).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("polyphenylene_sulfide_from_oxygen")
-                .inputItems(dust, SodiumSulfide, 3)
-                .inputFluids(Dichlorobenzene.getFluid(1000))
-                .inputFluids(Oxygen.getFluid(8000))
-                .outputItems(dust, Salt, 4)
-                .outputFluids(PolyphenyleneSulfide.getFluid(1500))
-                .duration(240).EUt(360).save(provider);
 
         CHEMICAL_RECIPES.recipeBuilder("silicone_rubber")
                 .inputItems(dust, Polydimethylsiloxane, 9)
@@ -170,36 +126,6 @@ final class ReactorRecipes {
                 .inputFluids(Hydrogen.getFluid(2000))
                 .outputFluids(HydrogenSulfide.getFluid(1000))
                 .duration(60).EUt(VA[ULV]).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("pva_from_air")
-                .circuitMeta(1)
-                .inputFluids(Air.getFluid(1000))
-                .inputFluids(VinylAcetate.getFluid(L))
-                .outputFluids(PolyvinylAcetate.getFluid(L))
-                .duration(160).EUt(VA[LV]).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("pva_from_oxygen")
-                .circuitMeta(1)
-                .inputFluids(Oxygen.getFluid(1000))
-                .inputFluids(VinylAcetate.getFluid(L))
-                .outputFluids(PolyvinylAcetate.getFluid(216))
-                .duration(160).EUt(VA[LV]).save(provider);
-
-        LARGE_CHEMICAL_RECIPES.recipeBuilder("pva_from_tetrachloride_air")
-                .circuitMeta(2)
-                .inputFluids(Air.getFluid(7500))
-                .inputFluids(VinylAcetate.getFluid(2160))
-                .inputFluids(TitaniumTetrachloride.getFluid(100))
-                .outputFluids(PolyvinylAcetate.getFluid(3240))
-                .duration(800).EUt(VA[LV]).save(provider);
-
-        LARGE_CHEMICAL_RECIPES.recipeBuilder("pva_from_tetrachloride_oxygen")
-                .circuitMeta(2)
-                .inputFluids(Oxygen.getFluid(7500))
-                .inputFluids(VinylAcetate.getFluid(2160))
-                .inputFluids(TitaniumTetrachloride.getFluid(100))
-                .outputFluids(PolyvinylAcetate.getFluid(4320))
-                .duration(800).EUt(VA[LV]).save(provider);
 
         CHEMICAL_RECIPES.recipeBuilder("methanol_from_dioxide")
                 .inputFluids(Hydrogen.getFluid(6000))
@@ -319,15 +245,6 @@ final class ReactorRecipes {
                 .outputItems(dust, AluminiumSulfite, 16)
                 .outputFluids(LeadZincSolution.getFluid(4000))
                 .duration(200).EUt(600).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("vinyl_acetate")
-                .circuitMeta(3)
-                .inputFluids(Oxygen.getFluid(1000))
-                .inputFluids(AceticAcid.getFluid(1000))
-                .inputFluids(Ethylene.getFluid(1000))
-                .outputFluids(Water.getFluid(1000))
-                .outputFluids(VinylAcetate.getFluid(1000))
-                .duration(180).EUt(VA[LV]).save(provider);
 
         CHEMICAL_RECIPES.recipeBuilder("carbon_monoxide_from_charcoal_gem")
                 .circuitMeta(1)
@@ -468,12 +385,6 @@ final class ReactorRecipes {
                 .outputItems(GELLED_TOLUENE, 20)
                 .duration(140).EUt(192).save(provider);
 
-        CHEMICAL_RECIPES.recipeBuilder("rubber")
-                .inputItems(dust, RawRubber, 9)
-                .inputItems(dust, Sulfur)
-                .outputFluids(Rubber.getFluid(1296))
-                .duration(600).EUt(16).save(provider);
-
         CHEMICAL_RECIPES.recipeBuilder("glistening_melon_slice")
                 .inputItems(Items.MELON_SLICE)
                 .inputItems(nugget, Gold, 8)
@@ -600,12 +511,6 @@ final class ReactorRecipes {
                 .inputFluids(CarbonMonoxide.getFluid(1000))
                 .outputFluids(Butyraldehyde.getFluid(1000))
                 .duration(200).EUt(VA[HV]).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("polyvinyl_butyral")
-                .inputFluids(Butyraldehyde.getFluid(250))
-                .inputFluids(PolyvinylAcetate.getFluid(L))
-                .outputFluids(PolyvinylButyral.getFluid(L))
-                .duration(400).EUt(VA[HV]).save(provider);
 
         CHEMICAL_RECIPES.recipeBuilder("biphenyl_from_toluene")
                 .inputFluids(Benzene.getFluid(1000))

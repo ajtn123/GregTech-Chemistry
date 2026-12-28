@@ -86,18 +86,18 @@ public final class ReactionCatalog {
         DESULFURIZATION, PETROCHEMISTRY, STEAM_CRACKING;
 
         public Route run(Equipment machine, String path, int ticks, int euPerTick) {
-            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, Coil.NONE, null, this, 1);
+            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, Coil.NONE, null, this, 1, Environment.NONE);
         }
 
         public Route heated(Equipment machine, String path, int ticks, int euPerTick, int kelvin) {
             if (kelvin <= 0) throw new IllegalArgumentException("A heated route requires a positive temperature");
             return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0,
-                    new Coil(kelvin, null), null, this, 1);
+                    new Coil(kelvin, null), null, this, 1, Environment.NONE);
         }
     }
 
     public enum Direction { FORWARD, REVERSE }
-    public enum Method { RULE, PARAMETERIZED, HANDWRITTEN, RECOVERY }
+    public enum Method { RULE, PARAMETERIZED, FORMULATION, HANDWRITTEN, RECOVERY }
 
     /** A fixed minimum, or a margin above the output material's current GT blast temperature. */
     public record Coil(int kelvin, Species above) {
@@ -121,16 +121,27 @@ public final class ReactionCatalog {
         }
     }
 
+    /** Heat supplied by the pack's thermal contacts and GT cleanroom service are independent of a blast coil. */
+    public record Environment(int contactKelvin, boolean cleanroom) {
+        private static final Environment NONE = new Environment(0, false);
+
+        public Environment {
+            if (contactKelvin < 0) throw new IllegalArgumentException("Negative contact temperature");
+        }
+    }
+
     /** One approved use of an equation. The direction is a property of this program, never inferred at runtime. */
     public record Route(Equipment equipment, String path, Direction direction, Cost cost, int circuit,
-                        Coil coil, OperatingWindow window, Group group, int batchDivisor) {
+                        Coil coil, OperatingWindow window, Group group, int batchDivisor, Environment environment) {
         public Route {
             Objects.requireNonNull(equipment);
             Objects.requireNonNull(direction);
             Objects.requireNonNull(cost);
             Objects.requireNonNull(group);
             Objects.requireNonNull(coil);
+            Objects.requireNonNull(environment);
             if (!path.matches("[a-z0-9_./-]+") || circuit < 0 || circuit > 32 || batchDivisor < 1 ||
+                    (group == Group.BASE && environment.contactKelvin > 0) ||
                     equipment.controlled() != (window != null) ||
                     (equipment.compact() && group != Group.BASE) ||
                     (equipment.requiresBook() && group == Group.BASE) ||
@@ -150,7 +161,7 @@ public final class ReactionCatalog {
 
         public static Route blast(String path, int ticks, int euPerTick, Species product, int marginKelvin) {
             return new Route(Equipment.BLAST_FURNACE, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0,
-                    new Coil(marginKelvin, Objects.requireNonNull(product)), null, Group.BASE, 1);
+                    new Coil(marginKelvin, Objects.requireNonNull(product)), null, Group.BASE, 1, Environment.NONE);
         }
 
         public static Route retort(String path, int ticks, int euPerTick, OperatingWindow conditions) {
@@ -158,20 +169,32 @@ public final class ReactionCatalog {
         }
 
         public static Route controlled(Equipment machine, String path, int ticks, int euPerTick, OperatingWindow window) {
-            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, Coil.NONE, window, Group.BASE, 1);
+            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0,
+                    Coil.NONE, window, Group.BASE, 1, Environment.NONE);
         }
 
         public Route reversed() {
-            return new Route(equipment, path, Direction.REVERSE, cost, circuit, coil, window, group, batchDivisor);
+            return new Route(equipment, path, Direction.REVERSE, cost, circuit, coil, window, group, batchDivisor, environment);
         }
 
         public Route circuit(int number) {
-            return new Route(equipment, path, direction, cost, number, coil, window, group, batchDivisor);
+            return new Route(equipment, path, direction, cost, number, coil, window, group, batchDivisor, environment);
         }
 
         /** Scale the feed and products. The route already quotes time and power per smaller batch. */
         public Route portion(int divisor) {
-            return new Route(equipment, path, direction, cost, circuit, coil, window, group, divisor);
+            return new Route(equipment, path, direction, cost, circuit, coil, window, group, divisor, environment);
+        }
+
+        public Route contact(int kelvin) {
+            if (kelvin <= 0) throw new IllegalArgumentException("A heat contact needs a positive temperature");
+            return new Route(equipment, path, direction, cost, circuit, coil, window, group, batchDivisor,
+                    new Environment(kelvin, environment.cleanroom));
+        }
+
+        public Route inCleanroom() {
+            return new Route(equipment, path, direction, cost, circuit, coil, window, group, batchDivisor,
+                    new Environment(environment.contactKelvin, true));
         }
 
         /** A slower setting lowers the power bill but cannot unlock a higher-tier program. */
@@ -224,7 +247,7 @@ public final class ReactionCatalog {
         /** Only callers doing equation algebra need the stronger type. Machine lookups use batch(). */
         public Equation equation() {
             if (batch instanceof Equation equation) return equation;
-            throw new IllegalStateException("Recovery has no inferred equation: " + reaction);
+            throw new IllegalStateException("No inferred equation for " + reaction);
         }
 
         /**
@@ -246,6 +269,7 @@ public final class ReactionCatalog {
                     case Equation eq -> new Equation(eq.inputs(), kept, lost, "");
                     case Recovery recovery -> new Recovery(recovery.inputs(), kept, recovery.rolls(),
                             recovery.assayNote(), lost);
+                    case Formulation ignored -> throw new IllegalStateException("Cannot distill a formulation");
                 };
                 cuts.add(new DistilleryCut(cuts.size() + 1, selected, cut));
             }
@@ -278,6 +302,14 @@ public final class ReactionCatalog {
             register(id, Method.RECOVERY, batch, null, routes);
         }
 
+        public void formulate(String id, Formulation batch, Route... routes) {
+            register(id, Method.FORMULATION, batch, null, routes);
+        }
+
+        public void formulate(String id, Formulation batch, Species.Portion catalyst, Route... routes) {
+            register(id, Method.FORMULATION, batch, Objects.requireNonNull(catalyst), routes);
+        }
+
         public void add(String id, Method method, Equation forward, Route... routes) {
             register(id, method, forward, null, routes);
         }
@@ -295,6 +327,9 @@ public final class ReactionCatalog {
             if ((method == Method.RECOVERY) != (forward instanceof Recovery)) {
                 throw new IllegalArgumentException("Use recover for a separation");
             }
+            if ((method == Method.FORMULATION) != (forward instanceof Formulation)) {
+                throw new IllegalArgumentException("Use formulate for a measured charge");
+            }
             if (forward instanceof Equation && method != Method.HANDWRITTEN && !forward.assayNote().isEmpty()) {
                 throw new IllegalArgumentException("Unassayed process must be handwritten " + id);
             }
@@ -304,7 +339,7 @@ public final class ReactionCatalog {
                 if (forward instanceof Equation equation) {
                     oriented = (route.direction == Direction.FORWARD ? equation : equation.reverse()).portion(route.batchDivisor);
                 } else if (route.direction != Direction.FORWARD || route.batchDivisor != 1) {
-                    throw new IllegalArgumentException("Recovery needs a single explicit forward batch for " + id);
+                    throw new IllegalArgumentException("Expected a single explicit forward batch for " + id);
                 }
                 if (route.coil.above != null && !oriented.outputs().containsKey(route.coil.above)) {
                     throw new IllegalArgumentException("Coil reference must be a product of " + route.path);

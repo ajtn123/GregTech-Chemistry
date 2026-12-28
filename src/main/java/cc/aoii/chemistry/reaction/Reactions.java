@@ -18,6 +18,7 @@ public final class Reactions {
         RareEarthReactions.register(catalog);
         PlatinumReactions.register(catalog);
         PetroleumReactions.register(catalog);
+        PolymerReactions.register(catalog);
         for (var program : SpecialProgram.values()) catalog.special(program);
         ElectrodeReactions.register(catalog);
         return catalog.build();

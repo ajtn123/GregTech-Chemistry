@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 package cc.aoii.chemistry.recipe;
 
+import cc.aoii.chemistry.reaction.ReactionCatalog.Route;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -16,11 +17,11 @@ public record RecipeBook(RecipeOutput output, String namespace, Function<Chemica
                          Requirements requirements) {
     @FunctionalInterface
     public interface Requirements {
-        void apply(GTRecipeTypeEntry machine, String id, GTRecipeBuilder recipe);
+        void apply(GTRecipeTypeEntry machine, String id, GTRecipeBuilder recipe, int contactKelvin);
     }
 
     public RecipeBook(RecipeOutput output, String namespace, Function<ChemicalProcess, GTRecipeTypeEntry> machines) {
-        this(output, namespace, machines, (machine, id, recipe) -> {});
+        this(output, namespace, machines, (machine, id, recipe, contactKelvin) -> {});
     }
 
     public GTRecipeTypeEntry machine(ChemicalProcess machine) {
@@ -28,8 +29,16 @@ public record RecipeBook(RecipeOutput output, String namespace, Function<Chemica
     }
 
     public GTRecipeBuilder recipe(GTRecipeTypeEntry type, String path) {
+        return recipe(type, path, 0);
+    }
+
+    GTRecipeBuilder recipe(GTRecipeTypeEntry type, Route route) {
+        return recipe(type, route.path(), route.environment().contactKelvin());
+    }
+
+    private GTRecipeBuilder recipe(GTRecipeTypeEntry type, String path, int contactKelvin) {
         var recipe = type.recipeBuilder(Identifier.fromNamespaceAndPath(namespace, path));
-        requirements.apply(type, path, recipe);
+        requirements.apply(type, path, recipe, contactKelvin);
         return recipe;
     }
 

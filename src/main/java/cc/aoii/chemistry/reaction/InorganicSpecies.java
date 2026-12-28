@@ -58,8 +58,11 @@ final class InorganicSpecies {
     static final Species TITANYL_SULFATE = Species.of("gregtech_chemistry:titanyl_sulfate", LIQUID, 1000, "TiOSO4");
 
     static final Species HYDROCHLORIC_ACID = liquid("hydrochloric_acid", "HCl");
+    static final Species HYDROFLUORIC_ACID = liquid("hydrofluoric_acid", "HF");
+    static final Species HYPOCHLOROUS_ACID = liquid("hypochlorous_acid", "HClO");
     static final Species SULFURIC_ACID = liquid("sulfuric_acid", "H2SO4");
     static final Species NITRIC_ACID = liquid("nitric_acid", "HNO3");
+    static final Species NITRATION_MIXTURE = Species.solution("gtceu:nitration_mixture", 2000, NITRIC_ACID, SULFURIC_ACID);
     static final Species SALT_WATER = Species.solution("gtceu:salt_water", 1000, SALT, WATER);
     static final Species DILUTED_HCL = Species.solution("gtceu:diluted_hydrochloric_acid", 2000,
             HYDROCHLORIC_ACID, WATER);

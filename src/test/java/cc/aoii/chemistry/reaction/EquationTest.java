@@ -15,6 +15,24 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class EquationTest {
     @Test
+    void fractionalSolidAidMustBeFullySpentAndDistinctFromTheReaction() {
+        var split = balance(of(WATER), of(HYDROGEN, OXYGEN));
+        var tiny = SALT.grade(SALT.id(), TINY_DUST, 18);
+        var dosed = split.consumeAid(tiny.amount(1));
+        assertEquals(1, dosed.inputs().get(tiny));
+        assertEquals(Map.of(tiny, 1), dosed.losses());
+        assertEquals(split.outputs(), dosed.outputs());
+        assertThrows(IllegalArgumentException.class, dosed::reverse);
+        assertThrows(IllegalArgumentException.class, () -> Equation.combine(dosed, split.reverse()));
+        assertThrows(IllegalArgumentException.class, () -> dosed.consumeAid(tiny.amount(1)));
+        assertThrows(IllegalArgumentException.class, () -> split.consumeAid(tiny.amount(0)));
+        assertThrows(IllegalArgumentException.class, () -> split.consumeAid(OXYGEN.amount(1)));
+        assertThrows(IllegalArgumentException.class, () -> split.consumeAid(Species.stream("test:blend", DUST).amount(1)));
+        assertThrows(IllegalArgumentException.class, () -> new Equation(dosed.inputs(), dosed.outputs()));
+        assertThrows(IllegalArgumentException.class, () -> new Equation(dosed.inputs(), dosed.outputs(), Map.of(tiny, 2), ""));
+    }
+
+    @Test
     void usesExactSmallestPositiveRatioThenConvertsEachBindingToGameUnits() {
         var pyrite = Species.of("test:pyrite", DUST, 3, "FeS2");
         var oxygen = Species.of("test:molecular_oxygen", GAS, 1000, "O2");
