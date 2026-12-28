@@ -15,13 +15,14 @@ public record Species(String id, Form form, int units, Map<String, Integer> atom
     public enum Assay { FORMULA, POWDER, UNKNOWN }
 
     public enum Form {
-        DUST, SMALL_DUST, TINY_DUST, ORE, CRUSHED_ORE, PURIFIED_ORE, GEM, CATALYST, ROD, NUGGET, INGOT, HOT_INGOT,
-        LONG_ROD, PLATE, FOIL, FLAKE, MILLED, ITEM, LIQUID, GAS, PLASMA;
+        DUST, SMALL_DUST, TINY_DUST, ORE, CRUSHED_ORE, PURIFIED_ORE, GEM, EXQUISITE_GEM, CRYSTAL_SEED, ARTIFICIAL_GEM,
+        CATALYST, ROD, NUGGET, INGOT, HOT_INGOT, LONG_ROD, PLATE, FOIL, FLAKE, MILLED, ITEM, LIQUID, GAS, PLASMA;
 
         public boolean solid() {
             return switch (this) {
-                case DUST, SMALL_DUST, TINY_DUST, ORE, CRUSHED_ORE, PURIFIED_ORE, GEM, CATALYST, ROD, NUGGET, INGOT,
-                     HOT_INGOT, LONG_ROD, PLATE, FOIL, FLAKE, MILLED, ITEM -> true;
+                case DUST, SMALL_DUST, TINY_DUST, ORE, CRUSHED_ORE, PURIFIED_ORE, GEM, EXQUISITE_GEM,
+                     CRYSTAL_SEED, ARTIFICIAL_GEM, CATALYST, ROD, NUGGET, INGOT, HOT_INGOT,
+                     LONG_ROD, PLATE, FOIL, FLAKE, MILLED, ITEM -> true;
                 case LIQUID, GAS, PLASMA -> false;
             };
         }

@@ -8,6 +8,20 @@ import java.util.function.Function;
 
 /** The integration supplies registered IDs, keeping live holders out of the shared catalog. */
 public enum PackReagent {
+    ELECTRONIC_GRADE_SILICON,
+    ULTRA_HIGH_PURITY_SILICON,
+    HIGH_PURITY_SINGLE_CRYSTAL_SILICON,
+    VIBRANT_ALLOY,
+    ENDER_CRYSTAL,
+    LEPTON_TRAP_CRYSTAL,
+    ELECTRON_SOURCE,
+    PERIODICALLY_POLED_LITHIUM_NIOBATE_BOULE,
+    TARANIUM_BOULE,
+    SIC_WIDE_BANDGAP_SEMICONDUCTOR_SINGLE_CRYSTAL,
+    GERMANIUM_DOPED_SINGLE_CRYSTAL_SILICON,
+    SOUL_CRYSTAL,
+    SOUL_SHELF,
+    ECHO_GRASS,
     TRINIUM_COMPOUND,
     RAW_ALUMINUM,
     METAL_COMPOUND_PARTICLES,
@@ -76,14 +90,20 @@ public enum PackReagent {
         Keys(Function<PackReagent, String> lookup) {
             var claimed = new HashSet<String>();
             for (var key : values()) {
-                var id = Objects.requireNonNull(lookup.apply(key), key.name());
+                var id = lookup.apply(key);
+                if (id == null && (key == SOUL_SHELF || key == ECHO_GRASS)) continue;
+                Objects.requireNonNull(id, key.name());
                 if (!claimed.add(id)) throw new IllegalArgumentException("Duplicate pack reagent " + id);
                 ids.put(key, id);
             }
         }
 
+        boolean has(PackReagent key) {
+            return ids.containsKey(key);
+        }
+
         String id(PackReagent key) {
-            return ids.get(key);
+            return Objects.requireNonNull(ids.get(key), key.name());
         }
 
         Species dust(PackReagent key) {

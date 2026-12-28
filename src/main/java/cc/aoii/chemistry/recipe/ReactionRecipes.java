@@ -89,6 +89,7 @@ public final class ReactionRecipes {
             case REACTION_FURNACE -> book.machine(ChemicalProcess.REACTION_FURNACE);
             case DEHYDRATOR -> book.machine(ChemicalProcess.DEHYDRATOR);
             case VACUUM_DRYER -> book.machine(ChemicalProcess.VACUUM_DRYING);
+            case CRYSTALLIZER -> book.machine(ChemicalProcess.CRYSTALLIZATION);
             case FLOTATION_CELL -> book.machine(ChemicalProcess.FLOTATING_BENEFICIATION);
             case EVAPORATION_PLANT -> book.machine(ChemicalProcess.EVAPORATION);
             case RETORT -> ProcessMachines.RETORT;
@@ -134,6 +135,8 @@ public final class ReactionRecipes {
             case NONE -> {}
             case CLEAN -> recipe.cleanroom(CleanroomType.CLEANROOM);
             case STERILE -> recipe.cleanroom(CleanroomType.STERILE_CLEANROOM);
+            case LAW -> recipe.cleanroom(java.util.Objects.requireNonNull(
+                    CleanroomType.getByName("law_cleanroom"), "Missing Law Cleanroom"));
         }
         if (route.conditions().towerOnly()) recipe.disableDistilleryRecipes(true);
         if (route.circuit() > 0) recipe.circuitMeta(route.circuit());
@@ -188,12 +191,14 @@ public final class ReactionRecipes {
             case ROD -> TagPrefix.rod;
             case LONG_ROD -> TagPrefix.rodLong;
             case GEM -> TagPrefix.gem;
+            case EXQUISITE_GEM -> TagPrefix.gemExquisite;
             case INGOT -> TagPrefix.ingot;
             case NUGGET -> TagPrefix.nugget;
             case HOT_INGOT -> TagPrefix.ingotHot;
             case PLATE -> TagPrefix.plate;
             case FOIL -> TagPrefix.foil;
-            case FLAKE, MILLED -> throw new IllegalStateException("The pack must supply its prefix for " + form);
+            case FLAKE, MILLED, CRYSTAL_SEED, ARTIFICIAL_GEM ->
+                    throw new IllegalStateException("The pack must supply its prefix for " + form);
             case LIQUID, GAS, PLASMA, ITEM -> throw new IllegalArgumentException("Expected a material prefix, got " + form);
         };
     }

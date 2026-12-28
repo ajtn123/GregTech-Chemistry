@@ -18,7 +18,7 @@ Install the same build on the client and server. The mod ID is `gregtech_chemist
   casings, glass, components and four catalyst and membrane hatches.
 - **With [GTOCEuM Core](https://github.com/ajtn123/GTOCEuM)**, the pack selects specialized controllers
   in place of those three machines. Chemistry defines the layouts, process choices and port rules for
-  44 plants. Core supplies its machine IDs, external structure files, UI, research, ingredients and
+  43 plants. Core supplies its machine IDs, external structure files, UI, research, ingredients and
   progression conditions. Both setups use the same equipment and reaction code.
 - **[Mineralogy](https://github.com/ajtn123/GregTech-Mineralogy)** selects natural deposits,
   reservoirs, lakes and atmospheric collection sites independently of Chemistry. GT8 supplies its
@@ -673,6 +673,37 @@ together allow sixteen jobs. Power and available feed still limit actual through
 Use a screwdriver on the controller to allow or prevent repeated jobs for the same recipe.
 If you remove a fitting mid-run, reinstall the required equipment to finish the paid work.
 
+## Growing crystals
+
+The pack's [sixteen growth recipes](src/main/java/cc/aoii/chemistry/reaction/CrystalReactions.java)
+share one Crystallization Chamber. The coils must reach the indicated minimum even if the
+machine has higher voltage. Each seeded charge spends one seed. Check JEI for dopants.
+
+| Product | Seed | Main feed per charge | Minimum K |
+| --- | --- | --- | ---: |
+| Silicon boule, circuit 1 | Silicon | 4,608 mB electronic grade silicon | 1,784 |
+| Ruby or Sapphire | Matching gem | 432 mB aluminium, 4,000 mB oxygen | 2,400 |
+| Phosphorus boule | Silicon | 9,216 mB electronic grade silicon | 2,484 |
+| Emerald | Emerald | 72 mB aluminium, 2,500 mB oxygen | 3,400 |
+| Diamond | Diamond | Exquisite Diamond, 576 mB carbon, 1,000 mB helium | 5,200 |
+| Naquadah boule | Electronic grade silicon | 20,736 mB electronic grade silicon | 5,400 |
+| End Crystal | Ender Pearl | 4,320,000 mB Ender Pearl, 4,000 mB oxygen | 5,600 |
+| Neutronium boule | Electronic grade silicon | 41,472 mB ultra-high purity silicon | 6,484 |
+| High purity single crystal silicon | Ultra-high purity silicon | 20,736 mB ultra-high purity silicon | 8,684 |
+| Silicon carbide or germanium-doped crystal | Electronic grade silicon | 20,736 mB electronic grade silicon | 8,800 |
+| Periodically poled lithium niobate boule | None | Six nanoparticle dusts, xenon and a reusable Electron Source | 9,900 |
+| Taranium boule | Ultra-high purity silicon | 82,944 mB ultra-high purity silicon | 10,500 |
+| Lepton Trap Crystal | None | Meitnerium, molybdenum, rhenium and Naquadah Alloy | 10,900 |
+| Four Soul Crystals | Ultra-high purity silicon | Echo Grass, molten Echo Shard, helium and a reusable Soul-Touched Sculkshelf | 11,112 |
+
+The two seedless recipes need a cleanroom. Soul Crystals need the Law Cleanroom and appear
+only if both external items are registered. End Crystals need enough connected fluid storage
+to supply the complete charge at once.
+
+The basic chamber runs one charge at a time. A Precision Cooling Section in the center of the
+roof permits four charges or the limit set by a Parallel Hatch. The controller checks the
+heat and capacity of a paid batch again after a repair. Return the required parts to resume it.
+
 ## Drying froths and solutions
 
 In GTOCEuM, assemble one Vacuum Drying Furnace and use the controller to select vacuum
@@ -931,7 +962,7 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    requirements and operating range. Use `Route.heated` for a fixed minimum or `Route.blast`
    for a margin above a hot product's blast temperature. The latter resolves on each reload.
    A pack heat contact uses `contact`. Use `inCleanroom()` for an ordinary cleanroom
-   or `inRoom(Room.STERILE)` for a sterile cleanroom.
+   or `inRoom(Room.STERILE)` for a sterile cleanroom. The pack also supports `inRoom(Room.LAW)`.
    Use `inChamber` for a plant setpoint range. Each reverse direction needs its own program.
    The catalog counts circuits, reusable items and retained tanks against machine capacity. GT8 copies
    reactor recipes to large reactors and derives distillery cuts from tower recipes.
@@ -941,11 +972,11 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The pack catalog covers 1,172 transformations on 1,219 complete routes before native GT8 copies.
-These include 561 equation routes, 149 formulations, 504 recoveries and five isotope selections.
+The pack catalog covers 1,188 transformations on 1,235 complete routes before native GT8 copies.
+These include 561 equation routes, 165 formulations, 504 recoveries and five isotope selections.
 The [recipe book](src/main/java/cc/aoii/chemistry/recipe/RecipeBook.java) selects the standalone
-catalog by default. Core adds 116 routes to the 1,103 common entries through `Reactions.withPackMaterials`
-using 61 registered material and item keys. The shared entries, including
+catalog by default. Core adds 132 routes to the 1,103 common entries through `Reactions.withPackMaterials`
+using 75 registered material and item keys, two of them optional. The shared entries, including
 sand, bone meal and sphalerite, retain the same quantities in both catalogs. The 17 resin
 carriers have separate engraving recipes for each installation. Another 21 electrode templates
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two

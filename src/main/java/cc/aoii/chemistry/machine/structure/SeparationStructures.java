@@ -161,13 +161,16 @@ final class SeparationStructures {
         return new PlantLayout(start(LEFT, UP, FRONT)
                     .aisle("aaaaa", "aBBBa", "aBBBa", "aaaaa", "     ")
                     .aisle("aCCCa", "B   B", "B   B", "aCCCa", " aaa ")
-                    .aisle("aCDCa", "B E B", "B E B", "aCDCa", " aaa ")
+                    .aisle("aCDCa", "B E B", "B E B", "aCDCa", " aPa ")
                     .aisle("aCCCa", "B   B", "B   B", "aCCCa", " aaa ")
                     .aisle("aa~aa", "aBBBa", "aBBBa", "aaaaa", "     "))
                 .where('~', controller(definition))
                 .where('a', blocks(GTBlocks.CASING_STEEL_SOLID.get())
                         .or(autoAbilities(definition.getRecipeTypes()))
+                        .or(abilities(PARALLEL_HATCH).setMaxGlobalLimited(1, 0))
                         .or(abilities(MAINTENANCE).setExactLimit(1)))
+                .where('P', blocks(GTBlocks.CASING_STEEL_SOLID.get())
+                        .or(machines(parts.hatch(Hatch.PRECISION_COOLING)).setMaxGlobalLimited(1, 0)))
                 .where('B', blocks(GTBlocks.CASING_TEMPERED_GLASS.get()))
                 .where('C', heatingCoils())
                 .where('D', blocks(GTBlocks.CASING_INVAR_HEATPROOF.get()))
@@ -190,30 +193,5 @@ final class SeparationStructures {
                         .aisle("     ", "     ", "     ", "     ", "     ", "     ")
                         .aisle("  @  ", "     ", "     ", "     ", "     ", "     ")
                         .aisle("     ", "     ", "     ", "     ", "     ", "     "));
-    }
-
-    static PlantLayout largeCrystallizationChamber(MultiblockMachineDefinition definition, PlantParts parts) {
-        return new PlantLayout(template("large_crystallization_chamber"))
-                .where('A', blocks(GCYMBlocks.CASING_HIGH_TEMPERATURE_SMELTING.get())
-                        .or(parts.autoGCYMAbilities(definition))
-                        .or(abilities(PARALLEL_HATCH).setMaxGlobalLimited(1))
-                        .or(abilities(MAINTENANCE).setExactLimit(1)))
-                .where('B', blocks(GCYMBlocks.CASING_HIGH_TEMPERATURE_SMELTING.get()))
-                .where('C', blocks(ChemicalEquipment.Casing.HIGH_PRESSURE_RESISTANT_CASING.entry.get()))
-                .where('D', blocks(parts.casing(Casing.IRIDIUM_CASING)))
-                .where('E', blocks(GTBlocks.CASING_EXTREME_ENGINE_INTAKE.get()))
-                .where('F', blocks(parts.casing(Casing.MAGNESIUM_OXIDE_CERAMIC_HIGH_TEMPERATURE_INSULATION_MECHANICAL_BLOCK)))
-                .where('G', parts.frame(GTMaterials.NaquadahAlloy))
-                .where('H', blocks(GTBlocks.CASING_GRATE.get()))
-                .where('I', blocks(parts.casing(Casing.PRESSURE_CONTAINMENT_CASING)))
-                .where('J', parts.frame(GTMaterials.Naquadah))
-                .where('K', blocks(GTBlocks.FUSION_GLASS.get()))
-                .where('L', heatingCoils())
-                .where('M', blocks(ChemicalEquipment.Casing.PPS_CORROSION_RESISTANT_MECHANICAL_HOUSING.entry.get()))
-                .where('N', blocks(parts.casing(Casing.BORON_CARBIDE_CERAMIC_RADIATION_RESISTANT_MECHANICAL_CUBE)))
-                .where('O', blocks(GTBlocks.CASING_TUNGSTENSTEEL_PIPE.get()))
-                .where('P', blocks(GCYMBlocks.CASING_CORROSION_PROOF.get()))
-                .where('Q', parts.frame(GTMaterials.IncoloyMA956))
-                .where('R', controller(definition));
     }
 }

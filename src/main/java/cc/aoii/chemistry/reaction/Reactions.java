@@ -36,6 +36,7 @@ public final class Reactions {
         new PackMinerals(catalog, keys).register();
         CeramicReactions.pack(catalog, keys);
         BoardReactions.pack(catalog, keys);
+        CrystalReactions.pack(catalog, keys);
         FlotationFeed.pack(catalog, keys, treatments);
         DryingReactions.pack(catalog, keys);
         IndustrialCentrifuges.pack(catalog, keys);

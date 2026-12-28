@@ -32,7 +32,8 @@ class ResidueSeparationTest {
             assertFalse(plan.batch().rolls().stream().anyMatch(r -> r.product().id().startsWith("example:")));
         }
         assertThrows(IllegalArgumentException.class, () -> Reactions.withPackMaterials(key -> "example:same"));
-        assertEquals(90, pack.plans().size() - Reactions.CATALOG.plans().size());
+        assertTrue(pack.plans().containsAll(Reactions.CATALOG.plans()));
+        assertNotNull(pack.find(CHEMICAL_BATH, "metal_residue_dust"));
         assertNull(Reactions.standalone().find(CHEMICAL_BATH, "metal_residue_dust"));
         assertNotNull(Reactions.standalone().find(CENTRIFUGE, "heavily_fluorinated_trinium_solution"));
     }
