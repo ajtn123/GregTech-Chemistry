@@ -11,7 +11,7 @@ Install the same build on the client and server. The mod ID is `gregtech_chemist
 
 - **GT8 alone** runs its built-in chemical recipes and generator fuels. Removing Chemistry
   restores that recipe pass automatically. Existing worlds have no migration path.
-- **GT8 with Chemistry** loads the reaction catalog, 14 base recipe groups and common processes.
+- **GT8 with Chemistry** loads the reaction catalog, 12 base recipe groups and common processes.
   A process plant, heated reactor and electrochemical cell provide 19 processing modes.
   Chemistry also registers Retorts, Compact Evaporators, Filter Presses, Compact Gas Compressors,
   casings, glass, components and four catalyst and membrane hatches.
@@ -253,6 +253,29 @@ The Distillation Tower collects all listed fractions. A Distillery's circuit pic
 in the tower's output order and keeps eligible solids. The other fractions are lost. For example,
 the calcium acetate tower recovers quicklime, acetone, CO₂ and water. Circuits 1, 2 and 3 on the
 Distillery recover acetone, CO₂ or water respectively alongside a proportional share of quicklime.
+
+The [air, coal and biomass recipes](src/main/java/cc/aoii/chemistry/reaction/Fractionation.java)
+keep the order shown in JEI. Liquid air from the Overworld, Nether and End needs a full tower.
+The three batches take 50, 100 and 200 buckets respectively. The trace outputs are ice dust
+(90%), ash (22.5%) and ender pearl dust (10%). A single still cannot separate these gases.
+
+Ferment biomass on circuit 1. Distill the result to collect fertilizer alongside acetic acid,
+water, ethanol, methanol, ammonia, carbon dioxide and methane. A small still on circuits 1–7
+keeps the fertilizer with the selected fraction. Severely steam-cracked naphtha has eleven
+tower cuts and an extra still recipe for cyclopentadiene on circuit 12.
+
+## Mixing fuels and coolant
+
+The [fuel recipes](src/main/java/cc/aoii/chemistry/reaction/Blending.java) use the same proportions
+at both scales. A Large Chemical Reactor on circuit 24 makes four Mixer batches of diesel
+or ten batches of cetane-boosted diesel. The biodiesel variant still gives 750 mB per small
+charge. Standard rocket fuel takes gaseous oxygen and dimethylhydrazine. Dinitrogen tetroxide
+with the same fuel produces the advanced grade. RP-1 needs liquid oxygen.
+
+Mix two lazurite dusts with one bucket of distilled water for coolant. Combine 250 mB of that
+coolant with 750 mB of polychlorinated biphenyl to make a bucket of PCB coolant. Both Chemistry
+installations use this preparation. For iodine, use brine or start the slurry line with eight
+dried kelp and a bucket of water.
 
 ## Refining oil
 
@@ -499,6 +522,9 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    products first. Each roll uses its own output slot and stores a numerator and denominator.
    Use a [Formulation](src/main/java/cc/aoii/chemistry/reaction/Formulation.java) for a measured
    blend with an unassayed ingredient or product and a fixed charge. Supply a reason for the yield.
+   Use `Species.item` for a literal registry item such as dried kelp. Use material forms for
+   substances with formulas. `Route.times` repeats a whole formulation or equation at the
+   stated route cost. Only equations support `Route.portion`.
    Losses and unassayed streams cannot be reversed or cancelled through `Equation.combine`.
 3. Choose a registration group independently of the equipment. Set costs, selector, heat
    requirements and operating range. Use `Route.heated` for a fixed minimum or `Route.blast`
@@ -507,12 +533,14 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    Use `inChamber` for a plant setpoint range. Each reverse direction needs its own program.
    The catalog counts circuits, reusable items and retained tanks against machine capacity. GT8 copies
    reactor recipes to large reactors and derives distillery cuts from tower recipes.
+   Use `Route.towerOnly()` to omit the stills. A hand-selected cut must leave the automatic
+   selectors free for the same feed.
 4. Run the [reaction tests](src/test/java/cc/aoii/chemistry/reaction). In the pack, update
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The full catalog covers 635 transformations on 671 complete routes before native GT8 copies.
-These include 331 equation routes, 65 formulations, 270 recoveries and five special programs. The 17 resin
+The full catalog covers 679 transformations on 718 complete routes before native GT8 copies.
+These include 334 equation routes, 91 formulations, 288 recoveries and five special programs. The 17 resin
 carriers have separate engraving recipes for each installation. Another 21 electrode templates
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two
 known formulas it also checks the complete equation, including any unrecovered products.

@@ -23,6 +23,8 @@ public final class Reactions {
         ReactorFeeds.register(catalog);
         Chlorosilanes.register(catalog);
         AromaticReactions.register(catalog);
+        new Fractionation(catalog).register();
+        Blending.register(catalog);
         for (var program : SpecialProgram.values()) catalog.special(program);
         ElectrodeReactions.register(catalog);
         return catalog.build();

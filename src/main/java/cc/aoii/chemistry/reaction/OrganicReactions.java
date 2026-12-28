@@ -128,8 +128,7 @@ final class OrganicReactions {
         catalog.add("amine/methyl", RULE, mono, CHEMICAL_REACTIONS.run(REACTOR, "methylamine", 80, 1920).circuit(1));
         catalog.add("amine/dimethyl", RULE, dimethyl, run(REACTOR, "dimethylamine", 240, 120).circuit(2));
         catalog.add("amine/chlorination", RULE, chloramine, run(REACTOR, "monochloramine", 160, 30).circuit(1));
-        var hydrazine = liquid("dimethylhydrazine", "C2H8N2");
-        var alkylate = balance(of(DIMETHYLAMINE, MONOCHLORAMINE), of(hydrazine, HYDROCHLORIC_ACID));
+        var alkylate = balance(of(DIMETHYLAMINE, MONOCHLORAMINE), of(DIMETHYLHYDRAZINE, HYDROCHLORIC_ACID));
         catalog.add("amine/hydrazine", RULE, alkylate, run(REACTOR, "dimethylhydrazine_from_dimethylamine", 960, 480));
         var wash = balance(of(HYDROCHLORIC_ACID, WATER), of(DILUTED_HCL));
         catalog.add("amine/integrated", PARAMETERIZED, Equation.combine(dimethyl, chloramine, alkylate, wash)

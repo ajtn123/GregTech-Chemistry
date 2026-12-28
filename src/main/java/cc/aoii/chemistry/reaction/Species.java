@@ -12,11 +12,11 @@ import java.util.regex.Pattern;
  */
 public record Species(String id, Form form, int units, Map<String, Integer> atoms, int charge, boolean unassayed) {
     public enum Form {
-        DUST, SMALL_DUST, TINY_DUST, PURIFIED_ORE, GEM, CATALYST, ROD, INGOT, HOT_INGOT, LIQUID, GAS;
+        DUST, SMALL_DUST, TINY_DUST, PURIFIED_ORE, GEM, CATALYST, ROD, INGOT, HOT_INGOT, ITEM, LIQUID, GAS;
 
         public boolean solid() {
             return switch (this) {
-                case DUST, SMALL_DUST, TINY_DUST, PURIFIED_ORE, GEM, CATALYST, ROD, INGOT, HOT_INGOT -> true;
+                case DUST, SMALL_DUST, TINY_DUST, PURIFIED_ORE, GEM, CATALYST, ROD, INGOT, HOT_INGOT, ITEM -> true;
                 case LIQUID, GAS -> false;
             };
         }
@@ -33,6 +33,9 @@ public record Species(String id, Form form, int units, Map<String, Integer> atom
             throw new IllegalArgumentException("Invalid chemical binding " + id + " x " + units);
         }
         Objects.requireNonNull(form);
+        if (form == Form.ITEM && !unassayed) {
+            throw new IllegalArgumentException("Use a material form to specify a chemical formula");
+        }
         atoms = Map.copyOf(atoms);
         if (unassayed ? !atoms.isEmpty() || charge != 0 || units != 1 : atoms.isEmpty()) {
             throw new IllegalArgumentException("Invalid assay for " + id);
@@ -51,6 +54,11 @@ public record Species(String id, Form form, int units, Map<String, Integer> atom
     /** Ore residues and industrial streams with an unspecified assay need a declared, one-way split. */
     public static Species stream(String id, Form form) {
         return new Species(id, form, 1, Map.of(), 0, true);
+    }
+
+    /** A registered item with no GT material prefix, such as fertilizer. Resolved only at recipe reload. */
+    public static Species item(String id) {
+        return stream(id, Form.ITEM);
     }
 
     /** Flat formulas only. Combine repeated atoms in expressions such as NaHCO3 and CH3COOH. */

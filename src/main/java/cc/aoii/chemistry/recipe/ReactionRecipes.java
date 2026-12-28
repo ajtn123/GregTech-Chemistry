@@ -10,6 +10,7 @@ import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Plan;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Route;
 import cc.aoii.chemistry.reaction.Species;
+import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
@@ -18,8 +19,10 @@ import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.TagPrefixEntry;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.Locale;
@@ -58,6 +61,7 @@ public final class ReactionRecipes {
             case REACTOR -> CHEMICAL_RECIPES;
             case LARGE_REACTOR -> LARGE_CHEMICAL_RECIPES;
             case MIXER -> MIXER_RECIPES;
+            case FERMENTER -> FERMENTING_RECIPES;
             case CENTRIFUGE -> CENTRIFUGE_RECIPES;
             case THERMAL_CENTRIFUGE -> THERMAL_CENTRIFUGE_RECIPES;
             case ELECTROMAGNETIC_SEPARATOR -> ELECTROMAGNETIC_SEPARATOR_RECIPES;
@@ -93,7 +97,9 @@ public final class ReactionRecipes {
         prepare(recipe, plan.reaction(), plan.route());
         for (var charge : plan.catalysts()) {
             var catalyst = charge.species();
-            if (catalyst.form().solid()) {
+            if (catalyst.form() == Species.Form.ITEM) {
+                recipe.notConsumable(item(catalyst, charge.amount()));
+            } else if (catalyst.form().solid()) {
                 recipe.notConsumable(itemPrefix(catalyst.form()).value(), material(catalyst), charge.amount());
             } else {
                 recipe.notConsumableFluid(fluid(material(catalyst), catalyst, charge.amount()));
@@ -102,12 +108,13 @@ public final class ReactionRecipes {
         inputs(recipe, plan.batch().inputs());
         outputs(recipe, plan.batch().outputs());
         for (var roll : plan.batch().rolls()) {
-            var prefix = itemPrefix(roll.product().form());
-            var material = material(roll.product());
+            var product = roll.product();
+            var stack = product.form() == Species.Form.ITEM ? item(product, roll.count()) :
+                    ChemicalHelper.get(itemPrefix(product.form()), material(product), roll.count());
             if (roll.maxChance() == 10_000) {
-                recipe.chancedOutput(prefix, material, roll.count(), roll.chance());
+                recipe.chancedOutput(stack, roll.chance());
             } else {
-                recipe.chancedOutput(prefix, material, roll.count(), roll.chance() + "/" + roll.maxChance());
+                recipe.chancedOutput(stack, roll.chance() + "/" + roll.maxChance());
             }
         }
         recipe.save(output);
@@ -118,6 +125,7 @@ public final class ReactionRecipes {
         recipe.addData("chemistry_direction", route.direction().name().toLowerCase(Locale.ROOT));
         if (route.equipment().controlled()) recipe.addCondition(new VesselCondition(route));
         if (route.conditions().cleanroom()) recipe.cleanroom(CleanroomType.CLEANROOM);
+        if (route.conditions().towerOnly()) recipe.disableDistilleryRecipes(true);
         if (route.circuit() > 0) recipe.circuitMeta(route.circuit());
         int coil = route.coil().resolve(s -> material(s).getBlastTemperature());
         if (coil > 0) recipe.blastFurnaceTemp(coil);
@@ -126,6 +134,10 @@ public final class ReactionRecipes {
 
     static void inputs(GTRecipeBuilder recipe, Map<Species, Integer> inputs) {
         inputs.forEach((species, amount) -> {
+            if (species.form() == Species.Form.ITEM) {
+                recipe.inputItems(item(species, amount));
+                return;
+            }
             var material = material(species);
             if (species.form().solid()) recipe.inputItems(itemPrefix(species.form()), material, amount);
             else recipe.inputFluids(fluid(material, species, amount));
@@ -134,6 +146,10 @@ public final class ReactionRecipes {
 
     public static void outputs(GTRecipeBuilder recipe, Map<Species, Integer> outputs) {
         outputs.forEach((species, amount) -> {
+            if (species.form() == Species.Form.ITEM) {
+                recipe.outputItems(item(species, amount));
+                return;
+            }
             var material = material(species);
             if (species.form().solid()) recipe.outputItems(itemPrefix(species.form()), material, amount);
             else recipe.outputFluids(fluid(material, species, amount));
@@ -151,8 +167,16 @@ public final class ReactionRecipes {
             case GEM -> TagPrefix.gem;
             case INGOT -> TagPrefix.ingot;
             case HOT_INGOT -> TagPrefix.ingotHot;
-            case LIQUID, GAS -> throw new IllegalArgumentException("Expected a solid, got " + form);
+            case LIQUID, GAS, ITEM -> throw new IllegalArgumentException("Expected a material prefix, got " + form);
         };
+    }
+
+    private static ItemStack item(Species species, int count) {
+        var key = Identifier.parse(species.id());
+        if (!BuiltInRegistries.ITEM.containsKey(key)) throw new IllegalStateException("Missing item " + key);
+        var stack = new ItemStack(BuiltInRegistries.ITEM.getValue(key), count);
+        if (stack.isEmpty() || count > stack.getMaxStackSize()) throw new IllegalArgumentException("Invalid charge " + stack);
+        return stack;
     }
 
     private static FluidStack fluid(Material material, Species species, int amount) {

@@ -35,6 +35,8 @@ final class InorganicSpecies {
     static final Species MONOCHLORAMINE = gas("monochloramine", "NH2Cl");
     static final Species PHOSPHORIC_ACID = liquid("phosphoric_acid", "H3PO4");
     static final Species SILICON = dust("silicon", 1, "Si");
+    static final Species GYPSUM = dust("gypsum", 8, "CaSO6H4");
+    static final Species ENDER_PEARL = dust("ender_pearl", 10, "BeK4N5");
     static final Species SODIUM_SULFIDE = dust("sodium_sulfide", 3, "Na2S");
     static final Species IRON_CHLORIDE = liquid("iron_iii_chloride", "FeCl3");
 

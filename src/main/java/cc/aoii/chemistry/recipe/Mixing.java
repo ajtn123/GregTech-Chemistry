@@ -5,7 +5,6 @@ package cc.aoii.chemistry.recipe;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
 import cc.aoii.chemistry.fluid.ChemicalPhases;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
-import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
 import com.gregtechceu.gtceu.common.data.GTItems;
@@ -92,13 +91,6 @@ public final class Mixing {
                 .EUt(122880)
                 .duration(400)
                 .save(book.output());
-        book.recipe(MIXER_RECIPES, "rocket_fuel_h8n4c2o4")
-                .inputFluids(GTMaterials.Dimethylhydrazine, 1000)
-                .inputFluids(GTMaterials.DinitrogenTetroxide, 1000)
-                .outputFluids(RocketFuelH8n4c2o4.getFluid(1000))
-                .EUt(1920)
-                .duration(480)
-                .save(book.output());
         book.recipe(MIXER_RECIPES, "viscoelastic_polyurethane")
                 .inputItems(TagPrefix.dust, GTMaterials.Calcite, 5)
                 .inputFluids(Polyurethane, 1000)
@@ -145,20 +137,6 @@ public final class Mixing {
                 .duration(80)
                 .cleanroom(CleanroomType.CLEANROOM)
                 .save(book.output());
-        book.recipe(MIXER_RECIPES, "kelp_slurry")
-                .inputItems(Items.DRIED_KELP.asItem(), 8)
-                .inputFluids(GTMaterials.Water, 1000)
-                .outputFluids(KelpSlurry.getFluid(1000))
-                .EUt(30)
-                .duration(600)
-                .save(book.output());
-        book.recipe(MIXER_RECIPES, "rocket_fuel_cn3h7o3")
-                .inputFluids(Monomethylhydrazine, 1000)
-                .inputFluids(GTMaterials.NitricAcid, 1000)
-                .outputFluids(RocketFuelCn3h7o3.getFluid(1000))
-                .EUt(1920)
-                .duration(200)
-                .save(book.output());
         book.recipe(MIXER_RECIPES, "gamma_rays_photoresist")
                 .inputItems(TagPrefix.dust, Borocarbide, 29)
                 .inputItems(TagPrefix.dust, LanthanumEmbeddedFullerene, 4)
@@ -183,13 +161,6 @@ public final class Mixing {
                 .EUt(480)
                 .duration(300)
                 .save(book.output());
-        book.recipe(MIXER_RECIPES, "rocket_fuel_rp_1")
-                .inputFluids(Rp1, 1000)
-                .inputFluids(GTMaterials.Oxygen.getFluid(FluidStorageKeys.LIQUID, 1000))
-                .outputFluids(RocketFuelRp1.getFluid(1000))
-                .EUt(1920)
-                .duration(16)
-                .save(book.output());
         book.recipe(MIXER_RECIPES, "euv_photoresist")
                 .inputItems(TagPrefix.dust, BisethylenedithiotetraselenafulvalenePerrhenate, 31)
                 .inputFluids(Photoresist, 1000)
@@ -210,13 +181,6 @@ public final class Mixing {
                 .EUt(1966080)
                 .duration(800)
                 .cleanroom(CleanroomType.CLEANROOM)
-                .save(book.output());
-        book.recipe(MIXER_RECIPES, "dense_hydrazine_fuel_mixture")
-                .inputFluids(Hydrazine, 1000)
-                .inputFluids(GTMaterials.Methanol, 1000)
-                .outputFluids(DenseHydrazineFuelMixture.getFluid(1000))
-                .EUt(240)
-                .duration(320)
                 .save(book.output());
         book.recipe(MIXER_RECIPES, "sodium_aluminium_hydride_dust")
                 .inputItems(TagPrefix.dust, AluminiumHydride, 4)
@@ -302,13 +266,6 @@ public final class Mixing {
                 .outputItems(TagPrefix.dust, TiAlChloride)
                 .EUt(120)
                 .duration(400)
-                .save(book.output());
-        book.recipe(MIXER_RECIPES, "coolant_liquid")
-                .inputItems(TagPrefix.dust, GTMaterials.Lazurite, 2)
-                .inputFluids(GTMaterials.DistilledWater, 1000)
-                .outputFluids(CoolantLiquid.getFluid(1000))
-                .EUt(30)
-                .duration(200)
                 .save(book.output());
         book.recipe(MIXER_RECIPES, "clear_ammonia_solution")
                 .inputFluids(GTMaterials.Ammonia, 1000)

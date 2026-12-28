@@ -55,14 +55,13 @@ final class ReactorFeeds {
         var phosphorus = dust("phosphorus", 1, "P");
         var pentoxide = dust("phosphorus_pentoxide", 14, "P4O10");
         var apatite = dust("apatite", 9, "Ca5P3O12Cl");
-        var gypsum = dust("gypsum", 8, "CaSO6H4");
         var oxidize = balance(of(phosphorus, OXYGEN), of(pentoxide));
         var hydrate = balance(of(pentoxide, WATER), of(PHOSPHORIC_ACID));
         catalog.add("phosphate/oxidation", RULE, oxidize,
                 run(REACTOR, "phosphorus_pentoxide_from_elements", 40, 30).circuit(1));
         catalog.add("phosphate/hydration", RULE, hydrate, run(REACTOR, "phosphoric_acid_from_pentoxide", 40, 30));
         catalog.add("phosphate/apatite", RULE,
-                balance(of(apatite, SULFURIC_ACID, WATER), of(gypsum, HYDROCHLORIC_ACID, PHOSPHORIC_ACID)),
+                balance(of(apatite, SULFURIC_ACID, WATER), of(GYPSUM, HYDROCHLORIC_ACID, PHOSPHORIC_ACID)),
                 run(REACTOR, "phosphoric_acid_from_apatite", 320, 30));
         catalog.add("phosphate/elements", PARAMETERIZED, Equation.combine(oxidize, hydrate)
                         .inputOrder(phosphorus, WATER, OXYGEN),

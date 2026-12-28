@@ -168,7 +168,7 @@ public record Equation(Map<Species, Integer> inputs, Map<Species, Integer> outpu
         return new Equation(scale(inputs, batches), scale(outputs, batches), scale(losses, batches), assayNote);
     }
 
-    private static Map<Species, Integer> scale(Map<Species, Integer> side, int batches) {
+    static Map<Species, Integer> scale(Map<Species, Integer> side, int batches) {
         var result = new LinkedHashMap<Species, Integer>();
         side.forEach((material, amount) -> result.put(material, Math.multiplyExact(amount, batches)));
         return result;

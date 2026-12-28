@@ -23,11 +23,9 @@ public final class BaseChemistry {
         ReactionRecipes.base(provider);
         BrewingRecipes.init(provider);
         ChemicalBathRecipes.init(provider);
-        DistillationRecipes.init(provider);
         FuelRecipeChains.init(provider);
         GemSlurryRecipes.init(provider);
         GrowthMediumRecipes.init(provider);
-        LCRCombined.init(provider);
         MixerRecipes.init(provider);
         NaquadahRecipes.init(provider);
         NuclearRecipes.init(provider);
@@ -53,11 +51,6 @@ public final class BaseChemistry {
                 .blastFurnaceTemp(1500)
                 .duration(400).EUt(VA[MV]).save(provider);
 
-        FERMENTING_RECIPES.recipeBuilder("fermented_biomass")
-                .inputFluids(Biomass.getFluid(100))
-                .outputFluids(FermentedBiomass.getFluid(100))
-                .duration(150).EUt(2).save(provider);
-
         WIREMILL_RECIPES.recipeBuilder("string_from_polycaprolactam")
                 .inputItems(ingot, Polycaprolactam)
                 .outputItems(Items.STRING, 32)
@@ -75,16 +68,6 @@ public final class BaseChemistry {
                 .inputFluids(Nitrogen.getFluid(2000))
                 .outputItems(dust, ActivatedCarbon)
                 .duration(640).EUt(64)
-                .save(provider);
-
-        // 4 kelp -> 1 iodine
-        CHEMICAL_RECIPES.recipeBuilder("iodine")
-                .inputItems(Items.DRIED_KELP_BLOCK, 3)
-                .inputFluids(Hydrogen.getFluid(2000))
-                .inputFluids(HydrogenPeroxide.getFluid(1000))
-                .outputItems(dust, Iodine, 1)
-                .outputFluids(Water.getFluid(2000))
-                .duration(200).EUt(VA[MV])
                 .save(provider);
     }
 }

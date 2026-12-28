@@ -4,7 +4,7 @@ package cc.aoii.chemistry.reaction;
 import java.util.List;
 import java.util.Map;
 
-/** One pass through a machine, in slot order. Only equations support algebra and scaling. */
+/** One pass through a machine, in slot order. Only equations support division and reversal. */
 public sealed interface Batch permits Equation, Formulation, Recovery {
     Map<Species, Integer> inputs();
     Map<Species, Integer> outputs();

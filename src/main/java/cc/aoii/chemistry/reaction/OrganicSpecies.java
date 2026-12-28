@@ -17,6 +17,9 @@ final class OrganicSpecies {
     static final Species RAW_OIL = feed("raw_oil", LIQUID);
     static final Species HEAVY_FUEL = feed("heavy_fuel", LIQUID);
     static final Species LIGHT_FUEL = feed("light_fuel", LIQUID);
+    static final Species LUBRICANT = feed("lubricant", LIQUID);
+    static final Species RP_1 = Species.stream("gregtech_chemistry:rp_1", LIQUID);
+    static final Species BIO_DIESEL = feed("bio_diesel", LIQUID);
     static final Species NAPHTHA = feed("naphtha", LIQUID);
     static final Species REFINERY_GAS = feed("refinery_gas", GAS);
     static final Species NATURAL_GAS = feed("natural_gas", GAS);
@@ -64,6 +67,8 @@ final class OrganicSpecies {
     static final Species DIMETHYLDICHLOROSILANE = gas("dimethyldichlorosilane", "C2H6Cl2Si");
     static final Species TETRANITROMETHANE = liquid("tetranitromethane", "CN4O8");
     static final Species BIPHENYL = dust("biphenyl", 2, "C12H10");
+    static final Species PCB = liquid("polychlorinated_biphenyl", "C12H8Cl2");
+    static final Species DIMETHYLHYDRAZINE = liquid("dimethylhydrazine", "C2H8N2");
     static final Species DIMETHYLAMINE = gas("dimethylamine", "C2H7N");
     static final Species VINYL_CHLORIDE = gas("vinyl_chloride", "C2H3Cl");
     static final Species VINYL_ACETATE = liquid("vinyl_acetate", "C4H6O2");

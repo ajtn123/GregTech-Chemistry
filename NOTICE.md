@@ -29,6 +29,7 @@ The source paths below are relative to `com.gtocore`. The new packages are under
 | `reaction/ElectrolysisReactions`, `reaction/SpecialProgram` and `recipe/Electrolysis` | `data/recipe/classified/Electrolyzer` and `data/recipe/processing/` loaders `NaquadahProcess`, `StoneDustProcess` and `Lanthanidetreatment` | Express separations in GT8 formula units and preserve pack-specific workpieces. |
 | `reaction/PlatinumReactions` | `data/recipe/processing/PlatGroupMetals` and `data/recipe/classified/ReactionFurnace` | Unify the sludge routes, model the industrial separation yields and reconcile the palladium, rhodium, osmium and ruthenium batches. |
 | `reaction/OrganicSpecies`, `reaction/PetroleumReactions` and `reaction/PetroleumFractions` | `data/recipe/classified/ChemicaRreactor`, `Desulfurizer`, `PetrochemicalPlant` and `data/recipe/generated/PetrochemRecipes` | Share industrial sulfur recovery rates, cracking grades, direct refining and ordered fuel fractions. |
+| `reaction/Fractionation` and `reaction/Blending` | `data/recipe/MiscRecipe` and `data/recipe/classified/` loaders `Fermenting`, `Distillery` and `Mixer` | Keep the fermentation selector, specialist still cuts, prepared coolant and industrial fuel grades. |
 | `reaction/PolymerReactions`, `reaction/ResinReactions`, `reaction/EngineeringPolymers` and `reaction/SpecialtyPolymers` | `data/recipe/MiscRecipe` and `data/recipe/classified/PolymerizationReactor` | Share polymerization charges and early heat, rod and selector choices. Keep specialist cleanrooms and add an air option for polystyrene. |
 | `reaction/OrganicReactions`, `reaction/ReactorFeeds`, `reaction/Chlorosilanes`, `reaction/AromaticReactions` and `reaction/ResinReactions` | `data/recipe/MiscRecipe`, `data/recipe/processing/NewResearchSystem` and `data/recipe/classified/ChemicaRreactor` | Keep the industrial carrier cycle, catalyst charges, circuits and costs. Define shared chlorine, aromatic and silicone balances. |
 | `reaction/RareEarthReactions`, `reaction/RareEarthLeaching`, `reaction/RareEarthReagents` and `reaction/ResinColumn` | `data/recipe/processing/Lanthanidetreatment` and `data/recipe/classified/` loaders `ReactionFurnace` and `PolymerizationReactor` | Preserve metal selection, resin cycles, engraving gates, chloride separation and ordered chance outputs. Balance oxalic acid production, cerium oxalate and oxide reduction. |
@@ -37,7 +38,7 @@ The source paths below are relative to `com.gtocore`. The new packages are under
 
 ## GregTech CEu and integrations
 
-The 14 base processing groups and the common recipes in [recipe/base](src/main/java/cc/aoii/chemistry/recipe/base)
+The 12 base processing groups and the common recipes in [recipe/base](src/main/java/cc/aoii/chemistry/recipe/base)
 adapt the [native chemical recipes](https://github.com/ajtn123/GregTech-Modern/tree/f013911b33680b6b3c1fe3462c74bfc2d659634d/src/main/java/com/gregtechceu/gtceu/data/recipe/serialized/chemistry)
 by the GregTech CEu team and contributors under LGPL-3.0-only. Chemistry maintains its own entry point and
 implementations. The original sources remain the standalone fallback in GT8. The material units
@@ -75,6 +76,11 @@ and water quantities for the registered formulas.
 adapt `AcidRecipes`, `ReactorRecipes`, `AntidoteRecipes` and `LCRCombined` from GregTech CEu.
 They derive combined routes from the individual stages, retain the fuel ash fractions and
 indium grades, and add selectable reverse reactions and chamber settings.
+[Fractionation](src/main/java/cc/aoii/chemistry/reaction/Fractionation.java) and
+[Blending](src/main/java/cc/aoii/chemistry/reaction/Blending.java) adapt the GregTech CEu
+`DistillationRecipes`, `ChemistryRecipes`, `MixerRecipes` and `LCRCombined` loaders.
+They retain tower-only air separation, align shared routes with the pack and express bulk
+diesel charges as multiples of the Mixer formulas.
 
 [ReactorCrafts](src/main/java/cc/aoii/chemistry/recipe/ReactorCrafts.java) uses the GregTech CEu
 team's tiered component assignments from [MetaTileEntityLoader and GTCraftingComponents](https://github.com/ajtn123/GregTech-Modern/tree/f013911b33680b6b3c1fe3462c74bfc2d659634d/src/main/java/com/gregtechceu/gtceu/data/recipe)

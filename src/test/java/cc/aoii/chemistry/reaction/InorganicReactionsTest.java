@@ -130,7 +130,7 @@ class InorganicReactionsTest {
         }
         var route = run(COMPACT_GAS_COMPRESSOR, "test", 15, 1);
         assertThrows(IllegalArgumentException.class, () -> route.portion(0));
-        assertEquals(4, route.portion(4).circuit(2).reversed().batchDivisor());
+        assertEquals(4, route.portion(4).circuit(2).reversed().scale().divisor());
     }
 
     @Test

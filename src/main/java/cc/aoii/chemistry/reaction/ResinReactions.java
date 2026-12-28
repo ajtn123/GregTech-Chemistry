@@ -50,7 +50,7 @@ final class ResinReactions {
             String suffix = scale == 1 ? "" : "_9";
             var batch = new Formulation("Fish and seed oils give a fixed biodiesel cut per tiny dust of alkali.",
                     amounts(alkali.amount(1), feed(oil, LIQUID).amount(6000 * scale), alcohol.amount(1000 * scale)),
-                    amounts(GLYCEROL.amount(1000 * scale), feed("bio_diesel", LIQUID).amount(6000 * scale)));
+                amounts(GLYCEROL.amount(1000 * scale), BIO_DIESEL.amount(6000 * scale)));
             catalog.formulate("glycerol/" + feedstock + suffix, batch,
                     run(scale == 1 ? REACTOR : LARGE_REACTOR, "glycerol_from_" + feedstock + suffix, 600 * scale, 30));
         }

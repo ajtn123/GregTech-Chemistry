@@ -66,7 +66,6 @@ final class AromaticReactions {
     }
 
     private static void biphenyl(Builder catalog) {
-        var pcb = liquid("polychlorinated_biphenyl", "C12H8Cl2");
         catalog.add("biphenyl/toluene", HANDWRITTEN,
                 new Equation(amounts(BENZENE.amount(1000), TOLUENE.amount(1000)),
                         amounts(BIPHENYL.amount(2), METHANE.amount(1000))),
@@ -75,7 +74,7 @@ final class AromaticReactions {
                 run(REACTOR, "biphenyl_from_oxygen", 400, 480).circuit(1));
         catalog.add("biphenyl/hydrogenation", RULE, balance(of(BIPHENYL, HYDROGEN), of(BENZENE)),
                 run(REACTOR, "benzene_from_biphenyl", 400, 1920).circuit(1));
-        catalog.add("biphenyl/chlorination", RULE, balance(of(BIPHENYL, CHLORINE), of(pcb, HYDROCHLORIC_ACID)),
+        catalog.add("biphenyl/chlorination", RULE, balance(of(BIPHENYL, CHLORINE), of(PCB, HYDROCHLORIC_ACID)),
                 run(REACTOR, "polychlorinated_biphenyl", 200, 256).circuit(2));
     }
 }
