@@ -2575,30 +2575,6 @@ public final class ChemicalReactions {
                 .EUt(120)
                 .duration(140)
                 .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "desulfurize_heavy_fuel")
-                .inputFluids(SulfuricHeavyFuel, 4000)
-                .inputFluids(Hydrogen, 1000)
-                .outputFluids(HydrogenSulfide.getFluid(480))
-                .outputFluids(HeavyFuel.getFluid(4000))
-                .duration(400).EUt(VA[ULV]).save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "desulfurize_light_fuel")
-                .inputFluids(SulfuricLightFuel, 6000)
-                .inputFluids(Hydrogen, 1000)
-                .outputFluids(HydrogenSulfide.getFluid(480))
-                .outputFluids(LightFuel.getFluid(6000))
-                .duration(400).EUt(VA[ULV]).save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "desulfurize_naphtha")
-                .inputFluids(SulfuricNaphtha, 6000)
-                .inputFluids(Hydrogen, 1000)
-                .outputFluids(HydrogenSulfide.getFluid(480))
-                .outputFluids(Naphtha.getFluid(6000))
-                .duration(400).EUt(VA[ULV]).save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "desulfurize_refinery_gas")
-                .inputFluids(SulfuricGas, 8000)
-                .inputFluids(Hydrogen, 1000)
-                .outputFluids(HydrogenSulfide.getFluid(480))
-                .outputFluids(RefineryGas.getFluid(8000))
-                .duration(400).EUt(VA[ULV]).save(book.output());
         book.recipe(CHEMICAL_RECIPES, "chromic_acid_waste_recycle")
                 .inputFluids(ChromicAcidWaste, 2500)
                 .inputItems(dust, Zinc, 4)

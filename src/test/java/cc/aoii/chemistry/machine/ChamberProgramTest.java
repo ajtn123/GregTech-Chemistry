@@ -39,6 +39,15 @@ class ChamberProgramTest {
         assertEquals(new Cost(600, 60), a.window().cost(rating, a.select(rating, 293, 200), cost));
     }
 
+    @Test void hydrogenTreatmentsUseTheSharedScrubberRangeButDirectSulfurRecoveryDoesNot() {
+        var rating = ChamberProgram.rating(1350);
+        var c = ChamberProgram.find("sulfur/hydrogen/naphtha", "forward");
+        assertEquals(Limit.NONE, c.window().limit(rating, c.select(rating, 620, 600)));
+        assertEquals(Limit.LOW_PRESSURE, c.window().limit(rating, c.select(rating, 620, 200)));
+        assertEquals(c, ChamberProgram.find("sulfur/hydrogen/gas", "forward"));
+        assertNull(ChamberProgram.find("sulfur/direct/naphtha", "forward"));
+    }
+
     @Test void automaticHeatTracksInstalledCoilsButManualSettingsCannotExceedThem() {
         var a = ChamberProgram.find("carbonate/magnesite", "forward");
         var cool = ChamberProgram.rating(1100);

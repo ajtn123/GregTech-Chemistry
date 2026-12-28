@@ -25,10 +25,12 @@ public record ChamberProgram(OperatingWindow window) {
             var retort = Reactions.CATALOG.find(Equipment.RETORT, route.path());
             // An ordinary reactor must already admit this exact reaction and direction. No access
             // to a specialist recipe book is conferred by matching a temperature or a path.
-            OperatingWindow window = null;
+            OperatingWindow window;
             if (retort != null && retort.reaction().equals(plan.reaction()) &&
                     retort.route().direction() == route.direction()) {
                 window = retort.route().window();
+            } else if (plan.reaction().startsWith("sulfur/hydrogen/")) {
+                window = new OperatingWindow(480, 680, 300, 600, true);
             } else {
                 window = switch (plan.reaction()) {
                     case "solvay/bicarbonate" -> new OperatingWindow(293, 350, 200, 600, true);

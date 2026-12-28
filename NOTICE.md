@@ -28,13 +28,14 @@ The source paths below are relative to `com.gtocore`. The new packages are under
 | `reaction/MetallurgyReactions` | `data/recipe/processing/StoneDustProcess` and `data/recipe/classified/ChemicaRreactor` | Express red slurry, sulfate exchange and titanium halides as catalog routes with an explicit water loss. |
 | `reaction/ElectrolysisReactions`, `reaction/SpecialProgram` and `recipe/Electrolysis` | `data/recipe/classified/Electrolyzer` and `data/recipe/processing/` loaders `NaquadahProcess`, `StoneDustProcess` and `Lanthanidetreatment` | Express separations in GT8 formula units and preserve pack-specific workpieces. |
 | `reaction/PlatinumReactions` | `data/recipe/processing/PlatGroupMetals` and `data/recipe/classified/ReactionFurnace` | Unify the sludge routes, model the industrial separation yields and reconcile the palladium, rhodium, osmium and ruthenium batches. |
+| `reaction/OrganicSpecies`, `reaction/PetroleumReactions` and `reaction/PetroleumFractions` | `data/recipe/classified/ChemicaRreactor`, `Desulfurizer`, `PetrochemicalPlant` and `data/recipe/generated/PetrochemRecipes` | Share industrial sulfur recovery rates, cracking grades, direct refining and ordered fuel fractions. |
 | `reaction/RareEarthReactions`, `reaction/RareEarthLeaching`, `reaction/RareEarthReagents` and `reaction/ResinColumn` | `data/recipe/processing/Lanthanidetreatment` and `data/recipe/classified/` loaders `ReactionFurnace` and `PolymerizationReactor` | Preserve metal selection, resin cycles, engraving gates, chloride separation and ordered chance outputs. Balance oxalic acid production, cerium oxalate and oxide reduction. |
 | `reaction/ElectrodeReactions`, `recipe/Electroplating` and `electrochemistry/` | `data/recipe/classified/ElectroPlating` and `api/electrochemistry/` | Separate ion transfers from GT8 data, normalize gas and dust quantities, validate membrane transport and add a molten-salt chlorine electrode. |
 | `assets/gregtech_chemistry/lang/` | Material name literals in the above Java declarations | English and Simplified Chinese names under the new material and form keys, with additional labels by Chemistry contributors. |
 
 ## GregTech CEu and integrations
 
-The 17 base processing groups and the common recipes in [recipe/base](src/main/java/cc/aoii/chemistry/recipe/base)
+The 16 base processing groups and the common recipes in [recipe/base](src/main/java/cc/aoii/chemistry/recipe/base)
 adapt the [native chemical recipes](https://github.com/ajtn123/GregTech-Modern/tree/f013911b33680b6b3c1fe3462c74bfc2d659634d/src/main/java/com/gregtechceu/gtceu/data/recipe/serialized/chemistry)
 by the GregTech CEu team and contributors under LGPL-3.0-only. Chemistry maintains its own entry point and
 implementations. The original sources remain the standalone fallback in GT8. The material units
@@ -53,6 +54,11 @@ adapt `RareEarthRecipes` from the same GregTech CEu revision.
 [PlatinumReactions](src/main/java/cc/aoii/chemistry/reaction/PlatinumReactions.java)
 also adapts `PlatGroupMetalsRecipes` from that revision. It keeps the six complementary
 native paths and uses the industrial parameters where the two sources overlap.
+[PetroleumReactions](src/main/java/cc/aoii/chemistry/reaction/PetroleumReactions.java) and
+[PetroleumFractions](src/main/java/cc/aoii/chemistry/reaction/PetroleumFractions.java)
+also adapt the GregTech CEu `PetrochemRecipes` loader from that revision. Chemistry retains
+the cracking ratios and cut order, including exact carbon fractions, and consolidates four
+overlapping sulfur treatments with the industrial versions.
 
 [ReactorCrafts](src/main/java/cc/aoii/chemistry/recipe/ReactorCrafts.java) uses the GregTech CEu
 team's tiered component assignments from [MetaTileEntityLoader and GTCraftingComponents](https://github.com/ajtn123/GregTech-Modern/tree/f013911b33680b6b3c1fe3462c74bfc2d659634d/src/main/java/com/gregtechceu/gtceu/data/recipe)

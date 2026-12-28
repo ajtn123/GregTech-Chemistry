@@ -67,6 +67,9 @@ public final class ReactionRecipes {
             case DISSOLUTION -> book.machine(ChemicalProcess.DISSOLUTION_TREATMENT);
             case RARE_EARTH_CENTRIFUGE -> book.machine(ChemicalProcess.RARE_EARTH_CENTRIFUGAL);
             case POLYMERIZER -> book.machine(ChemicalProcess.POLYMERIZATION_REACTOR);
+            case DESULFURIZER -> book.machine(ChemicalProcess.DESULFURIZER);
+            case PETROCHEMICAL_PLANT -> book.machine(ChemicalProcess.PETROCHEMICAL_PLANT);
+            case STEAM_CRACKER -> book.machine(ChemicalProcess.STEAM_CRACKING);
             case SOLIDIFIER -> FLUID_SOLIDFICATION_RECIPES;
             case ELECTROLYZER -> ELECTROLYZER_RECIPES;
             case DISTILLATION -> DISTILLATION_RECIPES;
@@ -94,7 +97,13 @@ public final class ReactionRecipes {
         inputs(recipe, plan.batch().inputs());
         outputs(recipe, plan.batch().outputs());
         for (var roll : plan.batch().rolls()) {
-            recipe.chancedOutput(itemPrefix(roll.product().form()), material(roll.product()), roll.count(), roll.chance());
+            var prefix = itemPrefix(roll.product().form());
+            var material = material(roll.product());
+            if (roll.maxChance() == 10_000) {
+                recipe.chancedOutput(prefix, material, roll.count(), roll.chance());
+            } else {
+                recipe.chancedOutput(prefix, material, roll.count(), roll.chance() + "/" + roll.maxChance());
+            }
         }
         recipe.save(output);
     }

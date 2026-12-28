@@ -133,6 +133,7 @@ class SeparationReactionsTest {
                 cuts++;
                 assertEquals(fluids.get(cut.circuit() - 1), cut.fluid());
                 assertEquals(whole.inputs(), cut.batch().inputs());
+                assertEquals(whole.rolls(), cut.batch().rolls());
                 whole.outputs().forEach((stream, amount) -> {
                     boolean kept = stream.equals(cut.fluid()) || stream.form().solid();
                     int lost = whole.losses().getOrDefault(stream, 0) + (kept ? 0 : amount);
@@ -141,7 +142,7 @@ class SeparationReactionsTest {
                 });
             }
         }
-        assertEquals(20, cuts);
+        assertEquals(190, cuts);
         var acetate = CATALOG.find(DISTILLATION, "distill_dissolved_calcium_acetate").distilleryCuts();
         assertEquals(2, acetate.get(1).circuit());
         assertEquals(Map.of(QUICKLIME, 2, CARBON_DIOXIDE, 1000), acetate.get(1).batch().outputs());

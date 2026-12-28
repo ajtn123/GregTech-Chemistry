@@ -11,7 +11,7 @@ Install the same build on the client and server. The mod ID is `gregtech_chemist
 
 - **GT8 alone** runs its built-in chemical recipes and generator fuels. Removing Chemistry
   restores that recipe pass automatically. Existing worlds have no migration path.
-- **GT8 with Chemistry** loads the reaction catalog, 17 base recipe groups and common processes.
+- **GT8 with Chemistry** loads the reaction catalog, 16 base recipe groups and common processes.
   A process plant, heated reactor and electrochemical cell provide 19 processing modes.
   Chemistry also registers Retorts, Compact Evaporators, Filter Presses, Compact Gas Compressors,
   casings, glass, components and four catalyst and membrane hatches.
@@ -79,6 +79,7 @@ GT applies the coil discount and overclocks before each job reserves its final E
 | Either reverse carbonation | 350–650 K | 200–600 kPa | High pressure |
 | Sodium bicarbonate from salt | 293–350 K | 200–600 kPa | High pressure |
 | Ammonia recovery from ammonium chloride | 373–480 K | 100–200 kPa | Low pressure |
+| Five hydrogen treatments for sulfur removal | 480–680 K | 300–600 kPa | High pressure |
 
 Enter **0** on either control for the fastest available setting on that axis. The installed coils
 limit temperature. Higher temperature speeds up the batch and increases power draw. Other recipes
@@ -212,6 +213,38 @@ The Distillation Tower collects all listed fractions. A Distillery's circuit pic
 in the tower's output order and keeps eligible solids. The other fractions are lost. For example,
 the calcium acetate tower recovers quicklime, acetone, CO₂ and water. Circuits 1, 2 and 3 on the
 Distillery recover acetone, CO₂ or water respectively alongside a proportional share of quicklime.
+
+## Refining oil
+
+Distill one of four crude oils to collect sour heavy fuel, sour light fuel, sour naphtha and
+sulfuric gas, in that order. The circuit on a Distillery selects one of those cuts and discards
+the others. A tower collects them all. The Petrochemical Plant can also refine each oil directly
+with steam or hydrogen, giving eight product distributions.
+
+| Feed | Reactor batch | Hydrogen | Hydrogen sulfide | Feed per sulfur dust in a Desulfurizer |
+| --- | ---: | ---: | ---: | ---: |
+| Sulfuric heavy fuel | 4,000 | 1,000 | 480 | 12,000 |
+| Sulfuric light fuel | 6,000 | 1,000 | 480 | 12,000 |
+| Sulfuric naphtha | 6,000 | 1,000 | 480 | 12,000 |
+| Sulfuric gas | 8,000 | 1,000 | 480 | 16,000 |
+| Natural gas | 16,000 | 2,000 | 1,000 | 16,000 |
+
+All amounts in the table are mB. Both treatments return the same volume of cleaned fuel or
+refinery gas as the input. The first four reactor routes use 7 EU/t for 400 ticks. Each loses
+20 mB of sulfide equivalent. Natural gas uses 30 EU/t for 160 ticks with full recovery.
+The dedicated Desulfurizer uses 30 EU/t for 120 ticks without hydrogen.
+
+Crack any of seven light hydrocarbons with hydrogen or steam on circuit 2. Heavy fuel,
+light fuel, naphtha and refinery gas each offer mild treatment on circuit 1, severe hydrogen
+treatment on circuit 2 and severe steam treatment on circuit 3. The basic reactor recovers
+half the cracked feed. The Cracker recovers the full volume. The Steam Cracker separately
+adjusts the mild and severe fractions with its temperature and warm-up progress.
+
+For ethylene, try severely steam-cracked naphtha. The tower returns 500 mB ethylene from
+1,000 mB of this feed. Distillery circuit 10 isolates the ethylene. Both machines have a
+one-in-three chance of recovering carbon dust. The 35 petroleum tower recipes generate
+170 single-fluid options. Check [the ordered products](src/main/java/cc/aoii/chemistry/reaction/PetroleumFractions.java)
+before connecting outlets.
 
 ## Pairing electrodes
 
@@ -386,8 +419,8 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The full catalog covers 336 transformations on 357 complete routes before native GT8 copies.
-These include 213 equation routes, 139 recoveries and five special programs. The 17 resin
+The full catalog covers 457 transformations on 478 complete routes before native GT8 copies.
+These include 213 equation routes, 260 recoveries and five special programs. The 17 resin
 carriers have separate engraving recipes for each installation. Another 21 electrode templates
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two
 known formulas it also checks the complete equation, including any unrecovered products.

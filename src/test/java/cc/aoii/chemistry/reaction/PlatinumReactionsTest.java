@@ -121,7 +121,7 @@ class PlatinumReactionsTest {
         for (var bad : List.of(
                 Recovery.of("mixed", Map.of(mix, 1000, WATER, 1000), Map.of(STEAM, 1000)),
                 Recovery.of("mixed", Map.of(mix, 1000), Map.of(STEAM, 1000, CARBON, 1, SALT, 1)),
-                Recovery.of("mixed", Map.of(mix, 1000), Map.of(STEAM, 1000), Recovery.roll(CARBON, 1, 5000)),
+                Recovery.of("mixed", Map.of(mix, 1000), Map.of(STEAM, 1000, SALT, 1), Recovery.roll(CARBON, 1, 5000)),
                 Recovery.of("mixed", Map.of(WATER, 1000), Map.of(mix, 1000, STEAM, 500)),
                 Recovery.of("mixed", Map.of(mix, 1000), Map.of(SALT, 1)))) {
             assertThrows(IllegalArgumentException.class, () -> builder.recover("bad", bad, route));

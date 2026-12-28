@@ -37,6 +37,7 @@ public final class ReactionCatalog {
         REACTION_FURNACE, GAS_COMPRESSOR, COMPACT_GAS_COMPRESSOR, FILTER_PRESS, VACUUM_FREEZER, DISTILLERY,
         FLUID_HEATER, DEHYDRATOR, EVAPORATION_PLANT, SIFTER, CHEMICAL_BATH, THERMAL_CENTRIFUGE,
         ELECTROMAGNETIC_SEPARATOR, CRACKER, DIGESTION, DISSOLUTION, RARE_EARTH_CENTRIFUGE, POLYMERIZER, SOLIDIFIER,
+        DESULFURIZER, PETROCHEMICAL_PLANT, STEAM_CRACKER,
         RETORT(new Controls(Species.Form.DUST, 1300, List.of(new Rating(1350, 300), new Rating(1600, 600)))),
         EVAPORATOR(new Controls(Species.Form.LIQUID, 390, List.of(
                 new Rating(480, 60, 140), new Rating(620, 40, 160), new Rating(750, 30, 180))));
@@ -66,7 +67,8 @@ public final class ReactionCatalog {
         private boolean requiresBook() {
             return switch (this) {
                 case REACTION_FURNACE, GAS_COMPRESSOR, DEHYDRATOR, EVAPORATION_PLANT,
-                     DIGESTION, DISSOLUTION, RARE_EARTH_CENTRIFUGE, POLYMERIZER -> true;
+                     DIGESTION, DISSOLUTION, RARE_EARTH_CENTRIFUGE, POLYMERIZER,
+                     DESULFURIZER, PETROCHEMICAL_PLANT, STEAM_CRACKER -> true;
                 default -> false;
             };
         }
@@ -80,7 +82,8 @@ public final class ReactionCatalog {
     public enum Group {
         BASE, GAS_COMPRESSION, ROASTING, BRINE, MINERAL_SEPARATION, DEHYDRATION, MIXING,
         HEATING, COOLING, CHEMICAL_REACTIONS, CENTRIFUGATION, DISTILLATION,
-        ELECTROLYSIS, NAQUADAH, RARE_EARTH, POLYMERIZATION, PLATINUM_GROUP;
+        ELECTROLYSIS, NAQUADAH, RARE_EARTH, POLYMERIZATION, PLATINUM_GROUP,
+        DESULFURIZATION, PETROCHEMISTRY, STEAM_CRACKING;
 
         public Route run(Equipment machine, String path, int ticks, int euPerTick) {
             return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, Coil.NONE, null, this, 1);
@@ -199,8 +202,9 @@ public final class ReactionCatalog {
             // GT8 copies the first fluid inlet, first solid and each fluid outlet into separate stills.
             long solids = batch.outputs().keySet().stream().filter(s -> s.form().solid()).count();
             var inlet = batch.inputs().keySet().iterator().next();
-            if (batch.inputs().size() != 1 || inlet.form().solid() || solids > 1 || batch.outputs().size() <= solids
-                    || !batch.rolls().isEmpty() || route.circuit != 0) {
+            long fluids = batch.outputs().size() - solids;
+            if (batch.inputs().size() != 1 || inlet.form().solid() || solids + batch.rolls().size() > 1
+                    || fluids < 1 || fluids > 12 || route.circuit != 0) {
                 throw new IllegalArgumentException("Unsupported GT8 distillation slots for " + route.path);
             }
             // Every cut of a variable-grade tower must retain its unassayed feed.
@@ -240,7 +244,8 @@ public final class ReactionCatalog {
                 });
                 Batch cut = switch (batch) {
                     case Equation eq -> new Equation(eq.inputs(), kept, lost, "");
-                    case Recovery recovery -> new Recovery(recovery.inputs(), kept, List.of(), recovery.assayNote(), lost);
+                    case Recovery recovery -> new Recovery(recovery.inputs(), kept, recovery.rolls(),
+                            recovery.assayNote(), lost);
                 };
                 cuts.add(new DistilleryCut(cuts.size() + 1, selected, cut));
             }

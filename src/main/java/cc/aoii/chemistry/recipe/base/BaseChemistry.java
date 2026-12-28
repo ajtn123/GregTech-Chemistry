@@ -32,7 +32,6 @@ public final class BaseChemistry {
         MixerRecipes.init(provider);
         NaquadahRecipes.init(provider);
         NuclearRecipes.init(provider);
-        PetrochemRecipes.init(provider);
         PolymerRecipes.init(provider);
         ReactorRecipes.init(provider);
         SeparationRecipes.init(provider);

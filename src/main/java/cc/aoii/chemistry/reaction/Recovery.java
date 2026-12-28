@@ -11,11 +11,19 @@ import java.util.Objects;
  */
 public record Recovery(Map<Species, Integer> inputs, Map<Species, Integer> outputs,
                        List<Roll> rolls, String assayNote, Map<Species, Integer> losses) implements Batch {
-    public record Roll(Species product, int count, int chance) {
+    /** The stored numerator and denominator match GT's recipe content, including exact fractions. */
+    public record Roll(Species product, int count, int chance, int maxChance) {
+        public Roll(Species product, int count, int chance) {
+            this(product, count, chance, 10_000);
+        }
+
         public Roll {
-            if (!product.form().solid() || count < 1 || chance < 1 || chance >= 10_000) {
-                throw new IllegalArgumentException("Expected a positive solid yield with a chance from 1 to 9999");
+            if (!product.form().solid() || count < 1 || chance < 1 || chance >= maxChance || maxChance > 10_000) {
+                throw new IllegalArgumentException("Expected a positive solid yield with a probability between zero and one");
             }
+            int scale = 10_000 / maxChance;
+            chance *= scale;
+            maxChance *= scale;
         }
     }
 
@@ -35,6 +43,10 @@ public record Recovery(Map<Species, Integer> inputs, Map<Species, Integer> outpu
 
     public static Recovery of(String note, Map<Species, Integer> feeds, Map<Species, Integer> products, Roll... rolls) {
         return new Recovery(feeds, products, List.of(rolls), note, Map.of());
+    }
+
+    public static Roll fraction(Species product, int count, int numerator, int denominator) {
+        return new Roll(product, count, numerator, denominator);
     }
 
     public static Roll roll(Species product, int count, int chance) {
