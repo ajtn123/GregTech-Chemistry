@@ -329,13 +329,6 @@ final class ReactorRecipes {
                 .outputFluids(VinylAcetate.getFluid(1000))
                 .duration(180).EUt(VA[LV]).save(provider);
 
-        CHEMICAL_RECIPES.recipeBuilder("carbon_monoxide_from_carbon")
-                .circuitMeta(1)
-                .inputItems(dust, Carbon)
-                .inputFluids(Oxygen.getFluid(1000))
-                .outputFluids(CarbonMonoxide.getFluid(1000))
-                .duration(40).EUt(VA[ULV]).save(provider);
-
         CHEMICAL_RECIPES.recipeBuilder("carbon_monoxide_from_charcoal_gem")
                 .circuitMeta(1)
                 .inputItems(gem, Charcoal)
@@ -398,13 +391,6 @@ final class ReactorRecipes {
                 .outputFluids(Water.getFluid(1000))
                 .outputFluids(Chloromethane.getFluid(1000))
                 .duration(160).EUt(VA[LV]).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("carbon_dioxide_from_carbon")
-                .circuitMeta(2)
-                .inputItems(dust, Carbon)
-                .inputFluids(Oxygen.getFluid(2000))
-                .outputFluids(CarbonDioxide.getFluid(1000))
-                .duration(40).EUt(VA[ULV]).save(provider);
 
         CHEMICAL_RECIPES.recipeBuilder("carbon_dioxide_from_charcoal_gem")
                 .circuitMeta(2)

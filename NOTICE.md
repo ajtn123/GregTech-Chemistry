@@ -21,7 +21,7 @@ The source paths below are relative to `com.gtocore`. The new packages are under
 | `electrochemistry/` and `machine/` | `api/electrochemistry/`, `common/machine/` hatches, electrochemical workstation, fuel cells, steam cracking and purification units | Separate reaction matching, durability, yields, dosing and water quality from the pack's controllers. |
 | `machine/structure/` | `common/data/machines/` | Adapt the Java layouts, port rules and process choices to a shared plant definition. The pack supplies its own structure files and flotation extension. |
 | `recipe/` | `common/data/GTORecipeTypes`, `data/recipe/classified/`, `processing/` and `generated/PetrochemRecipes` | Port the chemical processes to GT8's recipe builder, inject the machine types and reload output, and resolve ingredients through GT materials. |
-| `reaction/InorganicReactions` | `data/recipe/MiscRecipe`, `data/recipe/classified/GasCompressor` and `data/recipe/classified/ReactionFurnace` | Retain circuit selections, gas compression ratios and costs, and magnesite roasting requirements in shared reaction definitions. |
+| `reaction/InorganicReactions` | `data/recipe/MiscRecipe`, `data/recipe/processing/PlatGroupMetals`, `data/recipe/classified/GasCompressor` and `data/recipe/classified/ReactionFurnace` | Retain gas compression, magnesite roasting and the formate route to formic acid, including their circuit selections and costs. |
 | `reaction/PhaseChanges` | `data/recipe/classified/Vacuum` and `FluidHeater` | Express cooling and heating as explicit phase and pressure grades. |
 | `reaction/BrineReactions` | `data/recipe/processing/BrineRecipes` and `data/recipe/classified/` loaders `Distillery`, `ChemicaRreactor` and `Centrifuge` | Preserve brine and iodide yields and identify the streams with unspecified composition. |
 | `reaction/SeparationReactions` and `reaction/SolutionReactions` | `data/recipe/processing/StoneDustProcess`, `data/recipe/classified/Mixer` and `Dehydrator` | Retain the mineral, dissolution and drying quantities and add filtration and solvent recovery alternatives. |
@@ -42,7 +42,9 @@ explicit equipment options for heating, cooling and separation. The electrolyzer
 adapt `SeparationRecipes`, `NuclearRecipes` and `PlatGroupMetalsRecipes` from that revision,
 including the vanilla feed items and probabilistic gallium output. The furnace and chloride steps
 in [MetallurgyReactions](src/main/java/cc/aoii/chemistry/reaction/MetallurgyReactions.java)
-adapt `TitaniumRecipes` from that revision, correcting the off-gas and rutile amount.
+adapt `TitaniumRecipes` from that revision, correcting the off-gas and rutile amount. The carbon
+oxide pair adapts `ReactorRecipes`. Both installations with Chemistry use the formate sequence
+from GregTech Odyssey in place of the direct formic acid recipe from `AntidoteRecipes`.
 
 [ReactorCrafts](src/main/java/cc/aoii/chemistry/recipe/ReactorCrafts.java) uses the GregTech CEu
 team's tiered component assignments from [MetaTileEntityLoader and GTCraftingComponents](https://github.com/ajtn123/GregTech-Modern/tree/f013911b33680b6b3c1fe3462c74bfc2d659634d/src/main/java/com/gregtechceu/gtceu/data/recipe)

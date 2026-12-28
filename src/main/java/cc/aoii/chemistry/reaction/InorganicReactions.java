@@ -27,6 +27,7 @@ final class InorganicReactions {
                 heated(REACTION_FURNACE, "carbon_dioxide", 240, 30, 1255));
         solvay(catalog, lime);
         salts(catalog);
+        formates(catalog);
         acids(catalog);
         compression(catalog);
     }
@@ -75,6 +76,24 @@ final class InorganicReactions {
         tronaProducts.put(WATER, 2000);
         catalog.add("carbonate/trona", HANDWRITTEN, new Equation(Map.of(TRONA, 16), tronaProducts),
                 run(ELECTROLYZER, "trona_electrolysis", 784, 60));
+    }
+
+    private static void formates(Builder catalog) {
+        for (var gas : of(CARBON_MONOXIDE, CARBON_DIOXIDE)) {
+            int oxygen = gas.atoms().get("O");
+            catalog.add("carbon/" + name(gas), PARAMETERIZED, balance(of(CARBON, OXYGEN), of(gas)),
+                    run(REACTOR, name(gas) + "_from_carbon", 40, 7).circuit(oxygen));
+        }
+
+        var formate = Species.of("gregtech_chemistry:sodium_formate", Species.Form.LIQUID, 1000, "NaCHO2");
+        var sulfate = Species.of("gregtech_chemistry:sodium_sulfate", Species.Form.DUST, 7, "Na2SO4");
+        var acid = liquid("formic_acid", "CH2O2");
+        var group = ReactionCatalog.Group.CHEMICAL_REACTIONS;
+        catalog.add("formate/sodium", RULE, balance(of(SODIUM_HYDROXIDE, CARBON_MONOXIDE), of(formate)),
+                group.run(REACTOR, "sodium_formate", 115, 30));
+        // A CO2 and water shortcut could start in a Solvay line as soon as another feed ran dry.
+        catalog.add("formate/acid", RULE, balance(of(formate, SULFURIC_ACID), of(acid, sulfate)),
+                group.run(REACTOR, "formic_acid", 15, 30).circuit(1));
     }
 
     private static void salts(Builder catalog) {

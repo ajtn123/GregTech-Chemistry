@@ -72,6 +72,21 @@ Changes apply to the next batch. Adding cold feed or accumulating gas in an outp
 the settings alone. There is no equilibrium simulation. The original reactor and electrolyzer
 options remain available while the new routes are being tested.
 
+## Making formic acid
+
+The pack and standalone Chemistry use the same low-voltage route. To make 2,000 mB of formic acid,
+run the first two steps twice and the third step once.
+
+| Chemical Reactor feed per batch | Circuit | Products | Power and time |
+| --- | --- | --- | --- |
+| 1 carbon dust and 1,000 mB oxygen | 1 | 1,000 mB CO | 7 EU/t for 40 ticks |
+| 3 sodium hydroxide dust and 1,000 mB CO | None | 1,000 mB sodium formate | 30 EU/t for 115 ticks |
+| 2,000 mB sodium formate and 1,000 mB sulfuric acid | 1 | 2,000 mB formic acid and 7 sodium sulfate dust | 30 EU/t for 15 ticks |
+
+Circuit 2 with carbon dust takes 2,000 mB of oxygen for 1,000 mB of CO₂. Both gases can also come
+from other processes. An unlocked Solvay reactor with only CO₂ and water left now waits for salt and
+ammonia. Only GT8 without Chemistry retains the direct CO₂ and water recipe for formic acid.
+
 ## Recovering water and crystals
 
 Build an **LV Compact Evaporator** and an **LV Filter Press**. Leave room for two separate
@@ -256,7 +271,7 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The full catalog covers 153 transformations on 174 complete routes before native GT8 copies.
+The full catalog covers 157 transformations on 178 complete routes before native GT8 copies.
 Five of those routes use custom items or a chance roll. An additional 21 electrode templates
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two
 known formulas it also checks the complete equation, including any unrecovered products.

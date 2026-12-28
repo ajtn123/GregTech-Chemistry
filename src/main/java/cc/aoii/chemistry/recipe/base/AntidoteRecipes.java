@@ -53,13 +53,6 @@ final class AntidoteRecipes {
     }
 
     private static void prussianBlueProcess(RecipeOutput provider) {
-        CHEMICAL_RECIPES.recipeBuilder("formic_acid")
-                .inputFluids(CarbonDioxide.getFluid(1000))
-                .inputFluids(Water.getFluid(1000))
-                .outputFluids(FormicAcid.getFluid(1000))
-                .outputFluids(Oxygen.getFluid(1000))
-                .duration(100).EUt(VA[LV]).save(provider);
-
         CHEMICAL_RECIPES.recipeBuilder("ammonium_formate")
                 .inputFluids(Ammonia.getFluid(1000))
                 .inputFluids(FormicAcid.getFluid(1000))

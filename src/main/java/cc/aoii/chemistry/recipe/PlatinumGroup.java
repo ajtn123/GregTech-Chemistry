@@ -66,11 +66,6 @@ public final class PlatinumGroup {
                 .chancedOutput(dustTiny, InertMetalMixture, 4, 9000)
                 .chancedOutput(dustTiny, RarestMetalMixture, 1, 9000)
                 .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "sodium_formate")
-                .inputItems(dust, SodiumHydroxide, 3)
-                .inputFluids(CarbonMonoxide, 1000)
-                .outputFluids(SodiumFormate.getFluid(1000))
-                .duration(115).EUt(VA[LV]).save(book.output());
         book.recipe(CHEMICAL_RECIPES, "raw_platinum_separation")
                 .inputItems(dust, PlatinumRaw, 3)
                 .inputItems(dust, Calcium, 1)

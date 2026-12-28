@@ -134,15 +134,43 @@ class InorganicReactionsTest {
     }
 
     @Test
+    void formicAcidUsesTheLvFormateLineAndCannotConsumeTheSolvayFeed() {
+        var monoxide = plan(REACTOR, "carbon_monoxide_from_carbon");
+        var dioxide = plan(REACTOR, "carbon_dioxide_from_carbon");
+        assertEquals(1, monoxide.route().circuit());
+        assertEquals(2, dioxide.route().circuit());
+        assertEquals(Map.of(CARBON, 1, OXYGEN, 1000), monoxide.equation().inputs());
+        assertEquals(Map.of(CARBON, 1, OXYGEN, 2000), dioxide.equation().inputs());
+        var formate = plan(REACTOR, "sodium_formate");
+        var acid = plan(REACTOR, "formic_acid");
+        assertEquals(1, acid.route().circuit());
+        assertEquals(ReactionCatalog.Group.CHEMICAL_REACTIONS, acid.route().group());
+        assertEquals(0, plan(REACTOR, "sodium_bicarbonate_from_salt").route().circuit());
+        var net = Equation.combine(monoxide.equation().times(2), formate.equation().times(2), acid.equation());
+        assertEquals(Map.of(CARBON, 2, OXYGEN, 2000, SODIUM_HYDROXIDE, 6, SULFURIC_ACID, 1000), net.inputs());
+        assertEquals(Map.of(liquid("formic_acid", "CH2O2"), 2000,
+                Species.of("gregtech_chemistry:sodium_sulfate", Species.Form.DUST, 7, "Na2SO4"), 7), net.outputs());
+        for (var step : List.of(monoxide, formate, acid)) assertTrue(step.route().cost().euPerTick() <= 30);
+    }
+
+    @Test
     void nativeLookupHasDistinctFeedsOrCircuitsIncludingImplicitLargeReactors() {
-        record Key(Equipment machine, Set<Species> inputs, int circuit) {}
+        record Key(Equipment machine, Set<Species> inputs, int circuit) {
+            boolean acceptsSubsetOf(Key other) {
+                return machine == other.machine && (circuit == 0 || circuit == other.circuit)
+                        && other.inputs.containsAll(inputs);
+            }
+        }
         var paths = new HashMap<Key, String>();
         for (var plan : CATALOG.plans()) {
             var route = plan.route();
             var machines = route.equipment() == REACTOR ? List.of(REACTOR, LARGE_REACTOR) : List.of(route.equipment());
             for (var machine : machines) {
                 var key = new Key(machine, plan.equation().inputs().keySet(), route.circuit());
-                assertNull(paths.putIfAbsent(key, route.path()), "GT lookup would shadow " + route.path());
+                // Losing one feed in an unlocked line must not start a shorter recipe with the remaining inputs.
+                paths.forEach((prior, path) -> assertFalse(key.acceptsSubsetOf(prior) || prior.acceptsSubsetOf(key),
+                        () -> "Overlapping feeds on " + machine + " for " + route.path() + " and " + path));
+                paths.put(key, route.path());
             }
         }
     }
