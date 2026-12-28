@@ -53,12 +53,11 @@ final class CeramicFeedstocks {
         var carbonation = balance(of(QUICKLIME, CARBON_DIOXIDE), of(PURE_CARBONATE));
         catalog.add("alkoxide/potassium", RULE, Equation.combine(alcoholysis, carbonation),
                 CHEMICAL_REACTIONS.run(LARGE_REACTOR, "potassium_ethylate_dust", 100, 120).circuit(2));
-        xanthate(catalog, sodium, "sodium", "Na");
-        xanthate(catalog, potassium, "potassium", "K");
+        xanthate(catalog, sodium, "sodium", FlotationFeed.SODIUM);
+        xanthate(catalog, potassium, "potassium", FlotationFeed.POTASSIUM);
     }
 
-    private static void xanthate(Builder catalog, Species ethylate, String metal, String atom) {
-        var product = salt(metal + "_ethylxanthate", 12, "C3H5OS2" + atom);
+    private static void xanthate(Builder catalog, Species ethylate, String metal, Species product) {
         catalog.add("flotation/" + metal, PARAMETERIZED,
                 balance(of(ethylate, reagent("carbon_disulfide", "CS2")), of(product)),
                 CHEMICAL_REACTIONS.run(REACTOR, product.path() + "_dust", 40, 480));

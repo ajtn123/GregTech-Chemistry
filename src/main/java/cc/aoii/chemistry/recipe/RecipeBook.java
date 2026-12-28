@@ -66,6 +66,7 @@ public record RecipeBook(RecipeOutput output, String namespace, Function<Chemica
         FuelRefining.register(book);
         Dissolution.register(book);
         Dehydration.register(book);
+        Flotation.register(book);
         VacuumDrying.register(book);
         Evaporation.register(book);
         GasCompression.register(book);

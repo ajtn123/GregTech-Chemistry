@@ -89,6 +89,7 @@ public final class ReactionRecipes {
             case REACTION_FURNACE -> book.machine(ChemicalProcess.REACTION_FURNACE);
             case DEHYDRATOR -> book.machine(ChemicalProcess.DEHYDRATOR);
             case VACUUM_DRYER -> book.machine(ChemicalProcess.VACUUM_DRYING);
+            case FLOTATION_CELL -> book.machine(ChemicalProcess.FLOTATING_BENEFICIATION);
             case EVAPORATION_PLANT -> book.machine(ChemicalProcess.EVAPORATION);
             case RETORT -> ProcessMachines.RETORT;
             case EVAPORATOR -> ProcessMachines.EVAPORATOR;
@@ -192,7 +193,7 @@ public final class ReactionRecipes {
             case HOT_INGOT -> TagPrefix.ingotHot;
             case PLATE -> TagPrefix.plate;
             case FOIL -> TagPrefix.foil;
-            case FLAKE -> throw new IllegalStateException("The pack must supply its ceramic flake prefix");
+            case FLAKE, MILLED -> throw new IllegalStateException("The pack must supply its prefix for " + form);
             case LIQUID, GAS, PLASMA, ITEM -> throw new IllegalArgumentException("Expected a material prefix, got " + form);
         };
     }

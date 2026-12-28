@@ -12,7 +12,6 @@ import net.minecraft.world.level.block.Block;
 public interface PlantParts {
     enum Casing {
         ADVANCED_ASSEMBLY_LINE_UNIT,
-        ALUMINIUM_BRONZE_CASING,
         AMPROSIUM_ACTIVE_CASING,
         AMPROSIUM_GEARBOX,
         AMPROSIUM_PIPE_CASING,
@@ -38,7 +37,6 @@ public interface PlantParts {
         HYPER_CORE,
         HYPER_MECHANICAL_CASING,
         IMPROVED_SUPERCONDUCTOR_COIL,
-        INCONEL_625_PIPE,
         INDUSTRIAL_FRAMELESS_GLASS,
         INSULATION_TILE_MECHANICAL_BLOCK,
         IRIDIUM_CASING,
@@ -100,6 +98,7 @@ public interface PlantParts {
         LEACHING_MANIFOLD,
         DRYING_TRAYS,
         VIBRATION_UNIT,
+        FLOTATION_AERATOR,
         VACUUM_INTERFACE,
         ENERGY_DATA_HOLDER,
         HEAT_HATCH,

@@ -4,6 +4,7 @@ package cc.aoii.chemistry.machine.structure;
 
 import cc.aoii.chemistry.machine.ChemicalEquipment;
 import cc.aoii.chemistry.machine.DryingChamber;
+import cc.aoii.chemistry.machine.FlotationLine;
 import cc.aoii.chemistry.machine.structure.PlantParts.Ability;
 import cc.aoii.chemistry.machine.structure.PlantParts.Alloy;
 import cc.aoii.chemistry.machine.structure.PlantParts.Casing;
@@ -82,7 +83,10 @@ final class SeparationStructures {
                         .or(abilities(PARALLEL_HATCH).setMaxGlobalLimited(1))
                         .or(abilities(MAINTENANCE).setExactLimit(1)))
                 .where('C', blocks(parts.casing(Casing.HASTELLOY_N_75_PIPE)))
-                .where('E', blocks(parts.casing(Casing.HASTELLOY_N_75_CASING)))
+                .where('E', blocks(parts.casing(Casing.HASTELLOY_N_75_CASING))
+                        .or(blocks(ChemicalEquipment.Casing.FLOTATION_CELL.entry.get())
+                                .setMaxGlobalLimited(FlotationLine.MAX_CELLS, 0))
+                        .or(machines(parts.hatch(Hatch.FLOTATION_AERATOR)).setMaxGlobalLimited(1, 0)))
                 .where('#', air())
                 .extend(PlantLayout.Module.FLOTATION, '~', template("flotation_extension"));
     }
@@ -241,27 +245,5 @@ final class SeparationStructures {
                 .where('P', blocks(GCYMBlocks.CASING_CORROSION_PROOF.get()))
                 .where('Q', parts.frame(GTMaterials.IncoloyMA956))
                 .where('R', controller(definition));
-    }
-
-    static PlantLayout giantFlotationTank(MultiblockMachineDefinition definition, PlantParts parts) {
-        return new PlantLayout(template("giant_flotation_tank"))
-                .where('A', blocks(parts.casing(Casing.HASTELLOY_N_75_CASING))
-                        .or(parts.autoThreadLaserAbilities(definition))
-                        .or(abilities(PARALLEL_HATCH).setMaxGlobalLimited(1))
-                        .or(abilities(MAINTENANCE).setExactLimit(1)))
-                .where('B', controller(definition))
-                .where('C', blocks(GCYMBlocks.CASING_CORROSION_PROOF.get()))
-                .where('D', blocks(parts.casing(Casing.ALUMINIUM_BRONZE_CASING)))
-                .where('E', blocks(parts.casing(Casing.HASTELLOY_N_75_CASING)))
-                .where('F', blocks(ChemicalEquipment.Casing.CALCIUM_OXIDE_CERAMIC_ANTI_METAL_CORROSION_MECHANICAL_BLOCK.entry.get()))
-                .where('G', parts.frame(GTMaterials.WatertightSteel))
-                .where('H', blocks(parts.casing(Casing.INCONEL_625_PIPE)))
-                .where('I', blocks(ChemicalEquipment.Casing.STABILIZED_NAQUADAH_WATER_PLANT_CASING.entry.get()))
-                .where('J', parts.frame(GTMaterials.MaragingSteel300))
-                .where('K', parts.frame(GTMaterials.Duranium))
-                .where('L', blocks(parts.casing(Casing.HASTELLOY_N_75_GEARBOX)))
-                .where('M', blocks(parts.casing(Casing.HASTELLOY_N_75_PIPE)))
-                .where('N', blocks(ChemicalEquipment.Casing.FLOTATION_CELL.entry.get()))
-                .where('O', blocks(parts.casing(Casing.AMPROSIUM_PIPE_CASING)));
     }
 }

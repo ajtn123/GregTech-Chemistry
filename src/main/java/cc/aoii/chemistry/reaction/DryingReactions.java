@@ -102,7 +102,7 @@ final class DryingReactions {
     }
 
     private static void residues(Builder catalog, Keys keys) {
-        process(catalog, "rarest_metal_mixture_dust", 4500, 7680, solution("metal_compound_particle_front").amount(4000),
+        process(catalog, "rarest_metal_mixture_dust", 4500, 7680, FlotationFeed.froth("metal_compound_particle").amount(4000),
                 RED_MUD, keys.dust(PARAMAGNETIC_RESIDUES).amount(48), keys.dust(FERROMAGNETIC_RESIDUES).amount(128),
                 keys.dust(HEAVY_DIAMAGNETIC_RESIDUES).amount(48), keys.dust(HEAVY_FERROMAGNETIC_RESIDUES).amount(48),
                 keys.dust(HEAVY_PARAMAGNETIC_RESIDUES).amount(24), Species.stream("gtceu:rarest_metal_mixture", DUST).amount(24),
@@ -118,7 +118,7 @@ final class DryingReactions {
     }
 
     private static void froth(Builder catalog, String name, int kelvin, int power, Species.Portion... dusts) {
-        var feed = solution(name + "_front");
+        var feed = FlotationFeed.froth(name);
         process(catalog, feed.path() + "_pro", kelvin, power, feed.amount(4000), RED_MUD, dusts);
     }
 

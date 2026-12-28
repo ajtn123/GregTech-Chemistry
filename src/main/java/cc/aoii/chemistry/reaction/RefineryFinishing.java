@@ -41,8 +41,7 @@ final class RefineryFinishing {
                         Map.of(steamCracked, 1000)),
                 CRACKING.run(CRACKER, "steam_cracked_turpentine", 200, 480).circuit(1));
         catalog.recover("turpentine/distill", Recovery.of("Collect turpentine below the naphtha cut.",
-                        Map.of(steamCracked, 1000), amounts(Species.of("gregtech_chemistry:turpentine",
-                                LIQUID, 1000, "C10H16").amount(1000), NAPHTHA.amount(900))),
+                        Map.of(steamCracked, 1000), amounts(FlotationFeed.TURPENTINE.amount(1000), NAPHTHA.amount(900))),
                 DISTILLATION.run(ReactionCatalog.Equipment.DISTILLATION, "turpentine", 400, 1920));
         naquadah(catalog);
         radox(catalog);

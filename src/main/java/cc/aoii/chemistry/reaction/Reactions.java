@@ -26,7 +26,8 @@ public final class Reactions {
     }
 
     /** Called once by an integration after its extra material and item holders have been registered. */
-    public static ReactionCatalog withPackMaterials(Function<PackReagent, String> lookup) {
+    public static ReactionCatalog withPackMaterials(Function<PackReagent, String> lookup,
+                                                     FlotationFeed.Treatment... treatments) {
         var keys = new PackReagent.Keys(lookup);
         var catalog = new ReactionCatalog.Builder(CATALOG);
         ElectrolysisReactions.workpieces(catalog, keys.id(PackReagent.TRINIUM_COMPOUND), keys.id(PackReagent.RAW_ALUMINUM));
@@ -35,6 +36,7 @@ public final class Reactions {
         new PackMinerals(catalog, keys).register();
         CeramicReactions.pack(catalog, keys);
         BoardReactions.pack(catalog, keys);
+        FlotationFeed.pack(catalog, keys, treatments);
         DryingReactions.pack(catalog, keys);
         IndustrialCentrifuges.pack(catalog, keys);
         Leaching.pack(catalog, keys);

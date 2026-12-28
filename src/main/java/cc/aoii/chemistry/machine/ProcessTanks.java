@@ -14,10 +14,6 @@ import net.minecraft.world.phys.AABB;
 public final class ProcessTanks {
     private ProcessTanks() {}
 
-    public static int flotationLanes(boolean expanded) {
-        return expanded ? 8 : 1;
-    }
-
     public static ModifierFunction flotation(MetaMachine machine, RecipeModifier parallel) {
         return source -> {
             var batch = parallel.getModifier(machine, source).apply(source);

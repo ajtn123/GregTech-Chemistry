@@ -71,7 +71,7 @@ final class ResinFeedstocks {
         catalog.add("propylene/glycol", RULE, balance(of(oxide, WATER), of(glycol)),
                 CHEMICAL_REACTIONS.run(REACTOR, "propylene_glycol", 120, 1920));
         // One glycol starts a seven-unit chain. The registered grade measures that charge as 7,200 mB.
-        var polyol = Species.of("gregtech_chemistry:polypropylene_glycol_425", LIQUID, 7200, "C21H44O8");
+        var polyol = FlotationFeed.GLYCOL;
         catalog.add("propylene/polyol", RULE, balance(of(glycol, oxide), of(polyol)),
                 POLYMERIZATION.run(POLYMERIZER, "polypropylene_glycol_425", 400, 7680)
                         .using(POTASSIUM_HYDROXIDE.amount(1)));
@@ -92,8 +92,7 @@ final class ResinFeedstocks {
                         Map.of(crude, 1250), Map.of(purified, 1000)),
                 Group.DISTILLATION.run(DISTILLATION, purified.path(), 200, 30720));
         // One solute and thirteen waters make up the 18,000 mB collector charge.
-        var collector = Species.of("gregtech_chemistry:sodium_diisobutyl_dithiophosphinate_solution",
-                LIQUID, 18000, "C8H44PS2NaO13");
+        var collector = FlotationFeed.COLLECTOR;
         catalog.add("flotation/collector", RULE, balance(of(SULFUR, SODIUM_HYDROXIDE, purified, WATER), of(collector)),
                 CHEMICAL_REACTIONS.run(LARGE_REACTOR, collector.path(), 240, 30720));
     }

@@ -18,7 +18,7 @@ Install the same build on the client and server. The mod ID is `gregtech_chemist
   casings, glass, components and four catalyst and membrane hatches.
 - **With [GTOCEuM Core](https://github.com/ajtn123/GTOCEuM)**, the pack selects specialized controllers
   in place of those three machines. Chemistry defines the layouts, process choices and port rules for
-  46 plants. Core supplies its machine IDs, external structure files, UI, research, ingredients and
+  45 plants. Core supplies its machine IDs, external structure files, UI, research, ingredients and
   progression conditions. Both setups use the same equipment and reaction code.
 - **[Mineralogy](https://github.com/ajtn123/GregTech-Mineralogy)** selects natural deposits,
   reservoirs, lakes and atmospheric collection sites independently of Chemistry. GT8 supplies its
@@ -647,6 +647,32 @@ heated manifold, the greater of hatch parallels and coil parallels applies. The 
 for every 900 K. Removing required equipment pauses paid work. Restore the parts and heat
 to resume without another charge.
 
+## Floating milled ores
+
+The Industrial Flotation Cell takes **64 milled ores** at a time. The mixed-metal recipe
+uses 64 metal compound particle dust instead. Each feed has three reagent options.
+All three make the same froth at the same power and duration. For pyrope, use one row
+of this table per 64 milled ore.
+
+| Collector | Frothing agent | Pyrope froth |
+| --- | --- | ---: |
+| 32 sodium ethylxanthate dust | 8,000 mB turpentine | 1,000 mB |
+| 32 sodium ethylxanthate dust | 4,800 mB polypropylene glycol 425 | 1,000 mB |
+| 1,000 mB sodium diisobutyl dithiophosphinate solution | 4,800 mB polypropylene glycol 425 | 1,750 mB |
+
+For the third option, supply two separate fluid inputs and leave out the xanthate.
+Keep the froth in a tank. Sixteen batches yield 28,000 mB, exactly seven dryer charges.
+Other feeds can change which xanthate you need, the dosage and the required power.
+
+The five Hastelloy N 75 casings at the top of the tower form a cross.
+Replace up to four with extra Flotation Cells, each adding one simultaneous job.
+Fit a High-Capacity Aerator in a free roof position to double the Parallel Hatch limit
+per job and get two jobs per extra cell. The optional side extension raises the base
+from one to eight jobs and provides the laser and acceleration ports. All upgrades
+together allow sixteen jobs. Power and available feed still limit actual throughput.
+Use a screwdriver on the controller to allow or prevent repeated jobs for the same recipe.
+If you remove a fitting mid-run, reinstall the required equipment to finish the paid work.
+
 ## Drying froths and solutions
 
 In GTOCEuM, assemble one Vacuum Drying Furnace and use the controller to select vacuum
@@ -897,11 +923,11 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The pack catalog covers 1,133 transformations on 1,180 complete routes before native GT8 copies.
-These include 561 equation routes, 149 formulations, 465 recoveries and five isotope selections.
+The pack catalog covers 1,172 transformations on 1,219 complete routes before native GT8 copies.
+These include 561 equation routes, 149 formulations, 504 recoveries and five isotope selections.
 The [recipe book](src/main/java/cc/aoii/chemistry/recipe/RecipeBook.java) selects the standalone
-catalog by default. Core adds 77 routes to the 1,103 common entries through `Reactions.withPackMaterials`
-using 60 registered material and item keys. The shared entries, including
+catalog by default. Core adds 116 routes to the 1,103 common entries through `Reactions.withPackMaterials`
+using 61 registered material and item keys. The shared entries, including
 sand, bone meal and sphalerite, retain the same quantities in both catalogs. The 17 resin
 carriers have separate engraving recipes for each installation. Another 21 electrode templates
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two

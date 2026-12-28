@@ -10,6 +10,7 @@ import java.util.function.Function;
 public enum PackReagent {
     TRINIUM_COMPOUND,
     RAW_ALUMINUM,
+    METAL_COMPOUND_PARTICLES,
     RARE_EARTH_METAL,
     ZIRCON,
     ZIRCONIA_CERAMIC,

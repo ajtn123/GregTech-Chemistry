@@ -16,12 +16,12 @@ public record Species(String id, Form form, int units, Map<String, Integer> atom
 
     public enum Form {
         DUST, SMALL_DUST, TINY_DUST, ORE, CRUSHED_ORE, PURIFIED_ORE, GEM, CATALYST, ROD, NUGGET, INGOT, HOT_INGOT,
-        LONG_ROD, PLATE, FOIL, FLAKE, ITEM, LIQUID, GAS, PLASMA;
+        LONG_ROD, PLATE, FOIL, FLAKE, MILLED, ITEM, LIQUID, GAS, PLASMA;
 
         public boolean solid() {
             return switch (this) {
                 case DUST, SMALL_DUST, TINY_DUST, ORE, CRUSHED_ORE, PURIFIED_ORE, GEM, CATALYST, ROD, NUGGET, INGOT,
-                     HOT_INGOT, LONG_ROD, PLATE, FOIL, FLAKE, ITEM -> true;
+                     HOT_INGOT, LONG_ROD, PLATE, FOIL, FLAKE, MILLED, ITEM -> true;
                 case LIQUID, GAS, PLASMA -> false;
             };
         }
