@@ -96,6 +96,37 @@ class OperatingWindowTest {
     }
 
     @Test
+    void recommendedPointsRespectTiersAndAreAsFastAsEveryReachableCorner() {
+        for (var machine : List.of(RETORT, EVAPORATOR)) {
+            for (var plan : CATALOG.routes(machine)) {
+                var route = plan.route();
+                var window = route.window();
+                long voltage = 32;
+                int viable = 0;
+                for (var rating : machine.controls().tiers()) {
+                    var point = window.fastest(rating);
+                    var limit = route.limit(voltage, rating, point);
+                    voltage *= 4;
+                    if (limit != NONE) {
+                        assertTrue(limit == VOLTAGE || limit == INCOMPATIBLE);
+                        continue;
+                    }
+                    viable++;
+                    var recommended = window.cost(rating, point, route.cost());
+                    for (int k : List.of(window.minKelvin(), Math.min(rating.maxKelvin(), window.maxKelvin()))) {
+                        for (int p : List.of(Math.max(rating.minKpa(), window.minKpa()),
+                                Math.min(rating.maxKpa(), window.maxKpa()))) {
+                            var corner = window.cost(rating, new Point(k, p), route.cost());
+                            assertTrue(recommended.ticks() <= corner.ticks(), route.path());
+                        }
+                    }
+                }
+                assertTrue(viable > 0, route.path());
+            }
+        }
+    }
+
+    @Test
     void reducedPressureSpeedsEvaporationButDoesNotUnlockHotterRoutes() {
         var controls = EVAPORATOR.controls();
         var lv = controls.tiers().getFirst();

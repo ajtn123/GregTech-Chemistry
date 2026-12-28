@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 package cc.aoii.chemistry.machine;
 
+import brachy.modularui.api.drawable.Text;
+import brachy.modularui.screen.RichTooltip;
 import cc.aoii.chemistry.reaction.OperatingWindow;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Equipment;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Route;
@@ -8,6 +10,7 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeCondition;
 import com.gregtechceu.gtceu.api.recipe.condition.RecipeConditionType;
+import com.gregtechceu.gtceu.api.recipe.gui.RecipeUIModifier;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -15,7 +18,9 @@ import net.minecraft.network.chat.Component;
 
 import static cc.aoii.chemistry.reaction.Reactions.CATALOG;
 import static cc.aoii.chemistry.reaction.ReactionCatalog.Equipment.RETORT;
+import static com.gregtechceu.gtceu.api.GTValues.LV;
 import static com.gregtechceu.gtceu.api.GTValues.V;
+import static com.gregtechceu.gtceu.api.GTValues.VNF;
 
 /** The same program drives viewer hints, admission and the environment recorded on paid work. */
 public final class VesselCondition extends RecipeCondition<VesselCondition> {
@@ -62,7 +67,22 @@ public final class VesselCondition extends RecipeCondition<VesselCondition> {
         return range(route.window(), null);
     }
 
-    static Component range(OperatingWindow window, OperatingWindow.Rating rating) {
+    @Override
+    public RecipeUIModifier modifyUI() {
+        return (recipe, widget) -> {
+            var tip = new RichTooltip();
+            var ratings = route.equipment().controls().tiers();
+            for (int i = 0; i < ratings.size(); i++) {
+                var rating = ratings.get(i);
+                var point = route.window().fastest(rating);
+                if (route.limit(V[LV + i], rating, point) != OperatingWindow.Limit.NONE) continue;
+                tip.addLine(Text.lang("gregtech_chemistry.vessel.fastest", VNF[LV + i], point.kelvin(), point.kpa()));
+            }
+            widget.textComponents.child(Text.of(getTooltips()).asWidget().tooltip(tip));
+        };
+    }
+
+    public static Component range(OperatingWindow window, OperatingWindow.Rating rating) {
         int maxKelvin = rating == null ? window.maxKelvin() : Math.min(window.maxKelvin(), rating.maxKelvin());
         int minKpa = rating == null ? window.minKpa() : Math.max(window.minKpa(), rating.minKpa());
         int maxKpa = rating == null ? window.maxKpa() : Math.min(window.maxKpa(), rating.maxKpa());

@@ -56,6 +56,7 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
     private final GTRecipe[] previews = new GTRecipe[SIZE];
     private final Demand[] demands = new Demand[SIZE];
     private final Limit[] limits = new Limit[SIZE];
+    private final Component[] details = new Component[SIZE];
     private int installed;
     private long power;
     private Rating rating = ChamberProgram.rating(293);
@@ -106,6 +107,8 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
         Arrays.fill(demands, null);
         Arrays.fill(originals, null);
         Arrays.fill(limits, Limit.NONE);
+        Arrays.fill(details, null);
+        for (int slot = 0; slot < SIZE; slot++) previews[slot] = orders.resolve(lock(slot));
         for (var job : paid) {
             int slot = job.data.getIntOr(SLOT, -1);
             if (slot < 0 || slot >= SIZE || jobs[slot] != null) continue;
@@ -146,10 +149,31 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
     public boolean sharedInputs(int slot) { return (sharedInputs & (1 << slot)) != 0; }
     public boolean sharedOutputs(int slot) { return (sharedOutputs & (1 << slot)) != 0; }
 
-    public Component operatingRange(int slot) {
-        var program = ChamberOrders.program(previews[slot] == null ? jobs[slot] : previews[slot]);
-        return program == null ? null : VesselCondition.range(program.window(),
-                program.window().minKelvin() > rating.maxKelvin() ? null : rating);
+    public static ChamberProgram program(GTRecipe recipe) {
+        return recipe == null ? null : ChamberProgram.find(recipe.data.getStringOr("chemistry_reaction", ""),
+                recipe.data.getStringOr("chemistry_direction", ""));
+    }
+
+    /** Unmodified registry entry for read-only display. The running order may already be parallelized. */
+    public GTRecipe nextTemplate(int slot) {
+        if (slot >= installed) return null;
+        var source = previews[slot];
+        return source == null && lock(slot).isEmpty() ? originals[slot] : source;
+    }
+
+    public ChamberProgram.Preview preview(int slot) {
+        var source = nextTemplate(slot);
+        var program = program(source);
+        return program == null ? null : ChamberOrders.preview(program, source, rating, kelvin[slot], kpa[slot], hostVoltage());
+    }
+
+    public Rating rating() { return rating; }
+
+    public Component detail(int slot) {
+        return switch (state(slot)) {
+            case CONDITIONS, IDLE, OUTPUT -> details[slot];
+            default -> null;
+        };
     }
 
     private void changed(boolean reroute) {
@@ -205,6 +229,7 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
         try {
             locks.set(slot, clear ? "" : orders.nextLock(lock(slot), jobs[slot]));
             previews[slot] = orders.resolve(lock(slot));
+            if (jobs[slot] == null) details[slot] = null;
         } finally {
             releaseView();
         }
@@ -328,8 +353,9 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
         voltageLimit = availablePower;
         try {
             offer = orders.prepare(lock(slot), explicit, rating, kelvin[slot], kpa[slot], availablePower);
-            previews[slot] = orders.origin == null && !lock(slot).isEmpty() ? orders.resolve(lock(slot)) : orders.origin;
+            if (explicit == null || orders.origin != null) previews[slot] = orders.origin;
             limits[slot] = orders.limit;
+            details[slot] = orders.detail;
             blocked = orders.obstruction;
             return offer;
         } finally {
@@ -351,7 +377,9 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
             job.data.putLong("chamber_voltage", orders.origin.getInputEUt().voltage());
             startingRecipe = job;
             consumedInputs.clear();
-            if (!handleRecipeIO(job, IO.IN).isSuccess()) {
+            var payment = handleRecipeIO(job, IO.IN);
+            if (!payment.isSuccess()) {
+                details[slot] = payment.reason();
                 plant().afterWorking();
                 blocked = State.IDLE;
                 return false;
@@ -390,6 +418,7 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
     @Override public State advance(int slot) {
         var job = jobs[slot];
         selected = ports.view(slot);
+        details[slot] = null;
         try {
             if (job.data.getLongOr("chamber_voltage", 0L) > hostVoltage()) {
                 limits[slot] = Limit.VOLTAGE;
@@ -400,10 +429,17 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
                 return State.CONDITIONS;
             }
             limits[slot] = Limit.NONE;
-            if (!RecipeHelper.checkConditions(job, this).isSuccess()) return State.CONDITIONS;
+            var gate = RecipeHelper.checkConditions(job, this);
+            if (!gate.isSuccess()) {
+                details[slot] = gate.reason();
+                return State.CONDITIONS;
+            }
             var match = RecipeHelper.matchTickRecipe(plant(), job);
-            if (!match.isSuccess()) return match.io() == IO.OUT ? State.OUTPUT
-                    : match.capability() == EURecipeCapability.CAP ? State.POWER : State.CONDITIONS;
+            if (!match.isSuccess()) {
+                details[slot] = match.reason();
+                return match.io() == IO.OUT ? State.OUTPUT
+                        : match.capability() == EURecipeCapability.CAP ? State.POWER : State.CONDITIONS;
+            }
             if (!checkedParts) {
                 canWork = plant().onWorking();
                 checkedParts = true;
@@ -424,8 +460,13 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
         var job = jobs[slot];
         selected = ports.view(slot);
         try {
-            if (!RecipeHelper.handleRecipe(plant(), job, IO.OUT, job.outputs, Map.of(), false, true).isSuccess()
-                    || !handleRecipeIO(job, IO.OUT).isSuccess()) return false;
+            var delivery = RecipeHelper.handleRecipe(plant(), job, IO.OUT, job.outputs, Map.of(), false, true);
+            if (delivery.isSuccess()) delivery = handleRecipeIO(job, IO.OUT);
+            if (!delivery.isSuccess()) {
+                details[slot] = delivery.reason();
+                return false;
+            }
+            details[slot] = null;
             plant().afterWorking();
             paid.removeIf(batch -> batch == job);
             demands[slot] = null;

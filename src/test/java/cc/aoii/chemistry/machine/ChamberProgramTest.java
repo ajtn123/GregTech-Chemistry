@@ -4,13 +4,66 @@ package cc.aoii.chemistry.machine;
 import cc.aoii.chemistry.reaction.OperatingWindow.Cost;
 import cc.aoii.chemistry.reaction.OperatingWindow.Limit;
 import cc.aoii.chemistry.reaction.OperatingWindow.Point;
+import cc.aoii.chemistry.reaction.ReactionCatalog.Direction;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Equipment;
 import cc.aoii.chemistry.reaction.Reactions;
 import org.junit.jupiter.api.Test;
 
+import java.util.Locale;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class ChamberProgramTest {
+    @Test void automaticSetupQuotesTheNominalBatchForEveryAdjustableDirection() {
+        var rating = ChamberProgram.rating(ChamberProgram.MAX_KELVIN);
+        for (var plan : Reactions.CATALOG.plans()) {
+            var route = plan.route();
+            var window = route.conditions().chamber();
+            if (window == null) continue;
+            var program = ChamberProgram.find(plan.reaction(), route.direction().name().toLowerCase(Locale.ROOT));
+            assertNotNull(program, route.path());
+            assertEquals(route.direction(), program.direction(), route.path());
+            assertEquals(window, program.window(), route.path());
+            var quote = program.preview(rating, 0, 0, route.cost().euPerTick(), route.cost());
+            assertEquals(window.fastest(rating), quote.point(), route.path());
+            assertEquals(Limit.NONE, quote.limit(), route.path());
+            assertEquals(route.cost(), quote.cost(), route.path());
+            var weak = program.preview(rating, window.minKelvin(), window.minKpa(),
+                    route.cost().euPerTick() - 1, route.cost());
+            assertEquals(Limit.VOLTAGE, weak.limit(), route.path());
+            assertNull(weak.cost(), route.path());
+        }
+    }
+
+    @Test void aNewTargetCanBeInvalidWithoutChangingThePreviousOrder() {
+        var cold = ChamberProgram.find("nitrogen/dimerization", "forward");
+        var hot = ChamberProgram.find("nitrogen/dimerization", "reverse");
+        assertEquals(Direction.FORWARD, cold.direction());
+        assertEquals(Direction.REVERSE, hot.direction());
+        var rating = ChamberProgram.rating(1350);
+        var nominal = new Cost(640, 30);
+        var admitted = cold.preview(rating, 340, 250, 32, nominal);
+        var invalid = cold.preview(rating, 510, 0, 32, nominal);
+        assertEquals(Limit.HOT, invalid.limit());
+        assertNull(invalid.cost());
+        assertEquals(new Point(510, 600), invalid.point());
+        assertEquals(new Cost(960, 15), admitted.cost());
+        assertEquals(new Point(340, 250), admitted.point());
+        assertEquals(new Point(293, 500), cold.preview(rating, 0, 500, 32, nominal).point());
+        assertEquals(new Point(510, 100), hot.preview(rating, 0, 0, 32, new Cost(120, 30)).point());
+    }
+
+    @Test void coilLimitedSetupCannotAdvertiseAnUnreachableRate() {
+        var kiln = ChamberProgram.find("carbonate/magnesite", "forward");
+        var nominal = new Cost(200, 120);
+        var available = kiln.preview(ChamberProgram.rating(1400), 0, 0, 120, nominal);
+        assertEquals(new Point(1400, 100), available.point());
+        assertTrue(available.cost().ticks() > nominal.ticks());
+        var blocked = kiln.preview(ChamberProgram.rating(1100), 0, 0, 120, nominal);
+        assertEquals(Limit.INCOMPATIBLE, blocked.limit());
+        assertNull(blocked.cost());
+    }
+
     @Test void onlyAdmittedDirectionsInheritTheirRetortWindows() {
         var forward = ChamberProgram.find("carbonate/calcite", "forward");
         var reverse = ChamberProgram.find("carbonate/calcite", "reverse");

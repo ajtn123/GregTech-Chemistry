@@ -67,6 +67,12 @@ pause the chamber, supply its ingredients and press **Lock / next** until you se
 The first press during production locks the current batch. **Auto** clears the lock. Each direction
 is a separate recipe. A missing lock target waits until the recipe returns or you clear it.
 
+Hover the **Chemical Plant** line on either reactor recipe in JEI to see its operating range
+and fastest setting with full coils. In a chamber, check the **Next** lines for the direction,
+actual targets, guaranteed output and cost of one batch before discounts, overclocking and parallel
+work. The preview uses the installed coils. A locked program keeps its preview even when paused
+or empty. **Auto temperature and pressure** resets both targets while keeping the lock.
+
 The default limit is one batch per chamber. The total allowance is the larger of the installed
 chamber count and the Parallel Hatch setting. For example, a four-chamber plant with a hatch set
 to 15 can request 4, 1, 8 and 2 batches if its hatches and power supply can sustain them.
@@ -122,6 +128,9 @@ steps in separate chambers. Return ethylanthraquinone to hydrogenation, keep 1,0
 anthracene in the oxidation inlet and replenish the hydrogen and oxygen feeds.
 
 ## Using a Retort
+
+In JEI, hover the temperature and pressure line for a Retort or Compact Evaporator recipe.
+The tooltip gives the fastest settings for each tier that can run that batch.
 
 The LV and MV Retorts work with or without Core. Each craft uses a hull, a pump, two heating coils,
 two cables and a circuit of the matching tier. The heater and regulator run on EU. The machines

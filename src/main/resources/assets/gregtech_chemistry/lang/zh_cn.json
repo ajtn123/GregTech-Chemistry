@@ -104,6 +104,7 @@
   "gregtech_chemistry.machine.filter_press": "分离浆液中的固体。晶浆压滤后的母液可送回蒸发器。",
   "gregtech_chemistry.machine.retort": "加热碳酸盐粉末释放二氧化碳。降温加压后可将气体和氧化物送回反应。",
   "gregtech_chemistry.vessel.cold": "温度过低",
+  "gregtech_chemistry.vessel.fastest": "%s 最快设置为 %s K、%s kPa",
   "gregtech_chemistry.vessel.high_pressure": "压力过高",
   "gregtech_chemistry.vessel.hint": "放入粉末以预览反应",
   "gregtech_chemistry.vessel.hot": "温度过高",

@@ -2,8 +2,11 @@
 package cc.aoii.chemistry.machine;
 
 import cc.aoii.chemistry.reaction.OperatingWindow;
+import cc.aoii.chemistry.reaction.OperatingWindow.Cost;
+import cc.aoii.chemistry.reaction.OperatingWindow.Limit;
 import cc.aoii.chemistry.reaction.OperatingWindow.Point;
 import cc.aoii.chemistry.reaction.OperatingWindow.Rating;
+import cc.aoii.chemistry.reaction.ReactionCatalog.Direction;
 import cc.aoii.chemistry.reaction.Reactions;
 
 import java.util.HashMap;
@@ -11,7 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /** Setpoints for large-reactor recipes executed inside an independently controlled chamber. */
-public record ChamberProgram(OperatingWindow window) {
+public record ChamberProgram(OperatingWindow window, Direction direction) {
     private record Key(String reaction, String direction) {}
     private static final Map<Key, ChamberProgram> PROGRAMS = programs();
     public static final int MAX_KELVIN = 1600;
@@ -24,7 +27,7 @@ public record ChamberProgram(OperatingWindow window) {
             var window = route.conditions().chamber();
             if (window == null) continue;
             var key = new Key(plan.reaction(), route.direction().name().toLowerCase(Locale.ROOT));
-            if (map.put(key, new ChamberProgram(window)) != null) {
+            if (map.put(key, new ChamberProgram(window, route.direction())) != null) {
                 throw new IllegalArgumentException("Duplicate chamber program " + key);
             }
         }
@@ -41,11 +44,17 @@ public record ChamberProgram(OperatingWindow window) {
 
     /** Zero selects the fastest available point on that axis. Keep explicit targets across repairs. */
     public Point select(Rating rating, int kelvin, int kpa) {
-        int target = window.favorHeat() ? Math.min(rating.maxKelvin(), window.maxKelvin())
-                : Math.max(293, window.minKelvin());
-        int pressure = window.favorPressure() ? Math.min(rating.maxKpa(), window.maxKpa())
-                : Math.max(rating.minKpa(), window.minKpa());
-        return new Point(kelvin == 0 ? target : kelvin, kpa == 0 ? pressure : kpa);
+        var best = window.fastest(rating);
+        return new Point(kelvin == 0 ? best.kelvin() : kelvin, kpa == 0 ? best.kpa() : kpa);
+    }
+
+    /** One batch before the host's discounts, parallels and overclocks. A blocked setting has no cost. */
+    public record Preview(ChamberProgram program, Point point, Limit limit, Cost cost) {}
+
+    public Preview preview(Rating rating, int kelvin, int kpa, long voltage, Cost nominal) {
+        var point = select(rating, kelvin, kpa);
+        var limit = voltage < nominal.euPerTick() ? Limit.VOLTAGE : window.limit(rating, point);
+        return new Preview(this, point, limit, limit == Limit.NONE ? window.cost(rating, point, nominal) : null);
     }
 
     public static int temperatureTarget(int kelvin) {

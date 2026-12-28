@@ -47,6 +47,13 @@ public record OperatingWindow(int minKelvin, int maxKelvin, int minKpa, int maxK
         return Limit.NONE;
     }
 
+    /** Best point on each axis within this build. A disjoint rating still fails the normal limit check. */
+    public Point fastest(Rating vessel) {
+        int temperature = favorHeat ? Math.min(vessel.maxKelvin, maxKelvin) : Math.max(293, minKelvin);
+        int pressure = favorPressure ? Math.min(vessel.maxKpa, maxKpa) : Math.max(vessel.minKpa, minKpa);
+        return new Point(temperature, pressure);
+    }
+
     /** Each axis favors one end of its range. The fastest point draws rated EU/t. */
     public Cost cost(Rating vessel, Point point, Cost rated) {
         var reason = limit(vessel, point);
