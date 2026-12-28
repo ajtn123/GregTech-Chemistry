@@ -19,9 +19,12 @@ class RefineryFinishingTest {
         var silver = Species.stream("gtceu:silver", PLASMA);
         var molten = Species.stream("gtceu:silver", LIQUID);
         assertFalse(silver.form().solid());
-        assertEquals(3, CATALOG.candidates(silver.id(), PLASMA).size());
+        var uses = CATALOG.candidates(silver.id(), PLASMA);
+        assertEquals(4, uses.size());
+        assertTrue(uses.contains(CATALOG.find(REACTION_FURNACE, "ultra_low_viscosity_ionic_carrier")));
         for (var stage : Map.of("lightradox", 20, "superlightradox", 50, "crackedradox", 100).entrySet()) {
             var plan = CATALOG.find(CRACKER, stage.getKey());
+            assertTrue(uses.contains(plan));
             assertEquals(1, plan.route().circuit());
             assertEquals(491520, plan.route().cost().euPerTick());
             assertEquals(10, plan.batch().inputs().get(silver));

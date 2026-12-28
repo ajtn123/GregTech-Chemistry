@@ -148,15 +148,6 @@ public final class ChemicalReactions {
                 .EUt(7680)
                 .duration(200)
                 .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "nitrated_triniite_compound_solution")
-                .inputItems(TagPrefix.dust, GTMaterials.SodiumHydroxide, 36)
-                .inputFluids(NitratedTriniiteCompoundSolution, 2000)
-                .outputItems(TagPrefix.dust, ActiniumTriniumHydroxides, 29)
-                .outputItems(TagPrefix.dust, GTMaterials.SodiumSulfide, 12)
-                .outputFluids(ResidualTriniiteSolution.getFluid(2000))
-                .EUt(480)
-                .duration(190)
-                .save(book.output());
         book.recipe(CHEMICAL_RECIPES, "hexamethylenetetramine_dust")
                 .circuitMeta(1)
                 .inputFluids(GTMaterials.Formaldehyde, 4000)
@@ -292,13 +283,6 @@ public final class ChemicalReactions {
                 .outputFluids(GTMaterials.Hydrogen.getFluid(6000))
                 .EUt(120)
                 .duration(185)
-                .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "actinium_oxalate_dust")
-                .inputItems(TagPrefix.dust, GTMaterials.Actinium)
-                .inputFluids(OxalicAcid, 4000)
-                .outputItems(TagPrefix.dust, ActiniumOxalate, 13)
-                .EUt(1920)
-                .duration(200)
                 .save(book.output());
         book.recipe(CHEMICAL_RECIPES, "n_difluorophenylpyrrole")
                 .inputItems(ChemicalForms.CATALYST, GTMaterials.PhosphorusPentoxide)

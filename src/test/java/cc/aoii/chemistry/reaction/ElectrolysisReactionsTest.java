@@ -8,6 +8,7 @@ import java.util.Map;
 
 import static cc.aoii.chemistry.reaction.InorganicSpecies.*;
 import static cc.aoii.chemistry.reaction.ReactionCatalog.Equipment.ELECTROLYZER;
+import static cc.aoii.chemistry.reaction.ReactionCatalog.Equipment.REACTION_FURNACE;
 import static cc.aoii.chemistry.reaction.ReactionCatalog.Group.BASE;
 import static cc.aoii.chemistry.reaction.ReactionCatalog.Group.ELECTROLYSIS;
 import static cc.aoii.chemistry.reaction.Reactions.CATALOG;
@@ -113,7 +114,8 @@ class ElectrolysisReactionsTest {
         assertEquals(CATALOG.group(BASE), pack.group(BASE));
         var trinium = pack.find(ELECTROLYZER, "trinium_compound_dust");
         assertNull(CATALOG.find(ELECTROLYZER, trinium.route().path()));
-        assertEquals(List.of(trinium), pack.candidates(ore.id(), ore.form()));
+        var furnace = pack.find(REACTION_FURNACE, "trinium_compound_dust");
+        assertEquals(List.of(trinium, furnace), pack.candidates(ore.id(), ore.form()));
         assertEquals(Map.of(ore, 14), trinium.equation().inputs());
         assertEquals(Map.of(dust("trinium", 1, "Ke"), 3, dust("actinium", 1, "Ac"), 3,
                 dust("selenium", 1, "Se"), 4, dust("astatine", 1, "At"), 4), trinium.equation().outputs());

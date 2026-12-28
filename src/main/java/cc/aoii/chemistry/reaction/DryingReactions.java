@@ -17,11 +17,11 @@ import static cc.aoii.chemistry.reaction.ReactionCatalog.Group.*;
 import static cc.aoii.chemistry.reaction.ReactionCatalog.Method.*;
 import static cc.aoii.chemistry.reaction.Species.Form.*;
 import static cc.aoii.chemistry.reaction.Species.amounts;
+import static cc.aoii.chemistry.reaction.TriniumReactions.RESIDUAL;
 import static java.util.List.of;
 
 /** Recovered fractions are measured per froth charge. Only the pack supplies the flotation train. */
 final class DryingReactions {
-    private static final Species RESIDUAL = solution("residual_triniite_solution");
     private static final Species ENRICHED = isotope(NaquadahReactions.Grade.ENRICHED);
     private static final Species NAQUADRIA = isotope(NaquadahReactions.Grade.NAQUADRIA);
 

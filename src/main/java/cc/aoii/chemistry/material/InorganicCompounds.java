@@ -322,7 +322,7 @@ public final class InorganicCompounds {
     public static final MaterialRegistryEntry Borocarbide = OWNER.material("borocarbide", b -> b
             .dust()
             .color(0x7e7e22)
-            .components(InorganicCompounds.MixedAstatideSalts, 1, InorganicCompounds.BoronFranciumCarbide, 1)
+            .components(InorganicCompounds.MixedAstatideSalts, 2, InorganicCompounds.BoronFranciumCarbide, 1)
             .flags(DISABLE_DECOMPOSITION)
             .iconSet(DULL));
 

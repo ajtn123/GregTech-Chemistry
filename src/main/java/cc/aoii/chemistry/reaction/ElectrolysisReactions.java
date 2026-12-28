@@ -159,7 +159,7 @@ final class ElectrolysisReactions {
     }
 
     static void workpieces(Builder catalog, String triniumCompoundId, String rawAluminumId) {
-        var ore = Species.of(triniumCompoundId, DUST, 14, "Ke3Ac3Se4At4");
+        var ore = TriniumReactions.compound(triniumCompoundId);
         catalog.add("electrolysis/trinium_compound", RULE,
                 balance(of(ore), of(dust("trinium", 1, "Ke"), dust("actinium", 1, "Ac"),
                         dust("selenium", 1, "Se"), dust("astatine", 1, "At"))),

@@ -821,6 +821,33 @@ Reaction Furnace needs 2,100 K to split the hydride. To recover the helium-beari
 the tower takes 10,000 mB, gives 100 mB of that fraction and returns 9,900 mB of the original
 hydride. Use the tower to keep both products. A Distillery keeps just the chosen cut.
 
+## Running the Reaction Furnace
+
+The furnace accepts 101 [catalog programs](src/main/java/cc/aoii/chemistry/reaction/Reactions.java)
+in the full pack. A recipe can require hotter coils than its electrical tier suggests. Check
+both numbers in JEI. Keep space in the output hatches for the off-gas.
+
+| Product | Minimum heat | What to supply or collect |
+| --- | ---: | --- |
+| Molybdenum trioxide | 2,400 K | Four concentrate dust and 7,250 mB oxygen give four oxide dust and 3,000 mB flue gas. |
+| Hydrogen and deuterium | 2,100 K | Supply platinum SDB resin catalyst and 1,000 mB HD. Collect 1,000 mB of each isotope. |
+| Hot titanium-50 | 2,142 K | Reduce the isotope chloride with two magnesium dust. Recover six magnesium chloride dust. |
+| Zylon | 10,000 K | One pre-Zylon dust gives one Zylon dust and 2,000 mB propane. |
+| Borocarbide | 11,300 K | Combine fifteen boron francium carbide dust with fourteen mixed astatide salts. All 29 dust go into the gamma-ray photoresist charge. |
+
+For trinium in the pack, the Electrolyzer separates fourteen mineral dust directly at
+31,457,280 EU/t. The [wet line](src/main/java/cc/aoii/chemistry/reaction/TriniumReactions.java)
+starts with 28 dust at 9,400 K and 122,880 EU/t. Feed the furnace 40 crystalline nitric acid
+dust, six sodium perchlorate dust and 8,000 mB sulfur dioxide. It returns eight astatine dust,
+24 selenium oxide dust and 4,000 mB nitrated liquor. Run two 2,000 mB reactor charges with
+36 sodium hydroxide dust each. Together they supply the 58 hydroxide dust for one sieving
+matrix treatment. Collect the sodium sulfide and residual liquor separately.
+
+For actinium hydride, react one actinium dust with 2,000 mB oxalic acid and collect the
+4,000 mB hydrogen. At 10,700 K the 13 oxalate dust take six sodium hydride dust, one sodium
+dust, 1,000 mB carbon tetrachloride and 2,000 mB oxygen. Each charge yields four hydride dust,
+eight salt dust and 5,000 mB carbon dioxide.
+
 ## Processing titanium
 
 One ilmenite batch now supplies the rutile for **one hot titanium ingot**. Keep the
@@ -1023,11 +1050,11 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The pack catalog covers 1,206 transformations on 1,253 complete routes before native GT8 copies.
-These include 562 equation routes, 182 formulations, 504 recoveries and five isotope selections.
+The pack catalog covers 1,229 transformations on 1,276 complete routes before native GT8 copies.
+These include 572 equation routes, 193 formulations, 506 recoveries and five isotope selections.
 The [recipe book](src/main/java/cc/aoii/chemistry/recipe/RecipeBook.java) selects the standalone
-catalog by default. Core adds 139 routes to the 1,114 common entries through `Reactions.withPackMaterials`
-using 83 registered material and item keys, two of them optional. The shared entries, including
+catalog by default. Core adds 148 routes to the 1,128 common entries through `Reactions.withPackMaterials`
+using 105 registered material and item keys, two of them optional. The shared entries, including
 sand, bone meal and sphalerite, retain the same quantities in both catalogs. The 17 resin
 carriers have separate engraving recipes for each installation. Another 21 electrode templates
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two
