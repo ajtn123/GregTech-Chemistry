@@ -18,7 +18,7 @@ Install the same build on the client and server. The mod ID is `gregtech_chemist
   casings, glass, components and four catalyst and membrane hatches.
 - **With [GTOCEuM Core](https://github.com/ajtn123/GTOCEuM)**, the pack selects specialized controllers
   in place of those three machines. Chemistry defines the layouts, process choices and port rules for
-  45 plants. Core supplies its machine IDs, external structure files, UI, research, ingredients and
+  44 plants. Core supplies its machine IDs, external structure files, UI, research, ingredients and
   progression conditions. Both setups use the same equipment and reaction code.
 - **[Mineralogy](https://github.com/ajtn123/GregTech-Mineralogy)** selects natural deposits,
   reservoirs, lakes and atmospheric collection sites independently of Chemistry. GT8 supplies its
@@ -853,6 +853,24 @@ For a mix of oxides, centrifuge the enriched or diluted solution. Each pass take
 and yields one small dust of each of the 17 oxides. Enriched feed leaves diluted solution.
 Diluted feed leaves red mud. To reduce any of those oxides, feed ten full oxide dusts and
 three carbon to a 2,500 K Reaction Furnace for four metal dusts and 3,000 mB of carbon dioxide.
+
+## Expanding the Rare Earth Centrifuge
+
+In GTOCEuM, keep the same five-by-five-by-five centrifuge through the rare earth line.
+For mixed feeds allow at least seventeen free output slots per job. Use a Parallel Hatch
+to run several charges together. Supply different feeds to keep independent jobs busy.
+
+| Upgrade | Installation | Result |
+| --- | --- | --- |
+| Rotor bank | Replace eight of the 24 Tungstensteel Gearboxes with Amprosium Gearboxes | One more independent job per complete bank, up to four jobs total |
+| Rare Earth Cascade | Replace nine outer casings with the researched module and eight tiered glass blocks | Unlock laser inputs and glass-based parallel capacity |
+| Parallel Hatch with a cascade | Fit in the outer shell | Cap each job below the glass limit if desired |
+
+Keep 72 sturdy HSSE casings. The lowest glass tier sets the limit at four to the power
+of that tier. Tempered glass gives 16 parallels and borosilicate glass gives 64.
+Incomplete windows stop a fitted cascade. After a repair, all active charges need their
+original rotor banks and at least their original glass grade. Fitting higher grade glass
+affects the next charge.
 
 ## Working on Chemistry
 

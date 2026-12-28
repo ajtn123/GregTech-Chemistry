@@ -5,6 +5,7 @@ package cc.aoii.chemistry.machine.structure;
 import cc.aoii.chemistry.machine.ChemicalEquipment;
 import cc.aoii.chemistry.machine.DryingChamber;
 import cc.aoii.chemistry.machine.FlotationLine;
+import cc.aoii.chemistry.machine.RareEarthCascade;
 import cc.aoii.chemistry.machine.structure.PlantParts.Ability;
 import cc.aoii.chemistry.machine.structure.PlantParts.Alloy;
 import cc.aoii.chemistry.machine.structure.PlantParts.Casing;
@@ -27,49 +28,18 @@ final class SeparationStructures {
         return new PlantLayout(template("rare_earth_centrifugal"))
                 .where('a', controller(definition))
                 .where('b', blocks(GTBlocks.CASING_HSSE_STURDY.get())
-                        .setMinGlobalLimited(80)
-                        .or(abilities(PARALLEL_HATCH).setMaxGlobalLimited(1))
-                        .or(autoAbilities(definition.getRecipeTypes()))
+                        .setMinGlobalLimited(80 - RareEarthCascade.WINDOWS)
+                        .or(parts.glass().setMaxGlobalLimited(RareEarthCascade.WINDOWS, 0))
+                        .or(machines(parts.hatch(Hatch.RARE_EARTH_CASCADE)).setMaxGlobalLimited(1, 0))
+                        .or(abilities(PARALLEL_HATCH).setMaxGlobalLimited(1, 0))
+                        .or(abilities(INPUT_ENERGY).setMaxGlobalLimited(2).setPreviewCount(1))
+                        .or(abilities(INPUT_LASER).setMaxGlobalLimited(2, 0))
+                        .or(parts.autoIOAbilities(definition))
                         .or(abilities(MAINTENANCE).setExactLimit(1)))
-                .where('c', blocks(GTBlocks.CASING_TUNGSTENSTEEL_GEARBOX.get()))
+                .where('c', blocks(GTBlocks.CASING_TUNGSTENSTEEL_GEARBOX.get())
+                        .or(blocks(parts.casing(Casing.AMPROSIUM_GEARBOX))
+                                .setMaxGlobalLimited(RareEarthCascade.BANK_SIZE * RareEarthCascade.MAX_BANKS, 0)))
                 .where('d', blocks(parts.casing(Casing.AMPROSIUM_PIPE_CASING)));
-    }
-
-    static PlantLayout advancedRareEarthCentrifugal(MultiblockMachineDefinition definition, PlantParts parts) {
-        return new PlantLayout(template("comprehensive_tombarthite_processing_facility"))
-                .where('A', blocks(GTBlocks.CASING_PTFE_INERT.get()))
-                .where('B', blocks(parts.casing(Casing.SPS_CASING)))
-                .where('C', blocks(GTBlocks.CASING_HSSE_STURDY.get()))
-                .where('D', blocks(ChemicalEquipment.Glass.CHEMICAL_GRADE_GLASS.entry.get()))
-                .where('E', blocks(parts.casing(Casing.HYPER_CORE)))
-                .where('F', blocks(GTBlocks.FUSION_GLASS.get()))
-                .where('G', parts.light())
-                .where('H', parts.frame(GTMaterials.Duranium))
-                .where('I', blocks(ChemicalEquipment.Casing.PPS_CORROSION_RESISTANT_MECHANICAL_HOUSING.entry.get()))
-                .where('J', blocks(parts.casing(Casing.NEUTRONIUM_STABLE_CASING)))
-                .where('K', parts.frame(parts.alloy(Alloy.Amprosium)))
-                .where('L', blocks(parts.casing(Casing.HASTELLOY_N_75_CASING)))
-                .where('M', blocks(ChemicalEquipment.Casing.CALCIUM_OXIDE_CERAMIC_ANTI_METAL_CORROSION_MECHANICAL_BLOCK.entry.get()))
-                .where('N', blocks(ChemicalEquipment.Casing.STERILE_WATER_PLANT_CASING.entry.get()))
-                .where('O', blocks(GCYMBlocks.ELECTROLYTIC_CELL.get()))
-                .where('P', parts.frame(GTMaterials.Polytetrafluoroethylene))
-                .where('Q', blocks(parts.casing(Casing.INDUSTRIAL_FRAMELESS_GLASS)))
-                .where('R', blocks(ChemicalEquipment.Casing.CHEMICAL_CORROSION_RESISTANT_PIPE_CASING.entry.get()))
-                .where('S', blocks(parts.casing(Casing.AMPROSIUM_PIPE_CASING)))
-                .where('T', blocks(ChemicalEquipment.Casing.HIGH_PRESSURE_PIPE_CASING.entry.get()))
-                .where('U', blocks(parts.casing(Casing.DEGENERATE_RHENIUM_CONSTRAINED_CASING)))
-                .where('V', blocks(parts.casing(Casing.AMPROSIUM_ACTIVE_CASING)))
-                .where('W', blocks(parts.casing(Casing.TITANIUM_NITRIDE_CERAMIC_IMPACT_RESISTANT_MECHANICAL_BLOCK)))
-                .where('X', parts.glass())
-                .where('Y', blocks(parts.casing(Casing.IRIDIUM_CASING)))
-                .where('Z', blocks(GTBlocks.HERMETIC_CASING_UHV.get()))
-                .where('[', blocks(parts.casing(Casing.PRESSURE_CONTAINMENT_CASING)))
-                .where('\\', blocks(parts.casing(Casing.SPS_CASING))
-                        .or(parts.autoLaserAbilities(definition))
-                        .or(abilities(MAINTENANCE).setExactLimit(1)))
-                .where(']', blocks(parts.casing(Casing.AMPROSIUM_GEARBOX)))
-                .where('^', controller(definition))
-                .where('_', blocks(parts.casing(Casing.HIGH_STRENGTH_SUPPORT_SPINDLE)));
     }
 
     static PlantLayout industrialFlotationCell(MultiblockMachineDefinition definition, PlantParts parts) {
