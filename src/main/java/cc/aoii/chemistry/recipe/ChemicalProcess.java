@@ -69,6 +69,8 @@ public enum ChemicalProcess {
         var builder = owner.recipeType(name, group)
                 .setMaxIOSize(inputSlots, outputSlots, inputTanks, outputTanks);
         if (power != IO.NONE) builder.setEUIO(power);
+        // Aqueous and molten chlorine have identical feeds. The other electrode selects the medium.
+        if (this == ELECTROPLATING) builder.onRegister(type -> type.db().enableInputAlternatives());
         return builder;
     }
 }

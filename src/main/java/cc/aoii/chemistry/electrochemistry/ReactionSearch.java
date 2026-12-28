@@ -9,11 +9,12 @@ import com.gregtechceu.gtceu.api.capability.recipe.IRecipeCapabilityHolder;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
+import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.function.BiPredicate;
 
 /** Query GT's live recipe index. Candidate lists must not survive a reload or an inventory change. */
@@ -27,13 +28,14 @@ public final class ReactionSearch {
     private static List<Electrode> electrodes(GTRecipeTypeEntry type, IRecipeCapabilityHolder bank) {
         var candidates = type.value().searchRecipe(bank,
                 recipe -> recipe.data.contains(HalfReaction.KEY) && matches(bank, recipe));
-        var result = new ArrayList<Electrode>();
+        // Repeated tanks can reach the same leaf. Keep distinct recipes with equal feeds exactly once.
+        var result = new TreeMap<Identifier, Electrode>();
         candidates.forEachRemaining(recipe -> {
-            if (recipe != null) recipe.data.getCompound(HalfReaction.KEY)
-                    .ifPresent(tag -> result.add(new Electrode(recipe, HalfReaction.decode(tag))));
+            if (recipe == null || result.containsKey(recipe.id)) return;
+            recipe.data.getCompound(HalfReaction.KEY)
+                    .ifPresent(tag -> result.put(recipe.id, new Electrode(recipe, HalfReaction.decode(tag))));
         });
-        result.sort(Comparator.comparing(entry -> entry.recipe().id));
-        return result;
+        return List.copyOf(result.values());
     }
 
     public static boolean find(GTRecipeTypeEntry type, String energyKey, boolean charging,

@@ -2,7 +2,8 @@
 
 GregTech Chemistry adds chemical materials, processes and equipment to Minecraft 26.1.2 on NeoForge.
 It requires the [GTOCEuM branch of GregTech Modern 8](https://github.com/ajtn123/GregTech-Modern/tree/26.1.2-gto)
-with the [chemistry and generator hooks](https://github.com/ajtn123/GregTech-Modern/blob/26.1.2-gto/src/main/java/com/gregtechceu/gtceu/api/addon/ChemistryProvider.java).
+with the [chemistry and generator hooks](https://github.com/ajtn123/GregTech-Modern/blob/26.1.2-gto/src/main/java/com/gregtechceu/gtceu/api/addon/ChemistryProvider.java)
+and `RecipeDB.enableInputAlternatives()`. Build the pinned GT8 revision before compiling Chemistry.
 Install the same build on the client and server. The mod ID is `gregtech_chemistry`.
 
 ## What runs where
@@ -192,6 +193,9 @@ Five of those routes use custom items or a chance roll. An additional 21 electro
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two
 known formulas it also checks the complete equation, including any unrecovered products.
 The pack's `gto_electrochemistry` GameTest checks the installed membranes and additional electrodes.
+Only the deposition recipe type enables GT8's alternative input paths. This keeps both chlorine
+recipes searchable and lets oxygen alone coexist with oxygen plus water. The controller checks
+the opposite electrode and installed membranes after lookup and considers each candidate ID once.
 
 Reactor circuit 3 neutralizes sodium or potassium hydroxide with hydrochloric acid. Mixer circuit 7
 dilutes hydrochloric, sulfuric or hydrofluoric acid with water. The tower recovers the acid and
