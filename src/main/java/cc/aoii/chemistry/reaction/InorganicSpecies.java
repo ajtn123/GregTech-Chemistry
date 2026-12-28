@@ -26,10 +26,17 @@ final class InorganicSpecies {
     static final Species CARBON_DIOXIDE = gas("carbon_dioxide", "CO2");
     static final Species AMMONIA = gas("ammonia", "NH3");
     static final Species HYDROGEN_SULFIDE = gas("hydrogen_sulfide", "H2S");
+    static final Species HYDROGEN_PEROXIDE = liquid("hydrogen_peroxide", "H2O2");
     static final Species SULFUR_DIOXIDE = gas("sulfur_dioxide", "SO2");
     static final Species SULFUR_TRIOXIDE = gas("sulfur_trioxide", "SO3");
     static final Species NITRIC_OXIDE = gas("nitric_oxide", "NO");
     static final Species NITROGEN_DIOXIDE = gas("nitrogen_dioxide", "NO2");
+    static final Species DINITROGEN_TETROXIDE = gas("dinitrogen_tetroxide", "N2O4");
+    static final Species MONOCHLORAMINE = gas("monochloramine", "NH2Cl");
+    static final Species PHOSPHORIC_ACID = liquid("phosphoric_acid", "H3PO4");
+    static final Species SILICON = dust("silicon", 1, "Si");
+    static final Species SODIUM_SULFIDE = dust("sodium_sulfide", 3, "Na2S");
+    static final Species IRON_CHLORIDE = liquid("iron_iii_chloride", "FeCl3");
 
     static final Species CALCITE = dust("calcite", 5, "CaCO3");
     static final Species QUICKLIME = dust("quicklime", 2, "CaO");

@@ -44,11 +44,13 @@ final class SpecialtyPolymers {
                 new Equation(amounts(acrylonitrile.amount(1000), BUTADIENE.amount(1000), STYRENE.amount(2000)),
                         amounts(abs.amount(4000))), reactor("abs", 420, 480));
 
-        catalog.formulate("polymer/peek", new Formulation("The PEEK grade gives eighteen ingot volumes per charge.",
+        // One charge of PEEK corresponds to eighteen ingot volumes in the pack.
+        var peek = Species.of("gregtech_chemistry:polyetheretherketone", LIQUID, 2592, "C19H12O3");
+        catalog.add("polymer/peek", HANDWRITTEN, new Equation(
                         amounts(powder("difluorobenzophenone", 24, "C13H8F2O").amount(24), SODA_ASH.amount(6),
                                 solution("hydroquinone", "C6H6O2").amount(1000)),
-                        amounts(powder("sodium_fluoride", 2, "NaF").amount(4), blend("polyetheretherketone").amount(2592),
-                                CARBON_DIOXIDE.amount(1000))),
+                        amounts(powder("sodium_fluoride", 2, "NaF").amount(4), peek.amount(2592),
+                                CARBON_DIOXIDE.amount(1000)), amounts(WATER.amount(1000)), ""),
                 reactor("polyetheretherketone", 250, 122880).inCleanroom());
         catalog.formulate("polymer/polyurethane_resin", new Formulation("Silicone oil remains in this formulated resin.",
                         amounts(powder("pentaerythritol", 21, "C5H12O4").amount(1),

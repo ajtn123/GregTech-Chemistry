@@ -21,7 +21,6 @@ public final class BaseChemistry {
 
     public static void init(RecipeOutput provider) {
         ReactionRecipes.base(provider);
-        AcidRecipes.init(provider);
         BrewingRecipes.init(provider);
         ChemicalBathRecipes.init(provider);
         DistillationRecipes.init(provider);

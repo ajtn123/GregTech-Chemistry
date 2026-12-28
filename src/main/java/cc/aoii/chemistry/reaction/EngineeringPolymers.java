@@ -48,8 +48,8 @@ final class EngineeringPolymers {
         catalog.add("pbi/nitration", RULE, nitrate, run(REACTOR, "nitrochlorobenzene", 100, 480));
         var reduce = balance(of(nitro, HYDROGEN), of(dichloro, WATER)).discard(WATER, 4000);
         withAdditive(catalog, "dichlorobenzidine", reduce, dust("copper", 1, "Cu"), REACTOR, 200, 1920);
-        catalog.catalyzed("pbi/amination", RULE, balance(of(dichloro, AMMONIA), of(DIAMINE, HYDROCHLORIC_ACID)),
-                dust("zinc", 1, "Zn").amount(1), run(LARGE_REACTOR, "diaminobenzidine", 100, 7680));
+        catalog.add("pbi/amination", RULE, balance(of(dichloro, AMMONIA), of(DIAMINE, HYDROCHLORIC_ACID)),
+                run(LARGE_REACTOR, "diaminobenzidine", 100, 7680).using(dust("zinc", 1, "Zn").amount(1)));
     }
 
     private static void diester(Builder catalog) {
@@ -90,8 +90,8 @@ final class EngineeringPolymers {
     private static void nylon(Builder catalog) {
         var nitrosyl = gas("nitrosyl_chloride", "NOCl");
         var oxime = dust("cyclohexanone_oxime", 19, "C6H11NO");
-        catalog.catalyzed("nylon/cyclohexane", RULE, balance(of(BENZENE, HYDROGEN), of(CYCLOHEXANE)),
-                dust("nickel", 1, "Ni").amount(1), run(REACTOR, "cyclohexane", 400, 480));
+        catalog.add("nylon/cyclohexane", RULE, balance(of(BENZENE, HYDROGEN), of(CYCLOHEXANE)),
+                run(REACTOR, "cyclohexane", 400, 480).using(dust("nickel", 1, "Ni").amount(1)));
         catalog.add("nylon/nitrosyl", RULE, balance(of(CHLORINE, NITRIC_OXIDE), of(nitrosyl)),
                 run(REACTOR, "nitrosyl_chloride", 100, 30));
         catalog.add("nylon/oxime", RULE, balance(of(CYCLOHEXANE, nitrosyl), of(oxime, HYDROCHLORIC_ACID)),

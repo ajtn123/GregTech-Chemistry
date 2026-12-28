@@ -32,17 +32,17 @@ final class RareEarthReagents {
         var ethanol = liquid("ethanol", "C2H6O");
         var methanol = liquid("methanol", "CH4O");
         var sugar = dust("sugar", 3, "CH2O");
-        catalog.catalyzed("oxalic_acid/ethanol", RULE,
-                balance(of(OXYGEN, ethanol), of(OXALIC_ACID, WATER)).times(9), catalyst,
-                RARE_EARTH.run(LARGE_REACTOR, "oxalic_acid21", 400, 240));
+        catalog.add("oxalic_acid/ethanol", RULE,
+                balance(of(OXYGEN, ethanol), of(OXALIC_ACID, WATER)).times(9),
+                RARE_EARTH.run(LARGE_REACTOR, "oxalic_acid21", 400, 240).using(catalyst));
         // The carbon feeds can substitute for each other algebraically. Fix their intended 1:1 ratio.
-        catalog.catalyzed("oxalic_acid/methanol", HANDWRITTEN,
+        catalog.add("oxalic_acid/methanol", HANDWRITTEN,
                 new Equation(amounts(OXYGEN.amount(27000), methanol.amount(9000), CARBON_MONOXIDE.amount(9000)),
-                        amounts(OXALIC_ACID.amount(9000), WATER.amount(9000))), catalyst,
-                RARE_EARTH.run(LARGE_REACTOR, "oxalic_acid22", 400, 240));
-        catalog.catalyzed("oxalic_acid/sugar", RULE,
-                balance(of(sugar, NITRIC_ACID), of(OXALIC_ACID, NITRIC_OXIDE, WATER)).times(3), catalyst,
-                RARE_EARTH.run(LARGE_REACTOR, "oxalic_acid23", 300, 120));
+                        amounts(OXALIC_ACID.amount(9000), WATER.amount(9000))),
+                RARE_EARTH.run(LARGE_REACTOR, "oxalic_acid22", 400, 240).using(catalyst));
+        catalog.add("oxalic_acid/sugar", RULE,
+                balance(of(sugar, NITRIC_ACID), of(OXALIC_ACID, NITRIC_OXIDE, WATER)).times(3),
+                RARE_EARTH.run(LARGE_REACTOR, "oxalic_acid23", 300, 120).using(catalyst));
 
         catalog.add("rare_earth/precipitate_cerium", RULE,
                 balance(of(CERIUM_CHLORIDE, OXALIC_ACID), of(CERIUM_OXALATE, HYDROCHLORIC_ACID)),

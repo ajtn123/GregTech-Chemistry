@@ -20,6 +20,11 @@ final class MetallurgyReactions {
     private MetallurgyReactions() {}
 
     static void register(ReactionCatalog.Builder catalog) {
+        titanium(catalog);
+        indium(catalog);
+    }
+
+    private static void titanium(ReactionCatalog.Builder catalog) {
         // One FeTiO3 yields one TiO2 (three dusts). Only one oxygen atom remains for the off-gas.
         catalog.add("titanium/ilmenite", RULE,
                 balance(of(ILMENITE, CARBON), of(WROUGHT_IRON, RUTILE, CARBON_MONOXIDE)),
@@ -48,5 +53,23 @@ final class MetallurgyReactions {
         catalog.add("titanium/fluorination", RULE,
                 balance(of(TITANIUM_TETRACHLORIDE, FLUORINE), of(CHLORINE, TITANIUM_TETRAFLUORIDE)),
                 CHEMICAL_REACTIONS.run(REACTOR, "titanium_tetrafluoride", 800, 1920));
+    }
+
+    private static void indium(ReactionCatalog.Builder catalog) {
+        var concentrate = Species.stream("gtceu:indium_concentrate", Species.Form.LIQUID);
+        var aluminium = dust("aluminium", 1, "Al");
+        var sulfite = dust("aluminium_sulfite", 14, "Al2S3O9");
+        var tailings = liquid("lead_zinc_solution", "PbAgZnS3H2O");
+        var indium = dust("indium", 1, "In");
+        var small = indium.grade(indium.id(), Species.Form.SMALL_DUST, 4);
+        for (int batches : of(1, 4)) {
+            var product = batches == 1 ? small : indium;
+            var split = Recovery.of("Four buckets of concentrate carry one dust of indium.",
+                    amounts(aluminium.amount(4 * batches), concentrate.amount(1000 * batches)),
+                    amounts(product.amount(1), sulfite.amount(4 * batches), tailings.amount(1000 * batches)));
+            String suffix = batches == 1 ? "" : "_4x";
+            catalog.recover("indium/cementation" + suffix, split,
+                    run(REACTOR, "indium_concentrate_separation" + suffix, 50 * batches, 600).circuit(batches));
+        }
     }
 }

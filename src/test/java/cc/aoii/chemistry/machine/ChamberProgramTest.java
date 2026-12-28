@@ -64,6 +64,23 @@ class ChamberProgramTest {
         assertNull(ChamberProgram.find("addition/polyethylene/heated_air", "reverse"));
     }
 
+    @Test void coolPressurizedDimerizationAndHotDissociationRemainIndependent() {
+        var cold = ChamberProgram.find("nitrogen/dimerization", "forward");
+        var hot = ChamberProgram.find("nitrogen/dimerization", "reverse");
+        var vessel = ChamberProgram.rating(1350);
+        var condensed = cold.select(vessel, 0, 0);
+        var split = hot.select(vessel, 0, 0);
+        assertEquals(new Point(293, 600), condensed);
+        assertEquals(new Point(510, 100), split);
+        var rated = new Cost(640, 30);
+        assertEquals(rated, cold.window().cost(vessel, condensed, rated));
+        assertEquals(new Cost(960, 15), cold.window().cost(vessel, new Point(340, 250), rated));
+        assertEquals(Limit.HOT, cold.window().limit(vessel, split));
+        assertEquals(Limit.COLD, hot.window().limit(vessel, condensed));
+        assertEquals(Limit.NONE, cold.window().limit(vessel, condensed));
+        assertEquals(Limit.NONE, hot.window().limit(vessel, split));
+    }
+
     @Test void automaticHeatTracksInstalledCoilsButManualSettingsCannotExceedThem() {
         var a = ChamberProgram.find("carbonate/magnesite", "forward");
         var cool = ChamberProgram.rating(1100);

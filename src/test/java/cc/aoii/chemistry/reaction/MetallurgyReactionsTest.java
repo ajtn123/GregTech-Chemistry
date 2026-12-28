@@ -20,6 +20,24 @@ class MetallurgyReactionsTest {
     }
 
     @Test
+    void indiumCementationTradesFourSmallDustsForOneFullDust() {
+        var single = CATALOG.find(REACTOR, "indium_concentrate_separation");
+        var bulk = CATALOG.find(REACTOR, "indium_concentrate_separation_4x");
+        assertInstanceOf(Recovery.class, single.batch());
+        assertEquals(1, single.route().circuit());
+        assertEquals(4, bulk.route().circuit());
+        assertEquals(single.route().cost().euPerTick(), bulk.route().cost().euPerTick());
+        assertEquals(4 * single.route().cost().ticks(), bulk.route().cost().ticks());
+        single.batch().inputs().forEach((s, n) -> assertEquals(4 * n, bulk.batch().inputs().get(s)));
+        var indium = dust("indium", 1, "In");
+        assertEquals(1, bulk.batch().outputs().get(indium));
+        assertEquals(1, single.batch().outputs().get(indium.grade(indium.id(), Species.Form.SMALL_DUST, 4)));
+        single.batch().outputs().forEach((s, n) -> {
+            if (!s.id().equals(indium.id())) assertEquals(4 * n, bulk.batch().outputs().get(s));
+        });
+    }
+
+    @Test
     void oneIlmeniteUnitMakesOneHotTitaniumEvenWhenAllReagentsAreRecycled() {
         var kiln = batch(BLAST_FURNACE, "rutile_from_ilmenite");
         var chlorination = batch(REACTOR, "titanium_tetrachloride");

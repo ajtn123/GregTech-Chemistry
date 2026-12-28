@@ -22,6 +22,9 @@ import static java.util.List.of;
 final class ResinReactions {
     private ResinReactions() {}
 
+    private static final Equation GLYCEROL_CYCLIZATION =
+            balance(of(GLYCEROL, HYDROCHLORIC_ACID), of(WATER, EPICHLOROHYDRIN));
+
     static void register(Builder catalog) {
         for (String oil : of("seed_oil", "fish_oil")) {
             glycerol(catalog, oil, METHANOL);
@@ -56,8 +59,14 @@ final class ResinReactions {
     private static void epoxy(Builder catalog) {
         var allyl = balance(of(PROPENE, CHLORINE), of(HYDROCHLORIC_ACID, ALLYL_CHLORIDE));
         catalog.add("epoxy/allyl_chloride", RULE, allyl, run(REACTOR, "allyl_chloride", 160, 30).circuit(1));
-        catalog.add("epoxy/glycerol", RULE, balance(of(GLYCEROL, HYDROCHLORIC_ACID), of(WATER, EPICHLOROHYDRIN)),
+        catalog.add("epoxy/glycerol", RULE, GLYCEROL_CYCLIZATION,
                 run(REACTOR, "epichlorohydrin_from_glycerol", 480, 30));
+        var neutralize = balance(of(HYDROCHLORIC_ACID, SODIUM_HYDROXIDE), of(SALT_WATER));
+        catalog.add("epoxy/glycerol_recovery", PARAMETERIZED,
+                Equation.combine(GLYCEROL_CYCLIZATION.reverse(), neutralize)
+                        .inputOrder(SODIUM_HYDROXIDE, EPICHLOROHYDRIN, WATER),
+                ReactionCatalog.Group.CHEMICAL_REACTIONS.run(LARGE_REACTOR, "glycerol_a", 150, 7680).circuit(1)
+                        .using(SODA_ASH.amount(1), CARBON_DIOXIDE.amount(10000)));
         var cyclize = balance(of(SODIUM_HYDROXIDE, ALLYL_CHLORIDE, HYPOCHLOROUS_ACID), of(SALT_WATER, EPICHLOROHYDRIN));
         catalog.add("epoxy/cyclization", RULE, cyclize, run(REACTOR, "epichlorohydrin_from_allyl_chloride", 480, 30));
 
@@ -70,8 +79,6 @@ final class ResinReactions {
                 direct.inputOrder(SODIUM_HYDROXIDE, CHLORINE, PROPENE, HYPOCHLOROUS_ACID),
                 run(LARGE_REACTOR, "epichlorohydrin_shortcut_hypochlorous", 640, 30).circuit(24));
 
-        catalog.add("epoxy/cumene", RULE, balance(of(OXYGEN, CUMENE), of(PHENOL, ACETONE)),
-                run(REACTOR, "phenol_from_cumene", 160, 30));
         var bisphenol = balance(of(HYDROCHLORIC_ACID, ACETONE, PHENOL), of(BISPHENOL_A, DILUTED_HCL));
         catalog.add("epoxy/bisphenol", RULE, bisphenol, run(REACTOR, "bisphenol_a", 160, 30).circuit(1));
         var epoxy = feed("epoxy", LIQUID);
@@ -134,7 +141,7 @@ final class ResinReactions {
 
     private static void sulfide(Builder catalog, Species gas, int volume, int yield, Route... routes) {
         var batch = new Formulation("Both atmospheres release the same salt while changing resin recovery.",
-                amounts(dust("sodium_sulfide", 3, "Na2S").amount(3), DICHLOROBENZENE.amount(1000), gas.amount(volume)),
+                amounts(SODIUM_SULFIDE.amount(3), DICHLOROBENZENE.amount(1000), gas.amount(volume)),
                 amounts(SALT.amount(4), feed("polyphenylene_sulfide", LIQUID).amount(yield)));
         catalog.formulate("resin/sulfide_" + (gas == AIR ? "air" : "oxygen"), batch, routes);
     }

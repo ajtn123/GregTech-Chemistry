@@ -106,7 +106,7 @@ class ResinReactionsTest {
             var dust = solid.grade(solid.id(), DUST, solid.units() / 9);
             assertEquals(1, small.batch().losses().get(solid));
             assertEquals(1, large.batch().losses().get(dust));
-            assertNull(small.catalyst());
+            assertTrue(small.catalysts().isEmpty());
             assertEquals(9 * small.route().cost().ticks(), large.route().cost().ticks());
             small.batch().inputs().forEach((s, n) -> {
                 if (!s.form().solid()) assertEquals(n * 9, large.batch().inputs().get(s));
@@ -132,8 +132,8 @@ class ResinReactionsTest {
         var recovered = Equation.combine(lactam.times(2), wash);
         assertTrue(recovered.inputs().keySet().stream().allMatch(s -> s.form().solid()));
         assertTrue(recovered.outputs().keySet().stream().allMatch(s -> s.form().solid()));
-        assertEquals(dust("nickel", 1, "Ni").amount(1), CATALOG.find(REACTOR, "cyclohexane").catalyst());
-        assertEquals(dust("zinc", 1, "Zn").amount(1), CATALOG.find(LARGE_REACTOR, "diaminobenzidine").catalyst());
+        assertEquals(dust("nickel", 1, "Ni").amount(1), CATALOG.find(REACTOR, "cyclohexane").catalysts().getFirst());
+        assertEquals(dust("zinc", 1, "Zn").amount(1), CATALOG.find(LARGE_REACTOR, "diaminobenzidine").catalysts().getFirst());
     }
 
     @Test void sharedChargesRetainDifferentMachineGates() {
@@ -144,9 +144,9 @@ class ResinReactionsTest {
         assertEquals(0, specialist.route().coil().kelvin());
         assertEquals(3 * furnace.route().cost().ticks(), specialist.route().cost().ticks());
         var conventional = CATALOG.find(REACTOR, "polybenzimidazole");
-        assertFalse(conventional.route().environment().cleanroom());
+        assertFalse(conventional.route().conditions().cleanroom());
         assertSame(conventional.batch(), CATALOG.find(POLYMERIZER, "polybenzimidazole").batch());
-        var clean = CATALOG.group(POLYMERIZATION).stream().filter(p -> p.route().environment().cleanroom())
+        var clean = CATALOG.group(POLYMERIZATION).stream().filter(p -> p.route().conditions().cleanroom())
                 .map(p -> p.route().path()).collect(Collectors.toSet());
         assertEquals(Set.of("pre_zylon_dust", "polyetheretherketone", "polyurethaneresin", "paa",
                 "polybenzimidazole"), clean);

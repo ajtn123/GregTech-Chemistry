@@ -118,12 +118,12 @@ public record Equation(Map<Species, Integer> inputs, Map<Species, Integer> outpu
         return new Equation(inputs, delivered, lost, assayNote);
     }
 
-    /** Charge this item on each run, with no saleable residue or contribution to product yield. */
+    /** Spend this material on each run, with no recoverable residue or contribution to product yield. */
     public Equation consumeAid(Species.Portion aid) {
         var material = aid.species();
-        if (!material.form().solid() || material.unassayed() || inputs.containsKey(material) ||
+        if (material.unassayed() || inputs.containsKey(material) ||
                 outputs.containsKey(material) || losses.containsKey(material)) {
-            throw new IllegalArgumentException("Expected a distinct, assayed solid additive");
+            throw new IllegalArgumentException("Expected a distinct, assayed additive");
         }
         var feeds = new LinkedHashMap<>(inputs);
         var spent = new LinkedHashMap<>(losses);

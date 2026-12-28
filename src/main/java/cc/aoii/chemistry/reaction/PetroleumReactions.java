@@ -84,7 +84,8 @@ final class PetroleumReactions {
                         amounts(HYDROGEN_SULFIDE.amount(hydrogen / 2 - lost), product.amount(feedVolume)),
                         List.of(), natural ? "Natural gas treatment recovers the entire sulfide fraction."
                                 : "The low-voltage scrubber captures 96% of the sulfide fraction.",
-                        natural ? Map.of() : Map.of(HYDROGEN_SULFIDE, lost)), route);
+                        natural ? Map.of() : Map.of(HYDROGEN_SULFIDE, lost)),
+                route.inChamber(new OperatingWindow(480, 680, 300, 600, true)));
         catalog.recover("sulfur/direct/" + path,
                 Recovery.of("The dedicated plant separates elemental sulfur without a hydrogen stream.",
                         Map.of(source, plantVolume), amounts(SULFUR.amount(1), product.amount(plantVolume))),

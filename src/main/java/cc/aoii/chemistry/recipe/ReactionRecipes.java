@@ -91,9 +91,13 @@ public final class ReactionRecipes {
 
     private static void write(Plan plan, GTRecipeBuilder recipe, RecipeOutput output) {
         prepare(recipe, plan.reaction(), plan.route());
-        if (plan.catalyst() != null) {
-            var catalyst = plan.catalyst().species();
-            recipe.notConsumable(itemPrefix(catalyst.form()).value(), material(catalyst), plan.catalyst().amount());
+        for (var charge : plan.catalysts()) {
+            var catalyst = charge.species();
+            if (catalyst.form().solid()) {
+                recipe.notConsumable(itemPrefix(catalyst.form()).value(), material(catalyst), charge.amount());
+            } else {
+                recipe.notConsumableFluid(fluid(material(catalyst), catalyst, charge.amount()));
+            }
         }
         inputs(recipe, plan.batch().inputs());
         outputs(recipe, plan.batch().outputs());
@@ -113,7 +117,7 @@ public final class ReactionRecipes {
         recipe.addData("chemistry_reaction", reaction);
         recipe.addData("chemistry_direction", route.direction().name().toLowerCase(Locale.ROOT));
         if (route.equipment().controlled()) recipe.addCondition(new VesselCondition(route));
-        if (route.environment().cleanroom()) recipe.cleanroom(CleanroomType.CLEANROOM);
+        if (route.conditions().cleanroom()) recipe.cleanroom(CleanroomType.CLEANROOM);
         if (route.circuit() > 0) recipe.circuitMeta(route.circuit());
         int coil = route.coil().resolve(s -> material(s).getBlastTemperature());
         if (coil > 0) recipe.blastFurnaceTemp(coil);
@@ -144,6 +148,7 @@ public final class ReactionRecipes {
             case PURIFIED_ORE -> TagPrefix.crushedPurified;
             case CATALYST -> ChemicalForms.CATALYST;
             case ROD -> TagPrefix.rod;
+            case GEM -> TagPrefix.gem;
             case INGOT -> TagPrefix.ingot;
             case HOT_INGOT -> TagPrefix.ingotHot;
             case LIQUID, GAS -> throw new IllegalArgumentException("Expected a solid, got " + form);

@@ -30,13 +30,14 @@ The source paths below are relative to `com.gtocore`. The new packages are under
 | `reaction/PlatinumReactions` | `data/recipe/processing/PlatGroupMetals` and `data/recipe/classified/ReactionFurnace` | Unify the sludge routes, model the industrial separation yields and reconcile the palladium, rhodium, osmium and ruthenium batches. |
 | `reaction/OrganicSpecies`, `reaction/PetroleumReactions` and `reaction/PetroleumFractions` | `data/recipe/classified/ChemicaRreactor`, `Desulfurizer`, `PetrochemicalPlant` and `data/recipe/generated/PetrochemRecipes` | Share industrial sulfur recovery rates, cracking grades, direct refining and ordered fuel fractions. |
 | `reaction/PolymerReactions`, `reaction/ResinReactions`, `reaction/EngineeringPolymers` and `reaction/SpecialtyPolymers` | `data/recipe/MiscRecipe` and `data/recipe/classified/PolymerizationReactor` | Share polymerization charges and early heat, rod and selector choices. Keep specialist cleanrooms and add an air option for polystyrene. |
+| `reaction/OrganicReactions`, `reaction/ReactorFeeds`, `reaction/Chlorosilanes`, `reaction/AromaticReactions` and `reaction/ResinReactions` | `data/recipe/MiscRecipe`, `data/recipe/processing/NewResearchSystem` and `data/recipe/classified/ChemicaRreactor` | Keep the industrial carrier cycle, catalyst charges, circuits and costs. Define shared chlorine, aromatic and silicone balances. |
 | `reaction/RareEarthReactions`, `reaction/RareEarthLeaching`, `reaction/RareEarthReagents` and `reaction/ResinColumn` | `data/recipe/processing/Lanthanidetreatment` and `data/recipe/classified/` loaders `ReactionFurnace` and `PolymerizationReactor` | Preserve metal selection, resin cycles, engraving gates, chloride separation and ordered chance outputs. Balance oxalic acid production, cerium oxalate and oxide reduction. |
 | `reaction/ElectrodeReactions`, `recipe/Electroplating` and `electrochemistry/` | `data/recipe/classified/ElectroPlating` and `api/electrochemistry/` | Separate ion transfers from GT8 data, normalize gas and dust quantities, validate membrane transport and add a molten-salt chlorine electrode. |
 | `assets/gregtech_chemistry/lang/` | Material name literals in the above Java declarations | English and Simplified Chinese names under the new material and form keys, with additional labels by Chemistry contributors. |
 
 ## GregTech CEu and integrations
 
-The 16 base processing groups and the common recipes in [recipe/base](src/main/java/cc/aoii/chemistry/recipe/base)
+The 14 base processing groups and the common recipes in [recipe/base](src/main/java/cc/aoii/chemistry/recipe/base)
 adapt the [native chemical recipes](https://github.com/ajtn123/GregTech-Modern/tree/f013911b33680b6b3c1fe3462c74bfc2d659634d/src/main/java/com/gregtechceu/gtceu/data/recipe/serialized/chemistry)
 by the GregTech CEu team and contributors under LGPL-3.0-only. Chemistry maintains its own entry point and
 implementations. The original sources remain the standalone fallback in GT8. The material units
@@ -66,6 +67,14 @@ overlapping sulfur treatments with the industrial versions.
 adapt the GregTech CEu `PolymerRecipes` and `ReactorRecipes` loaders. They group the
 small and bulk charges, account for spent additives and adjust acid, oxygen, hydrogen
 and water quantities for the registered formulas.
+[OrganicReactions](src/main/java/cc/aoii/chemistry/reaction/OrganicReactions.java),
+[ReactorFeeds](src/main/java/cc/aoii/chemistry/reaction/ReactorFeeds.java),
+[AromaticReactions](src/main/java/cc/aoii/chemistry/reaction/AromaticReactions.java),
+[Chlorosilanes](src/main/java/cc/aoii/chemistry/reaction/Chlorosilanes.java) and
+[MetallurgyReactions](src/main/java/cc/aoii/chemistry/reaction/MetallurgyReactions.java)
+adapt `AcidRecipes`, `ReactorRecipes`, `AntidoteRecipes` and `LCRCombined` from GregTech CEu.
+They derive combined routes from the individual stages, retain the fuel ash fractions and
+indium grades, and add selectable reverse reactions and chamber settings.
 
 [ReactorCrafts](src/main/java/cc/aoii/chemistry/recipe/ReactorCrafts.java) uses the GregTech CEu
 team's tiered component assignments from [MetaTileEntityLoader and GTCraftingComponents](https://github.com/ajtn123/GregTech-Modern/tree/f013911b33680b6b3c1fe3462c74bfc2d659634d/src/main/java/com/gregtechceu/gtceu/data/recipe)

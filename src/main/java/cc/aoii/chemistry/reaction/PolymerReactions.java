@@ -107,13 +107,14 @@ final class PolymerReactions {
                 return;
             }
             if (this == PE) {
-                withRod(catalog, AIR, 126, POLYMERIZATION.run(REACTOR, air, 300, 7).contact(600));
+                small(catalog, AIR, 126, POLYMERIZATION.run(REACTOR, air, 300, 7).contact(600).using(RUBY_ROD.amount(1)));
                 small(catalog, OXYGEN, 144, POLYMERIZATION.run(REACTOR, oxygen, 160, 30).circuit(4).contact(600));
                 small(catalog, OXYGEN, 216, specialist);
             } else {
                 small(catalog, AIR, 144, run(REACTOR, air, 160, 30).circuit(1));
                 if (this == PVC) {
-                    withRod(catalog, OXYGEN, 144, POLYMERIZATION.run(REACTOR, oxygen, 180, 30).contact(700));
+                    small(catalog, OXYGEN, 144,
+                            POLYMERIZATION.run(REACTOR, oxygen, 180, 30).contact(700).using(RUBY_ROD.amount(1)));
                     small(catalog, OXYGEN, 216, specialist);
                 } else {
                     small(catalog, OXYGEN, 216, run(REACTOR, oxygen, 160, 30).circuit(1), specialist);
@@ -134,18 +135,24 @@ final class PolymerReactions {
         }
 
         private void small(Builder catalog, Species gas, int yield, Route... routes) {
-            String process = routes[0].environment().contactKelvin() > 0 ? "heated_" : "";
+            String process = routes[0].conditions().contactKelvin() > 0 ? "heated_" : "";
+            for (int i = 0; i < routes.length; i++) {
+                if (routes[i].equipment() != REACTOR) continue;
+                int min = Math.max(500, routes[i].conditions().contactKelvin());
+                routes[i] = routes[i].inChamber(new OperatingWindow(min, min + 200, 100, 600, true));
+            }
             catalog.formulate(key(process, gas), charge(gas, yield), routes);
-        }
-
-        private void withRod(Builder catalog, Species gas, int yield, Route route) {
-            catalog.formulate(key("heated_", gas), charge(gas, yield), RUBY_ROD.amount(1), route);
         }
 
         private void bulk(Builder catalog, Species gas, int yield, Route... routes) {
             var batch = new Formulation("Bulk resin yield includes the consumed titanium tetrachloride charge.",
                     amounts(gas.amount(7500), monomer.amount(2160), TITANIUM_TETRACHLORIDE.amount(100)),
                     amounts(resin.amount(yield)));
+            for (int i = 0; i < routes.length; i++) {
+                if (routes[i].equipment() == LARGE_REACTOR) {
+                    routes[i] = routes[i].inChamber(new OperatingWindow(650, 850, 300, 600, true));
+                }
+            }
             catalog.formulate(key("bulk_", gas), batch, routes);
         }
     }

@@ -805,7 +805,7 @@ public final class OrganicCompounds {
     public static final MaterialRegistryEntry TerephthalicAcid = OWNER.material("terephthalicacid", b -> b
             .fluid()
             .color(0xd6d6d6)
-            .components(Carbon, 8, Hydrogen, 6, Hydrogen, 4)
+            .components(Carbon, 8, Hydrogen, 6, Oxygen, 4)
             .flags(DISABLE_DECOMPOSITION)
             .iconSet(DULL));
 

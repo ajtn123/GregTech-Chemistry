@@ -20,12 +20,6 @@ final class AntidoteRecipes {
     }
 
     private static void paracetamolProcess(RecipeOutput provider) {
-        CHEMICAL_RECIPES.recipeBuilder("acetic_anhydride")
-                .inputFluids(Ethenone.getFluid(1000))
-                .inputFluids(AceticAcid.getFluid(1000))
-                .outputFluids(AceticAnhydride.getFluid(1000))
-                .duration(200).EUt(VH[LV]).save(provider);
-
         CHEMICAL_RECIPES.recipeBuilder("aminophenol")
                 .inputFluids(Phenol.getFluid(1000))
                 .inputFluids(NitrationMixture.getFluid(1000))
@@ -128,14 +122,6 @@ final class AntidoteRecipes {
                 .outputFluids(Diethylenetriamine.getFluid(1000))
                 .outputFluids(HydrochloricAcid.getFluid(4000))
                 .duration(100).EUt(VA[MV]).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("formaldehyde")
-                .inputFluids(Methanol.getFluid(1000))
-                .inputFluids(Oxygen.getFluid(1000))
-                .notConsumable(dust, Silver)
-                .outputFluids(Formaldehyde.getFluid(1000))
-                .outputFluids(Water.getFluid(1000))
-                .duration(100).EUt(VA[HV]).save(provider);
 
         CHEMICAL_RECIPES.recipeBuilder("glycolonitrile")
                 .inputFluids(Formaldehyde.getFluid(1000))

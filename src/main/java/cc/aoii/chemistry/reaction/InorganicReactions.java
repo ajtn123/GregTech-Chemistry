@@ -40,10 +40,12 @@ final class InorganicReactions {
         String carbonateAgain = mineral + "_from_" + name(oxide);
         // Keep the ordinary reactor as the slower entry route. A retort spends its own heat and pressure budget.
         var routes = new ArrayList<Route>();
-        routes.add(run(REACTOR, decompose, ticks, 30).circuit(circuit));
-        routes.add(run(REACTOR, carbonateAgain, 80, 30).circuit(circuit).reversed());
-        routes.add(retort(decompose, ticks / 2, 30, new OperatingWindow(minKelvin, 1600, 100, 200, false)));
-        routes.add(retort(carbonateAgain, 50, 30, new OperatingWindow(350, 650, 200, 600, true)).reversed());
+        var hot = new OperatingWindow(minKelvin, 1600, 100, 200, false);
+        var cold = new OperatingWindow(350, 650, 200, 600, true);
+        routes.add(run(REACTOR, decompose, ticks, 30).circuit(circuit).inChamber(hot));
+        routes.add(run(REACTOR, carbonateAgain, 80, 30).circuit(circuit).reversed().inChamber(cold));
+        routes.add(retort(decompose, ticks / 2, 30, hot));
+        routes.add(retort(carbonateAgain, 50, 30, cold).reversed());
         routes.addAll(of(extra));
         catalog.add("carbonate/" + mineral, RULE, equation, routes.toArray(Route[]::new));
         return equation;
@@ -53,12 +55,15 @@ final class InorganicReactions {
         var bicarbonate = balance(of(SALT, CARBON_DIOXIDE, AMMONIA, WATER), of(AMMONIUM_CHLORIDE, SODIUM_BICARBONATE));
         var soda = balance(of(SODIUM_BICARBONATE), of(SODA_ASH, CARBON_DIOXIDE, WATER));
         var recovery = balance(of(AMMONIUM_CHLORIDE, QUICKLIME), of(CALCIUM_CHLORIDE, AMMONIA, WATER));
-        catalog.add("solvay/bicarbonate", RULE, bicarbonate, run(REACTOR, "sodium_bicarbonate_from_salt", 400, 120));
+        catalog.add("solvay/bicarbonate", RULE, bicarbonate,
+                run(REACTOR, "sodium_bicarbonate_from_salt", 400, 120)
+                        .inChamber(new OperatingWindow(293, 350, 200, 600, true)));
         catalog.add("solvay/soda_ash", RULE, soda,
                 run(ELECTROLYZER, "soda_ash_from_bicarbonate", 200, 120),
                 retort("soda_ash_from_bicarbonate", 120, 120, new OperatingWindow(400, 700, 100, 200, false)));
         catalog.add("solvay/ammonia_recovery", RULE, recovery,
-                run(REACTOR, "calcium_chloride_from_quicklime", 200, 120));
+                run(REACTOR, "calcium_chloride_from_quicklime", 200, 120)
+                        .inChamber(new OperatingWindow(373, 480, 100, 200, false)));
         // Only the blast furnace can skip handling the intermediate streams.
         catalog.add("solvay/integrated", PARAMETERIZED, Equation.combine(lime, bicarbonate.times(2), soda, recovery),
                 heated(BLAST_FURNACE, "soda_ash_from_calcite", 120, 120, 1500));

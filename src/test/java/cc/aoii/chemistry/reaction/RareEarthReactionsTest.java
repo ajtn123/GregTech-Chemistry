@@ -24,7 +24,7 @@ class RareEarthReactionsTest {
         var sugar = CATALOG.find(LARGE_REACTOR, "oxalic_acid23");
         assertEquals(List.of(ethanol, methanol, sugar), CATALOG.candidates(VANADIA.id(), VANADIA.form()));
         for (var plan : List.of(ethanol, methanol, sugar)) {
-            assertEquals(VANADIA.amount(1), plan.catalyst());
+            assertEquals(VANADIA.amount(1), plan.catalysts().getFirst());
             assertTrue(plan.requirements().contains(VANADIA));
             assertFalse(plan.batch().inputs().containsKey(VANADIA));
             assertFalse(plan.batch().outputs().containsKey(VANADIA));
@@ -44,14 +44,14 @@ class RareEarthReactionsTest {
         var route = RARE_EARTH.run(LARGE_REACTOR, "test", 100, 120).portion(3);
         var rule = ReactionCatalog.Method.RULE;
         for (var invalid : List.of(VANADIA.amount(0), WATER.amount(1), dust("sugar", 3, "CH2O").amount(1))) {
-            assertThrows(IllegalArgumentException.class, () -> builder.catalyzed("test", rule, eq, invalid, route));
+            assertThrows(IllegalArgumentException.class, () -> builder.add("test", rule, eq, route.using(invalid)));
         }
-        assertThrows(IllegalArgumentException.class, () -> builder.catalyzed("test", rule, eq.reverse(),
-                dust("sugar", 3, "CH2O").amount(1), route));
-        builder.catalyzed("test", rule, eq, VANADIA.amount(1), route);
+        assertThrows(IllegalArgumentException.class, () -> builder.add("test", rule, eq.reverse(),
+                route.using(dust("sugar", 3, "CH2O").amount(1))));
+        builder.add("test", rule, eq, route.using(VANADIA.amount(1)));
         var plan = builder.build().find(LARGE_REACTOR, "test");
         assertEquals(eq.portion(3), plan.equation());
-        assertEquals(VANADIA.amount(1), plan.catalyst());
+        assertEquals(VANADIA.amount(1), plan.catalysts().getFirst());
     }
 
     @Test
@@ -72,7 +72,7 @@ class RareEarthReactionsTest {
     void eachColumnNeedsFourPolymerizerPassesAndEightSpentCopperCharges() {
         var feed = CATALOG.find(LARGE_REACTOR, "make_p507_1");
         var synthesis = CATALOG.find(POLYMERIZER, "make_p507_2");
-        assertNull(feed.catalyst());
+        assertTrue(feed.catalysts().isEmpty());
         assertEquals(1, feed.batch().inputs().get(Species.stream("gtceu:copper", Species.Form.CATALYST)));
         assertEquals(POLYMERIZATION, synthesis.route().group());
         assertEquals(new OperatingWindow.Cost(1200, 1920), synthesis.route().cost());

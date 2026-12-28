@@ -2,6 +2,7 @@
 // Adapted from GregTech CEu f013911b and GTOCore 4c4e354d (GregTech Odyssey contributors). See NOTICE.md.
 package cc.aoii.chemistry.reaction;
 
+import static cc.aoii.chemistry.reaction.InorganicSpecies.dust;
 import static cc.aoii.chemistry.reaction.InorganicSpecies.gas;
 import static cc.aoii.chemistry.reaction.InorganicSpecies.liquid;
 import static cc.aoii.chemistry.reaction.Species.Form.*;
@@ -55,6 +56,15 @@ final class OrganicSpecies {
     static final Species CHLOROFORM = liquid("chloroform", "CHCl3");
     static final Species ETHYLBENZENE = liquid("ethylbenzene", "C8H10");
     static final Species ACETIC_ACID = liquid("acetic_acid", "C2H4O2");
+    static final Species METHYL_ACETATE = liquid("methyl_acetate", "C3H6O2");
+    static final Species ETHENONE = liquid("ethenone", "C2H2O");
+    static final Species ACETIC_ANHYDRIDE = liquid("acetic_anhydride", "C4H6O3");
+    static final Species FORMALDEHYDE = liquid("formaldehyde", "CH2O");
+    static final Species CHLOROMETHANE = gas("chloromethane", "CH3Cl");
+    static final Species DIMETHYLDICHLOROSILANE = gas("dimethyldichlorosilane", "C2H6Cl2Si");
+    static final Species TETRANITROMETHANE = liquid("tetranitromethane", "CN4O8");
+    static final Species BIPHENYL = dust("biphenyl", 2, "C12H10");
+    static final Species DIMETHYLAMINE = gas("dimethylamine", "C2H7N");
     static final Species VINYL_CHLORIDE = gas("vinyl_chloride", "C2H3Cl");
     static final Species VINYL_ACETATE = liquid("vinyl_acetate", "C4H6O2");
     static final Species TETRAFLUOROETHYLENE = gas("tetrafluoroethylene", "C2F4");

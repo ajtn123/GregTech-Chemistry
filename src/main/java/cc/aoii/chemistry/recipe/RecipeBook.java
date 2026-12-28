@@ -33,7 +33,7 @@ public record RecipeBook(RecipeOutput output, String namespace, Function<Chemica
     }
 
     GTRecipeBuilder recipe(GTRecipeTypeEntry type, Route route) {
-        return recipe(type, route.path(), route.environment().contactKelvin());
+        return recipe(type, route.path(), route.conditions().contactKelvin());
     }
 
     private GTRecipeBuilder recipe(GTRecipeTypeEntry type, String path, int contactKelvin) {

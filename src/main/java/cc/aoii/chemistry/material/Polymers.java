@@ -34,7 +34,7 @@ public final class Polymers {
     public static final MaterialRegistryEntry Polyetheretherketone = OWNER.material("polyetheretherketone", b -> b
             .polymer()
             .fluid()
-            .components(Carbon, 20, Hydrogen, 12, Oxygen, 3)
+            .components(Carbon, 19, Hydrogen, 12, Oxygen, 3)
             .color(0x33334d)
             .iconSet(DULL)
             .flags(GENERATE_FINE_WIRE));

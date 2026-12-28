@@ -56,8 +56,8 @@ class PolymerReactionsTest {
         assertTrue(chloride.requirements().contains(HYDROCHLORIC_ACID));
         var pe = CATALOG.find(REACTOR, "polyethylene_from_oxygen");
         assertEquals(4, pe.route().circuit());
-        assertEquals(600, pe.route().environment().contactKelvin());
-        assertNull(pe.catalyst());
+        assertEquals(600, pe.route().conditions().contactKelvin());
+        assertTrue(pe.catalysts().isEmpty());
         assertEquals(List.of(144), List.copyOf(pe.batch().outputs().values()));
         assertEquals(160, pe.route().cost().ticks());
     }
@@ -68,15 +68,15 @@ class PolymerReactionsTest {
         for (var plan : List.of(pe, pvc)) {
             assertEquals(POLYMERIZATION, plan.route().group());
             assertEquals(0, plan.route().circuit());
-            assertEquals(RUBY_ROD.amount(1), plan.catalyst());
+            assertEquals(RUBY_ROD.amount(1), plan.catalysts().getFirst());
             assertTrue(plan.requirements().contains(RUBY_ROD));
             assertFalse(plan.batch().inputs().containsKey(RUBY_ROD));
-            assertEquals(plan.route().environment(), plan.route().portion(2).circuit(5).environment());
+            assertEquals(plan.route().conditions(), plan.route().portion(2).circuit(5).conditions());
         }
-        assertEquals(600, pe.route().environment().contactKelvin());
+        assertEquals(600, pe.route().conditions().contactKelvin());
         assertEquals(new OperatingWindow.Cost(300, 7), pe.route().cost());
         assertEquals(List.of(126), List.copyOf(pe.batch().outputs().values()));
-        assertEquals(700, pvc.route().environment().contactKelvin());
+        assertEquals(700, pvc.route().conditions().contactKelvin());
         assertEquals(new OperatingWindow.Cost(180, 30), pvc.route().cost());
         assertEquals(List.of(144), List.copyOf(pvc.batch().outputs().values()));
         assertThrows(IllegalArgumentException.class, () -> pe.route().contact(0));
@@ -98,14 +98,14 @@ class PolymerReactionsTest {
             assertEquals(bulk ? 7500 : 1000, feeds.get(oxygen ? OXYGEN : AIR));
             assertEquals(bulk ? 2160 : 144, List.copyOf(feeds.values()).get(1));
             if (bulk) {
-                assertNull(plan.catalyst());
+                assertTrue(plan.catalysts().isEmpty());
                 assertEquals(100, feeds.get(TITANIUM_TETRACHLORIDE));
                 assertEquals(oxygen ? 4320 : 3240, plan.batch().outputs().values().iterator().next());
                 int circuit = plan.route().equipment() == LARGE_REACTOR && feeds.containsKey(ETHYLENE) ? 3 : 2;
                 assertEquals(circuit, plan.route().circuit());
             }
             if (plan.route().equipment() == POLYMERIZER) {
-                assertEquals(0, plan.route().environment().contactKelvin());
+                assertEquals(0, plan.route().conditions().contactKelvin());
                 assertEquals(bulk ? 4320 : oxygen ? 216 : 144, plan.batch().outputs().values().iterator().next());
             }
         }

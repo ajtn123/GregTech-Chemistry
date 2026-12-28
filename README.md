@@ -11,7 +11,7 @@ Install the same build on the client and server. The mod ID is `gregtech_chemist
 
 - **GT8 alone** runs its built-in chemical recipes and generator fuels. Removing Chemistry
   restores that recipe pass automatically. Existing worlds have no migration path.
-- **GT8 with Chemistry** loads the reaction catalog, 16 base recipe groups and common processes.
+- **GT8 with Chemistry** loads the reaction catalog, 14 base recipe groups and common processes.
   A process plant, heated reactor and electrochemical cell provide 19 processing modes.
   Chemistry also registers Retorts, Compact Evaporators, Filter Presses, Compact Gas Compressors,
   casings, glass, components and four catalyst and membrane hatches.
@@ -84,15 +84,42 @@ GT applies the coil discount and overclocks before each job reserves its final E
 | PVC with oxygen | 700–900 K | 100–600 kPa | High pressure |
 | PVC with air, PTFE and polyvinyl acetate | 500–700 K | 100–600 kPa | High pressure |
 | Bulk addition with titanium tetrachloride | 650–850 K | 300–600 kPa | High pressure |
+| Methane from synthesis gas | 480–760 K | 300–600 kPa | High pressure |
+| Steam reforming | 900–1,250 K | 100–200 kPa | Low pressure |
+| Methanol from either carbon oxide or elemental feeds | 480–620 K | 300–600 kPa | High pressure |
+| Methyl acetate | 360–520 K | 100–350 kPa | Low pressure |
+| Methyl acetate hydrolysis | 320–420 K | 200–500 kPa | High pressure |
+| Peroxide carrier hydrogenation | 330–410 K | 300–600 kPa | High pressure |
+| Peroxide and carrier recovery | 300–370 K | 100–350 kPa | High pressure |
+| Dinitrogen tetroxide from nitrogen dioxide | 293–340 K | 250–600 kPa | **Low temperature** and high pressure |
+| Nitrogen dioxide from dinitrogen tetroxide | 360–510 K | 100–200 kPa | Low pressure |
 
 Enter **0** on either control for the fastest available setting on that axis. The installed coils
-limit temperature. Higher temperature speeds up the batch and increases power draw. Other recipes
+limit temperature. Dinitrogen tetroxide forms fastest at 293 K. All other adjustable programs
+favor the warm end of their range. Faster batches draw more EU per tick. Other recipes
 use their own fixed conditions. Changes apply at the next start. Feeding cold material or filling a
 product tank never changes a running batch's temperature, pressure or direction.
 
 A full outlet holds the finished batch, including every rolled product, without drawing more power.
 The chamber tries again when its destination has space. Pausing, unloading or removing a pipe upgrade
 preserves the job in the same slot. Restore the pipe to resume. Keep the controller in place.
+
+## Selecting a reaction direction
+
+Select the circuit and supply the listed feeds. In the Chemical Plant you can also lock the
+direction in one chamber and pipe its output to another. The controls above apply to the plant.
+Ordinary reactors run the selected recipe at its listed cost before overclocking.
+
+| Reactor | Forward recipe | Reverse recipe |
+| --- | --- | --- |
+| Chemical or Large Chemical | Circuit 1 combines methanol and acetic acid into methyl acetate and water | Circuit 2 uses the ester and water to return methanol and acetic acid. Keep one sodium hydroxide dust in the input. |
+| Chemical or Large Chemical | Circuit 2 converts 2,000 mB nitrogen dioxide to 1,000 mB dinitrogen tetroxide | Circuit 22 restores the 2,000 mB of nitrogen dioxide. |
+| Large Chemical | Circuit 24 converts carbon monoxide and hydrogen to methane and water | Circuit 23 reforms the methane and water into the original gases. |
+
+For acetic acid from methanol and carbon monoxide alone, set circuit 3. That keeps a partially
+supplied oxalic acid line from switching products. For hydrogen peroxide, run the two carrier
+steps in separate chambers. Return ethylanthraquinone to hydrogenation, keep 1,000 mB of
+anthracene in the oxidation inlet and replenish the hydrogen and oxygen feeds.
 
 ## Using a Retort
 
@@ -421,6 +448,8 @@ three carbon to a 2,500 K Reaction Furnace for four metal dusts and 3,000 mB of 
 | High-pressure gases and energy storage and release phases | [ChemicalPhases](src/main/java/cc/aoii/chemistry/fluid/ChemicalPhases.java) |
 | Catalysts and membranes | [ChemicalForms](src/main/java/cc/aoii/chemistry/item/ChemicalForms.java) and [electrochemistry](src/main/java/cc/aoii/chemistry/electrochemistry) |
 | GT8 base chemistry | [recipe/base](src/main/java/cc/aoii/chemistry/recipe/base) |
+| Acids, small organic molecules and directional programs | [ReactorFeeds](src/main/java/cc/aoii/chemistry/reaction/ReactorFeeds.java) and [OrganicReactions](src/main/java/cc/aoii/chemistry/reaction/OrganicReactions.java) |
+| Silicone and aromatic products | [Chlorosilanes](src/main/java/cc/aoii/chemistry/reaction/Chlorosilanes.java) and [AromaticReactions](src/main/java/cc/aoii/chemistry/reaction/AromaticReactions.java) |
 | Monomers, resins, engineering plastics and specialty blends | [PolymerReactions](src/main/java/cc/aoii/chemistry/reaction/PolymerReactions.java), [ResinReactions](src/main/java/cc/aoii/chemistry/reaction/ResinReactions.java), [EngineeringPolymers](src/main/java/cc/aoii/chemistry/reaction/EngineeringPolymers.java) and [SpecialtyPolymers](src/main/java/cc/aoii/chemistry/reaction/SpecialtyPolymers.java) |
 | Formula units, named solutions, balances, equipment options and operating ranges | [reaction](src/main/java/cc/aoii/chemistry/reaction) |
 | Platinum-group ore yields and metal recovery | [PlatinumReactions](src/main/java/cc/aoii/chemistry/reaction/PlatinumReactions.java) |
@@ -452,9 +481,9 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    can appear in several forms without making them interchangeable.
 2. Use `Equation.balance` for a unique positive ratio. For a known special yield, specify the
    split explicitly. Both paths validate atoms and charge down to individual mB. Move any known
-   loss to `discard` so the machine cannot export it. Use `catalyzed` to require a reusable
-   solid outside the balanced quantities. Its charge stays fixed when a batch is divided.
-   Use `consumeAid` for a spent solid additive. The input and loss have the same quantity.
+   loss to `discard` so the machine cannot export it. Put reusable solids and fluids on
+   the particular route with `using`. Their charges stay fixed when the batch is divided.
+   Use `consumeAid` for a spent additive. The input and loss have the same quantity.
    For a variable grade, name a `Species.stream` and explain the missing assay. Use
    `Equation.declared` for whole batches or [Recovery](src/main/java/cc/aoii/chemistry/reaction/Recovery.java)
    for a one-way separation with partial solids or independent rolls. Put guaranteed
@@ -466,14 +495,15 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    requirements and operating range. Use `Route.heated` for a fixed minimum or `Route.blast`
    for a margin above a hot product's blast temperature. The latter resolves on each reload.
    A pack heat contact uses `contact`. Require a GT cleanroom with `inCleanroom`.
-   Each reverse direction needs its own program. GT8 copies
+   Use `inChamber` for a plant setpoint range. Each reverse direction needs its own program.
+   The catalog counts circuits, reusable items and retained tanks against machine capacity. GT8 copies
    reactor recipes to large reactors and derives distillery cuts from tower recipes.
 4. Run the [reaction tests](src/test/java/cc/aoii/chemistry/reaction). In the pack, update
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The full catalog covers 550 transformations on 583 complete routes before native GT8 copies.
-These include 254 equation routes, 64 formulations, 260 recoveries and five special programs. The 17 resin
+The full catalog covers 635 transformations on 671 complete routes before native GT8 copies.
+These include 331 equation routes, 65 formulations, 270 recoveries and five special programs. The 17 resin
 carriers have separate engraving recipes for each installation. Another 21 electrode templates
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two
 known formulas it also checks the complete equation, including any unrecovered products.

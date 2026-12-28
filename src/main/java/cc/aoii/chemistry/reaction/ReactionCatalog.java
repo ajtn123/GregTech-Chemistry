@@ -86,13 +86,13 @@ public final class ReactionCatalog {
         DESULFURIZATION, PETROCHEMISTRY, STEAM_CRACKING;
 
         public Route run(Equipment machine, String path, int ticks, int euPerTick) {
-            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, Coil.NONE, null, this, 1, Environment.NONE);
+            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, Coil.NONE, null, this, 1, Conditions.NONE);
         }
 
         public Route heated(Equipment machine, String path, int ticks, int euPerTick, int kelvin) {
             if (kelvin <= 0) throw new IllegalArgumentException("A heated route requires a positive temperature");
             return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0,
-                    new Coil(kelvin, null), null, this, 1, Environment.NONE);
+                    new Coil(kelvin, null), null, this, 1, Conditions.NONE);
         }
     }
 
@@ -121,27 +121,31 @@ public final class ReactionCatalog {
         }
     }
 
-    /** Heat supplied by the pack's thermal contacts and GT cleanroom service are independent of a blast coil. */
-    public record Environment(int contactKelvin, boolean cleanroom) {
-        private static final Environment NONE = new Environment(0, false);
+    /** A direction can require its own tool, thermal contact, cleanroom and Chemical Plant operating range. */
+    public record Conditions(int contactKelvin, boolean cleanroom, List<Species.Portion> catalysts, OperatingWindow chamber) {
+        private static final Conditions NONE = new Conditions(0, false, List.of(), null);
 
-        public Environment {
-            if (contactKelvin < 0) throw new IllegalArgumentException("Negative contact temperature");
+        public Conditions {
+            catalysts = List.copyOf(catalysts);
+            if (contactKelvin < 0 || chamber != null && chamber.minKelvin() < contactKelvin) {
+                throw new IllegalArgumentException("Invalid contact temperature for this chamber");
+            }
         }
     }
 
     /** One approved use of an equation. The direction is a property of this program, never inferred at runtime. */
     public record Route(Equipment equipment, String path, Direction direction, Cost cost, int circuit,
-                        Coil coil, OperatingWindow window, Group group, int batchDivisor, Environment environment) {
+                        Coil coil, OperatingWindow window, Group group, int batchDivisor, Conditions conditions) {
         public Route {
             Objects.requireNonNull(equipment);
             Objects.requireNonNull(direction);
             Objects.requireNonNull(cost);
             Objects.requireNonNull(group);
             Objects.requireNonNull(coil);
-            Objects.requireNonNull(environment);
+            Objects.requireNonNull(conditions);
             if (!path.matches("[a-z0-9_./-]+") || circuit < 0 || circuit > 32 || batchDivisor < 1 ||
-                    (group == Group.BASE && environment.contactKelvin > 0) ||
+                    (group == Group.BASE && conditions.contactKelvin > 0) ||
+                    (conditions.chamber != null && equipment != Equipment.REACTOR && equipment != Equipment.LARGE_REACTOR) ||
                     equipment.controlled() != (window != null) ||
                     (equipment.compact() && group != Group.BASE) ||
                     (equipment.requiresBook() && group == Group.BASE) ||
@@ -161,7 +165,7 @@ public final class ReactionCatalog {
 
         public static Route blast(String path, int ticks, int euPerTick, Species product, int marginKelvin) {
             return new Route(Equipment.BLAST_FURNACE, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0,
-                    new Coil(marginKelvin, Objects.requireNonNull(product)), null, Group.BASE, 1, Environment.NONE);
+                    new Coil(marginKelvin, Objects.requireNonNull(product)), null, Group.BASE, 1, Conditions.NONE);
         }
 
         public static Route retort(String path, int ticks, int euPerTick, OperatingWindow conditions) {
@@ -170,31 +174,46 @@ public final class ReactionCatalog {
 
         public static Route controlled(Equipment machine, String path, int ticks, int euPerTick, OperatingWindow window) {
             return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0,
-                    Coil.NONE, window, Group.BASE, 1, Environment.NONE);
+                    Coil.NONE, window, Group.BASE, 1, Conditions.NONE);
         }
 
         public Route reversed() {
-            return new Route(equipment, path, Direction.REVERSE, cost, circuit, coil, window, group, batchDivisor, environment);
+            return new Route(equipment, path, Direction.REVERSE, cost, circuit, coil, window, group, batchDivisor, conditions);
         }
 
         public Route circuit(int number) {
-            return new Route(equipment, path, direction, cost, number, coil, window, group, batchDivisor, environment);
+            return new Route(equipment, path, direction, cost, number, coil, window, group, batchDivisor, conditions);
         }
 
         /** Scale the feed and products. The route already quotes time and power per smaller batch. */
         public Route portion(int divisor) {
-            return new Route(equipment, path, direction, cost, circuit, coil, window, group, divisor, environment);
+            return new Route(equipment, path, direction, cost, circuit, coil, window, group, divisor, conditions);
         }
 
         public Route contact(int kelvin) {
             if (kelvin <= 0) throw new IllegalArgumentException("A heat contact needs a positive temperature");
-            return new Route(equipment, path, direction, cost, circuit, coil, window, group, batchDivisor,
-                    new Environment(kelvin, environment.cleanroom));
+            return with(new Conditions(kelvin, conditions.cleanroom, conditions.catalysts, conditions.chamber));
         }
 
         public Route inCleanroom() {
-            return new Route(equipment, path, direction, cost, circuit, coil, window, group, batchDivisor,
-                    new Environment(environment.contactKelvin, true));
+            return with(new Conditions(conditions.contactKelvin, true, conditions.catalysts, conditions.chamber));
+        }
+
+        public Route using(Species.Portion... catalysts) {
+            if (!conditions.catalysts.isEmpty() || catalysts.length == 0) {
+                throw new IllegalArgumentException("Specify all reusable charges once for " + path);
+            }
+            return with(new Conditions(conditions.contactKelvin, conditions.cleanroom, List.of(catalysts), conditions.chamber));
+        }
+
+        /** The ordinary GT machine retains its native behavior. Only a plant chamber has setpoints. */
+        public Route inChamber(OperatingWindow range) {
+            return with(new Conditions(conditions.contactKelvin, conditions.cleanroom, conditions.catalysts,
+                    Objects.requireNonNull(range)));
+        }
+
+        private Route with(Conditions replacement) {
+            return new Route(equipment, path, direction, cost, circuit, coil, window, group, batchDivisor, replacement);
         }
 
         /** A slower setting lowers the power bill but cannot unlock a higher-tier program. */
@@ -208,16 +227,46 @@ public final class ReactionCatalog {
     public record DistilleryCut(int circuit, Species fluid, Batch batch) {}
 
     /** The batch is already oriented for this route. Never apply the reverse flag a second time. */
-    public record Plan(String reaction, Method method, Batch batch, Route route, Species.Portion catalyst) {
+    public record Plan(String reaction, Method method, Batch batch, Route route) {
         public Plan {
             if (route.equipment == Equipment.DISTILLATION) validateTower(batch, route);
-            if (catalyst != null) {
+            var catalysts = route.conditions.catalysts;
+            for (var catalyst : catalysts) {
                 var tool = catalyst.species();
-                if (catalyst.amount() < 1 || !tool.form().solid() || route.equipment == Equipment.DISTILLATION
+                if (catalyst.amount() < 1 || route.equipment == Equipment.DISTILLATION || route.equipment.compact()
+                        || catalysts.stream().filter(c -> c.species().equals(tool)).count() > 1
                         || batch.inputs().containsKey(tool) || batch.outputs().containsKey(tool)
                         || batch.losses().containsKey(tool) || batch.rolls().stream().anyMatch(r -> r.product().equals(tool))) {
                     throw new IllegalArgumentException("Invalid reusable catalyst for " + reaction);
                 }
+            }
+            switch (route.equipment) {
+                case REACTOR -> validateSlots(batch, route, 2, 2, 3, 2);
+                case LARGE_REACTOR -> validateSlots(batch, route, 3, 3, 5, 4);
+                case POLYMERIZER -> validateSlots(batch, route, 2, 1, 3, 2);
+                default -> {}
+            }
+        }
+
+        private static void validateSlots(Batch batch, Route route, int itemsIn, int itemsOut, int tanksIn, int tanksOut) {
+            int in = route.circuit > 0 ? 1 : 0;
+            int out = batch.rolls().size();
+            int feeds = 0;
+            int products = 0;
+            for (var charge : route.conditions.catalysts) {
+                if (charge.species().form().solid()) in++;
+                else feeds++;
+            }
+            for (var feed : batch.inputs().keySet()) {
+                if (feed.form().solid()) in++;
+                else feeds++;
+            }
+            for (var product : batch.outputs().keySet()) {
+                if (product.form().solid()) out++;
+                else products++;
+            }
+            if (in > itemsIn || out > itemsOut || feeds > tanksIn || products > tanksOut) {
+                throw new IllegalArgumentException("Too many slots on " + route.equipment + " for " + route.path);
             }
         }
 
@@ -236,11 +285,15 @@ public final class ReactionCatalog {
             }
         }
 
+        public List<Species.Portion> catalysts() {
+            return route.conditions.catalysts;
+        }
+
         /** All material requirements for lookup, including the reusable charge outside the equation. */
         public Set<Species> requirements() {
-            if (catalyst == null) return batch.inputs().keySet();
+            if (catalysts().isEmpty()) return batch.inputs().keySet();
             var feeds = new LinkedHashSet<>(batch.inputs().keySet());
-            feeds.add(catalyst.species());
+            for (var catalyst : catalysts()) feeds.add(catalyst.species());
             return Set.copyOf(feeds);
         }
 
@@ -299,26 +352,18 @@ public final class ReactionCatalog {
         }
 
         public void recover(String id, Recovery batch, Route... routes) {
-            register(id, Method.RECOVERY, batch, null, routes);
+            register(id, Method.RECOVERY, batch, routes);
         }
 
         public void formulate(String id, Formulation batch, Route... routes) {
-            register(id, Method.FORMULATION, batch, null, routes);
-        }
-
-        public void formulate(String id, Formulation batch, Species.Portion catalyst, Route... routes) {
-            register(id, Method.FORMULATION, batch, Objects.requireNonNull(catalyst), routes);
+            register(id, Method.FORMULATION, batch, routes);
         }
 
         public void add(String id, Method method, Equation forward, Route... routes) {
-            register(id, method, forward, null, routes);
+            register(id, method, forward, routes);
         }
 
-        public void catalyzed(String id, Method method, Equation forward, Species.Portion catalyst, Route... routes) {
-            register(id, method, forward, Objects.requireNonNull(catalyst), routes);
-        }
-
-        private void register(String id, Method method, Batch forward, Species.Portion catalyst, Route... routes) {
+        private void register(String id, Method method, Batch forward, Route... routes) {
             if (routes.length == 0 || definitions.containsKey(id) || !id.matches("[a-z0-9_./-]+")) {
                 throw new IllegalArgumentException("Duplicate or invalid reaction " + id);
             }
@@ -344,7 +389,7 @@ public final class ReactionCatalog {
                 if (route.coil.above != null && !oriented.outputs().containsKey(route.coil.above)) {
                     throw new IllegalArgumentException("Coil reference must be a product of " + route.path);
                 }
-                plans.add(new Plan(id, method, oriented, route, catalyst));
+                plans.add(new Plan(id, method, oriented, route));
             }
             definitions.put(id, List.copyOf(plans));
         }
@@ -388,7 +433,7 @@ public final class ReactionCatalog {
             }
             checkBindings(species, List.of(plan.batch.inputs(), plan.batch.outputs(), plan.batch.losses()));
             for (var roll : plan.batch.rolls()) checkBinding(species, roll.product());
-            if (plan.catalyst != null) checkBinding(species, plan.catalyst.species());
+            for (var catalyst : plan.catalysts()) checkBinding(species, catalyst.species());
             for (var material : plan.requirements()) {
                 byInput.computeIfAbsent(new Binding(material), ignored -> new ArrayList<>()).add(plan);
             }

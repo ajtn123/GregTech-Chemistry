@@ -19,6 +19,10 @@ public final class Reactions {
         PlatinumReactions.register(catalog);
         PetroleumReactions.register(catalog);
         PolymerReactions.register(catalog);
+        OrganicReactions.register(catalog);
+        ReactorFeeds.register(catalog);
+        Chlorosilanes.register(catalog);
+        AromaticReactions.register(catalog);
         for (var program : SpecialProgram.values()) catalog.special(program);
         ElectrodeReactions.register(catalog);
         return catalog.build();
