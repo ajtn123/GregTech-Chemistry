@@ -28,7 +28,6 @@ public final class BaseChemistry {
         MixerRecipes.init(provider);
         NuclearRecipes.init(provider);
         ReactorRecipes.init(provider);
-        SeparationRecipes.init(provider);
         AntidoteRecipes.init(provider);
         TitaniumRecipes.init(provider);
 

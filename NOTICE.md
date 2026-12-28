@@ -24,6 +24,7 @@ The source paths below are relative to `com.gtocore`. The new packages are under
 | `reaction/InorganicReactions` | `data/recipe/MiscRecipe`, `data/recipe/processing/PlatGroupMetals`, `data/recipe/classified/GasCompressor` and `data/recipe/classified/ReactionFurnace` | Retain gas compression, magnesite roasting and the formate route to formic acid, including their circuit selections and costs. |
 | `reaction/PhaseChanges` | `data/recipe/classified/Vacuum` and `FluidHeater` | Express cooling and heating as explicit phase and pressure grades. |
 | `reaction/BrineReactions` | `data/recipe/processing/BrineRecipes` and `data/recipe/classified/` loaders `Distillery`, `ChemicaRreactor` and `Centrifuge` | Preserve brine and iodide yields and identify the streams with unspecified composition. |
+| `reaction/IndustrialCentrifuges` | `data/recipe/classified/Centrifuge` | Keep the gas, solution and dust separations. Match the Jupiter ammonia output to its registered 16 parts. |
 | `reaction/SeparationReactions` and `reaction/SolutionReactions` | `data/recipe/processing/StoneDustProcess`, `data/recipe/classified/Mixer` and `Dehydrator` | Retain the mineral, dissolution and drying quantities and add filtration and solvent recovery alternatives. |
 | `reaction/MetallurgyReactions` | `data/recipe/processing/StoneDustProcess` and `data/recipe/classified/ChemicaRreactor` | Express red slurry, sulfate exchange and titanium halides as catalog routes with an explicit water loss. |
 | `reaction/ElectrolysisReactions` and `recipe/Electrolysis` | `data/recipe/classified/Electrolyzer` and `data/recipe/processing/` loaders `NaquadahProcess`, `StoneDustProcess` and `Lanthanidetreatment` | Express separations in GT8 formula units, balance the trinium and aluminum charges and bind the pack workpieces by their registered keys. |
@@ -92,6 +93,11 @@ diesel charges as multiples of the Mixer formulas.
 machine recipes from `MixerRecipes`. The brass and bronze hand crafts remain in the original loader.
 [GemSlurries](src/main/java/cc/aoii/chemistry/reaction/GemSlurries.java) shares the three mineral
 and two crushed grade choices from GregTech CEu's `GemSlurryRecipes` with their original trace yields.
+The remaining centrifuge and extractor recipes from `SeparationRecipes` are in
+[BulkSeparation](src/main/java/cc/aoii/chemistry/reaction/BulkSeparation.java),
+[Extraction](src/main/java/cc/aoii/chemistry/reaction/Extraction.java),
+[IsotopeSelection](src/main/java/cc/aoii/chemistry/reaction/IsotopeSelection.java),
+`PowderBlends` and `Blending`. They retain the item grades, exact fractional chances and costs.
 
 [ReactorCrafts](src/main/java/cc/aoii/chemistry/recipe/ReactorCrafts.java) uses the GregTech CEu
 team's tiered component assignments from [MetaTileEntityLoader and GTCraftingComponents](https://github.com/ajtn123/GregTech-Modern/tree/f013911b33680b6b3c1fe3462c74bfc2d659634d/src/main/java/com/gregtechceu/gtceu/data/recipe)

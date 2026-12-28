@@ -481,6 +481,19 @@ The Reaction Furnace takes one ruby, green sapphire or sapphire as a gem or dust
 sodium aluminate, mix five sapphire or green sapphire dusts with six sodium hydroxide
 dusts in a reactor with 650 K contact heat. Bauxite uses the 700 K furnace route.
 
+## Extracting and centrifuging
+
+* Centrifuge either an oil sands ore block or one oil sands dust for 2,000 mB of heavy oil.
+  Both have a 75% chance to return sand. Stone dust and its metal concentrate each use six
+  independent rolls. Keep space for all six products.
+* The Mixer combines 1,000 mB each of nitric and sulfuric acid. A Centrifuge recovers both
+  acids from 2,000 mB of nitration mixture in 192 ticks at 30 EU/t.
+* Use gaseous Jupiter air in the Centrifuge. Each 10,000 mB batch gives 5,000 mB of hydrogen,
+  3,400 mB of methane, 1,600 mB of ammonia and 100 mB each of helium, water and carbon dioxide.
+  Glacio air also needs a free solid output for the ice.
+* The Extractor gives 10 mB of seed oil per wheat or beetroot seed, 8 for torchflower, 6 for
+  pumpkin and 3 for melon. One quartzite dust gives 72 mB of molten glass.
+
 ## Separating mineral fractions
 
 Mix two crushed or washed ruby, sapphire or green sapphire ores with 3,000 mB of aqua regia.
@@ -694,11 +707,11 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The pack catalog covers 918 transformations on 962 complete routes before native GT8 copies.
-These include 484 equation routes, 108 formulations and 370 recoveries.
+The pack catalog covers 985 transformations on 1,030 complete routes before native GT8 copies.
+These include 486 equation routes, 108 formulations, 431 recoveries and five isotope selections.
 The [recipe book](src/main/java/cc/aoii/chemistry/recipe/RecipeBook.java) selects the standalone
-catalog by default. Core adds 30 routes to the 932 common entries through `Reactions.withPackMaterials`
-using 29 registered material and item keys. The shared entries, including
+catalog by default. Core adds 33 routes to the 997 common entries through `Reactions.withPackMaterials`
+using 35 registered material and item keys. The shared entries, including
 sand, bone meal and sphalerite, retain the same quantities in both catalogs. The 17 resin
 carriers have separate engraving recipes for each installation. Another 21 electrode templates
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two

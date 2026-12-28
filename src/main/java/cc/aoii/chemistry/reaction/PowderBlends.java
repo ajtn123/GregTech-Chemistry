@@ -2,10 +2,10 @@
 // Adapted from GregTech CEu f013911b and GTOCore 4c4e354d (GregTech Odyssey contributors). See NOTICE.md.
 package cc.aoii.chemistry.reaction;
 
-
 import java.util.Map;
 
 import static cc.aoii.chemistry.reaction.InorganicSpecies.*;
+import static cc.aoii.chemistry.reaction.ReactionCatalog.Equipment.CENTRIFUGE;
 import static cc.aoii.chemistry.reaction.ReactionCatalog.Equipment.MIXER;
 import static cc.aoii.chemistry.reaction.ReactionCatalog.Group.BASE;
 import static cc.aoii.chemistry.reaction.ReactionCatalog.Group.MIXING;
@@ -184,14 +184,21 @@ final class PowderBlends {
         catalog.formulate("powder/electrotine", new Formulation("Electrotine is a prepared grade of redstone.",
                         amounts(redstone.amount(1), electrum.amount(1)), amounts(electrotine.amount(1))),
                 BASE.run(MIXER, "electrotine", 200, 7).circuit(1));
-        signalAlloy("red_alloy", COPPER, redstone);
-        signalAlloy("blue_alloy", SILVER, electrotine);
+        catalog.recover("powder/recover_electrotine", Recovery.of("Only one in eight doses is recovered.",
+                        amounts(electrotine.amount(8)), amounts(redstone.amount(1), electrum.amount(1))),
+                BASE.run(CENTRIFUGE, "electrotine_separation", 800, 30));
+        signalAlloy("red_alloy", COPPER, redstone, 900);
+        signalAlloy("blue_alloy", SILVER, electrotine, 1200);
     }
 
-    private void signalAlloy(String name, Species metal, Species additive) {
+    private void signalAlloy(String name, Species metal, Species additive, int recoveryTicks) {
+        var alloy = Species.stream("gtceu:" + name, DUST);
         catalog.formulate("powder/" + name, new Formulation("Four parts of signal dust treat one part of metal.",
-                        amounts(metal.amount(1), additive.amount(4)), amounts(Species.stream("gtceu:" + name, DUST).amount(1))),
+                        amounts(metal.amount(1), additive.amount(4)), amounts(alloy.amount(1))),
                 BASE.run(MIXER, name, 100, 7).circuit(2));
+        catalog.recover("powder/recover_" + name, Recovery.of("Recover the metal and its unassayed signal dust.",
+                        amounts(alloy.amount(1)), amounts(additive.amount(4), metal.amount(1))),
+                BASE.run(CENTRIFUGE, name + "_separation", recoveryTicks, 30));
     }
 
     private void compounds() {

@@ -32,7 +32,7 @@ public final class ReactionCatalog {
     }
 
     public enum Equipment {
-        REACTOR, LARGE_REACTOR, MIXER, FERMENTER, CENTRIFUGE, ELECTROLYZER, DISTILLATION, BLAST_FURNACE,
+        REACTOR, LARGE_REACTOR, MIXER, FERMENTER, CENTRIFUGE, EXTRACTOR, ELECTROLYZER, DISTILLATION, BLAST_FURNACE,
         REACTION_FURNACE, GAS_COMPRESSOR, COMPACT_GAS_COMPRESSOR, FILTER_PRESS, VACUUM_FREEZER, DISTILLERY,
         FLUID_HEATER, DEHYDRATOR, EVAPORATION_PLANT, SIFTER, CHEMICAL_BATH, THERMAL_CENTRIFUGE,
         ELECTROMAGNETIC_SEPARATOR, CRACKER, DIGESTION, DISSOLUTION, RARE_EARTH_CENTRIFUGE, POLYMERIZER, SOLIDIFIER,
@@ -282,6 +282,7 @@ public final class ReactionCatalog {
                 case ELECTROLYZER -> validateSlots(batch, route, 2, 6, 1, 6);
                 case CHEMICAL_BATH -> validateSlots(batch, route, 1, 6, 2, 1);
                 case CENTRIFUGE -> validateSlots(batch, route, 2, 6, 2, 6);
+                case EXTRACTOR -> validateSlots(batch, route, 1, 1, 0, 1);
                 case RARE_EARTH_CENTRIFUGE -> validateSlots(batch, route, 1, 17, 1, 1);
                 case BLAST_FURNACE -> validateSlots(batch, route, 3, 3, 1, 1);
                 case REACTION_FURNACE -> validateSlots(batch, route, 3, 3, 3, 3);
@@ -372,6 +373,7 @@ public final class ReactionCatalog {
                     case Recovery recovery -> new Recovery(recovery.inputs(), kept, recovery.rolls(),
                             recovery.assayNote(), lost);
                     case Formulation ignored -> throw new IllegalStateException("Cannot distill a formulation");
+                    case IsotopeSelection ignored -> throw new IllegalStateException("Cannot distill an isotope selection");
                 };
                 cuts.add(new DistilleryCut(cuts.size() + 1, selected, cut));
             }
@@ -408,6 +410,12 @@ public final class ReactionCatalog {
 
         public void recover(String id, Recovery batch, Route... routes) {
             register(id, Method.RECOVERY, batch, null, routes);
+        }
+
+        void select(IsotopeSelection selection, int ticks, int power) {
+            String feed = selection.inputs().keySet().iterator().next().path();
+            register("isotopes/" + feed, Method.HANDWRITTEN, selection, null,
+                    Group.BASE.run(Equipment.CENTRIFUGE, feed + "_separation", ticks, power));
         }
 
         public void formulate(String id, Formulation batch, Route... routes) {

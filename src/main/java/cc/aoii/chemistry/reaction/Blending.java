@@ -87,7 +87,8 @@ final class Blending {
 
     private static void solutions(Builder catalog) {
         catalog.add("mixing/nitration", RULE, balance(of(NITRIC_ACID, SULFURIC_ACID), of(NITRATION_MIXTURE)),
-                run(MIXER, "nitration_mixture", 500, 2));
+                run(MIXER, "nitration_mixture", 500, 2),
+                run(CENTRIFUGE, "nitration_mixture_separation", 192, 30).reversed());
         catalog.add("mixing/ender_pearl", RULE, balance(of(dust("beryllium", 1, "Be"),
                         dust("potassium", 1, "K"), NITROGEN), of(ENDER_PEARL)),
                 run(MIXER, "ender_pearl_dust", 160, 480).circuit(1));

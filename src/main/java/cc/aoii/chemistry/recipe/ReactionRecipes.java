@@ -62,6 +62,7 @@ public final class ReactionRecipes {
             case MIXER -> MIXER_RECIPES;
             case FERMENTER -> FERMENTING_RECIPES;
             case CENTRIFUGE -> CENTRIFUGE_RECIPES;
+            case EXTRACTOR -> EXTRACTOR_RECIPES;
             case THERMAL_CENTRIFUGE -> THERMAL_CENTRIFUGE_RECIPES;
             case ELECTROMAGNETIC_SEPARATOR -> ELECTROMAGNETIC_SEPARATOR_RECIPES;
             case SIFTER -> SIFTER_RECIPES;
@@ -161,6 +162,7 @@ public final class ReactionRecipes {
             case DUST -> TagPrefix.dust;
             case SMALL_DUST -> TagPrefix.dustSmall;
             case TINY_DUST -> TagPrefix.dustTiny;
+            case ORE -> TagPrefix.ore;
             case CRUSHED_ORE -> TagPrefix.crushed;
             case PURIFIED_ORE -> TagPrefix.crushedPurified;
             case CATALYST -> ChemicalForms.CATALYST;
