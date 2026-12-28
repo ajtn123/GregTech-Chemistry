@@ -125,7 +125,7 @@ class SeparationReactionsTest {
     void distilleryCutsKeepSolidsAndAccountForEveryUncollectedFraction() {
         int cuts = 0;
         for (var tower : CATALOG.routes(DISTILLATION)) {
-            var whole = tower.equation();
+            var whole = tower.batch();
             var fluids = whole.outputs().keySet().stream().filter(s -> !s.form().solid()).toList();
             var options = tower.distilleryCuts();
             assertEquals(fluids.size(), options.size());
@@ -141,7 +141,7 @@ class SeparationReactionsTest {
                 });
             }
         }
-        assertEquals(16, cuts);
+        assertEquals(20, cuts);
         var acetate = CATALOG.find(DISTILLATION, "distill_dissolved_calcium_acetate").distilleryCuts();
         assertEquals(2, acetate.get(1).circuit());
         assertEquals(Map.of(QUICKLIME, 2, CARBON_DIOXIDE, 1000), acetate.get(1).batch().outputs());

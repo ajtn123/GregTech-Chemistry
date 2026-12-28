@@ -36,7 +36,7 @@ public final class ReactionCatalog {
         REACTOR, LARGE_REACTOR, MIXER, CENTRIFUGE, ELECTROLYZER, DISTILLATION, BLAST_FURNACE,
         REACTION_FURNACE, GAS_COMPRESSOR, COMPACT_GAS_COMPRESSOR, FILTER_PRESS, VACUUM_FREEZER, DISTILLERY,
         FLUID_HEATER, DEHYDRATOR, EVAPORATION_PLANT, SIFTER, CHEMICAL_BATH, THERMAL_CENTRIFUGE,
-        ELECTROMAGNETIC_SEPARATOR, CRACKER, DIGESTION, DISSOLUTION, RARE_EARTH_CENTRIFUGE, POLYMERIZER,
+        ELECTROMAGNETIC_SEPARATOR, CRACKER, DIGESTION, DISSOLUTION, RARE_EARTH_CENTRIFUGE, POLYMERIZER, SOLIDIFIER,
         RETORT(new Controls(Species.Form.DUST, 1300, List.of(new Rating(1350, 300), new Rating(1600, 600)))),
         EVAPORATOR(new Controls(Species.Form.LIQUID, 390, List.of(
                 new Rating(480, 60, 140), new Rating(620, 40, 160), new Rating(750, 30, 180))));
@@ -80,7 +80,7 @@ public final class ReactionCatalog {
     public enum Group {
         BASE, GAS_COMPRESSION, ROASTING, BRINE, MINERAL_SEPARATION, DEHYDRATION, MIXING,
         HEATING, COOLING, CHEMICAL_REACTIONS, CENTRIFUGATION, DISTILLATION,
-        ELECTROLYSIS, NAQUADAH, RARE_EARTH, POLYMERIZATION;
+        ELECTROLYSIS, NAQUADAH, RARE_EARTH, POLYMERIZATION, PLATINUM_GROUP;
 
         public Route run(Equipment machine, String path, int ticks, int euPerTick) {
             return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, Coil.NONE, null, this, 1);
@@ -179,11 +179,12 @@ public final class ReactionCatalog {
     }
 
     /** One native single-block cut normalized to the feed volume of its parent tower. */
-    public record DistilleryCut(int circuit, Species fluid, Equation batch) {}
+    public record DistilleryCut(int circuit, Species fluid, Batch batch) {}
 
     /** The batch is already oriented for this route. Never apply the reverse flag a second time. */
     public record Plan(String reaction, Method method, Batch batch, Route route, Species.Portion catalyst) {
         public Plan {
+            if (route.equipment == Equipment.DISTILLATION) validateTower(batch, route);
             if (catalyst != null) {
                 var tool = catalyst.species();
                 if (catalyst.amount() < 1 || !tool.form().solid() || route.equipment == Equipment.DISTILLATION
@@ -191,6 +192,20 @@ public final class ReactionCatalog {
                         || batch.losses().containsKey(tool) || batch.rolls().stream().anyMatch(r -> r.product().equals(tool))) {
                     throw new IllegalArgumentException("Invalid reusable catalyst for " + reaction);
                 }
+            }
+        }
+
+        private static void validateTower(Batch batch, Route route) {
+            // GT8 copies the first fluid inlet, first solid and each fluid outlet into separate stills.
+            long solids = batch.outputs().keySet().stream().filter(s -> s.form().solid()).count();
+            var inlet = batch.inputs().keySet().iterator().next();
+            if (batch.inputs().size() != 1 || inlet.form().solid() || solids > 1 || batch.outputs().size() <= solids
+                    || !batch.rolls().isEmpty() || route.circuit != 0) {
+                throw new IllegalArgumentException("Unsupported GT8 distillation slots for " + route.path);
+            }
+            // Every cut of a variable-grade tower must retain its unassayed feed.
+            if (!batch.assayNote().isEmpty() && (!(batch instanceof Recovery) || !inlet.unassayed())) {
+                throw new IllegalArgumentException("Use a recovery with a mixed feed for " + route.path);
             }
         }
 
@@ -214,15 +229,20 @@ public final class ReactionCatalog {
          */
         public List<DistilleryCut> distilleryCuts() {
             if (route.equipment != Equipment.DISTILLATION) return List.of();
-            var equation = equation();
-            var fluids = equation.outputs().keySet().stream().filter(s -> !s.form().solid()).toList();
+            var fluids = batch.outputs().keySet().stream().filter(s -> !s.form().solid()).toList();
             var cuts = new ArrayList<DistilleryCut>(fluids.size());
             for (var selected : fluids) {
-                var batch = equation;
-                for (var other : fluids) {
-                    if (!other.equals(selected)) batch = batch.discard(other, equation.outputs().get(other));
-                }
-                cuts.add(new DistilleryCut(cuts.size() + 1, selected, batch));
+                var kept = new LinkedHashMap<Species, Integer>();
+                var lost = new LinkedHashMap<>(batch.losses());
+                batch.outputs().forEach((product, count) -> {
+                    if (product.form().solid() || product.equals(selected)) kept.put(product, count);
+                    else lost.merge(product, count, Math::addExact);
+                });
+                Batch cut = switch (batch) {
+                    case Equation eq -> new Equation(eq.inputs(), kept, lost, "");
+                    case Recovery recovery -> new Recovery(recovery.inputs(), kept, List.of(), recovery.assayNote(), lost);
+                };
+                cuts.add(new DistilleryCut(cuts.size() + 1, selected, cut));
             }
             return List.copyOf(cuts);
         }
@@ -278,8 +298,7 @@ public final class ReactionCatalog {
                 Batch oriented = forward;
                 if (forward instanceof Equation equation) {
                     oriented = (route.direction == Direction.FORWARD ? equation : equation.reverse()).portion(route.batchDivisor);
-                } else if (route.direction != Direction.FORWARD || route.batchDivisor != 1
-                        || route.equipment == Equipment.DISTILLATION) {
+                } else if (route.direction != Direction.FORWARD || route.batchDivisor != 1) {
                     throw new IllegalArgumentException("Recovery needs a single explicit forward batch for " + id);
                 }
                 if (route.coil.above != null && !oriented.outputs().containsKey(route.coil.above)) {

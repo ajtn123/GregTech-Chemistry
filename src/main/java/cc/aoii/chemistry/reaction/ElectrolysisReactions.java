@@ -146,14 +146,12 @@ final class ElectrolysisReactions {
     private static void metallurgy(Builder catalog) {
         isotope(catalog, "enriched", 235);
         isotope(catalog, "depleted", 238);
-        var raw = dust("platinum_raw", 3, "PtCl2");
-        var platinum = dust("platinum", 1, "Pt");
         catalog.add("electrolysis/platinum", PARAMETERIZED,
-                balance(of(raw), of(platinum, CHLORINE)).discard(CHLORINE, 1200),
+                balance(of(PlatinumReactions.RAW_PLATINUM), of(PlatinumReactions.PLATINUM, CHLORINE))
+                        .discard(CHLORINE, 1200),
                 split(BASE, "raw_platinum_separation", 100, 120));
-        var sulfate = liquid("rhodium_sulfate", "Rh2S3O12");
         catalog.add("electrolysis/rhodium", RULE,
-                balance(of(sulfate), of(dust("rhodium", 1, "Rh"), SULFUR_TRIOXIDE, OXYGEN)),
+                balance(of(PlatinumReactions.RHODIUM_SULFATE), of(PlatinumReactions.RHODIUM, SULFUR_TRIOXIDE, OXYGEN)),
                 split(BASE, "rhodium_sulfate_separation", 100, 120));
 
         var gold = dust("gold", 1, "Au");

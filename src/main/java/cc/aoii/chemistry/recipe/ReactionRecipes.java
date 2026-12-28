@@ -67,6 +67,7 @@ public final class ReactionRecipes {
             case DISSOLUTION -> book.machine(ChemicalProcess.DISSOLUTION_TREATMENT);
             case RARE_EARTH_CENTRIFUGE -> book.machine(ChemicalProcess.RARE_EARTH_CENTRIFUGAL);
             case POLYMERIZER -> book.machine(ChemicalProcess.POLYMERIZATION_REACTOR);
+            case SOLIDIFIER -> FLUID_SOLIDFICATION_RECIPES;
             case ELECTROLYZER -> ELECTROLYZER_RECIPES;
             case DISTILLATION -> DISTILLATION_RECIPES;
             case DISTILLERY -> DISTILLERY_RECIPES;

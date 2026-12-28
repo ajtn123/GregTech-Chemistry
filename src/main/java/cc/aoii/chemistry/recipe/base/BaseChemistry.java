@@ -33,7 +33,6 @@ public final class BaseChemistry {
         NaquadahRecipes.init(provider);
         NuclearRecipes.init(provider);
         PetrochemRecipes.init(provider);
-        PlatGroupMetalsRecipes.init(provider);
         PolymerRecipes.init(provider);
         ReactorRecipes.init(provider);
         SeparationRecipes.init(provider);

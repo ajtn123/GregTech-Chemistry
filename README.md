@@ -11,7 +11,7 @@ Install the same build on the client and server. The mod ID is `gregtech_chemist
 
 - **GT8 alone** runs its built-in chemical recipes and generator fuels. Removing Chemistry
   restores that recipe pass automatically. Existing worlds have no migration path.
-- **GT8 with Chemistry** loads the reaction catalog, 18 base recipe groups and common processes.
+- **GT8 with Chemistry** loads the reaction catalog, 17 base recipe groups and common processes.
   A process plant, heated reactor and electrochemical cell provide 19 processing modes.
   Chemistry also registers Retorts, Compact Evaporators, Filter Presses, Compact Gas Compressors,
   casings, glass, components and four catalyst and membrane hatches.
@@ -223,6 +223,34 @@ The alternate red slurry route keeps its original yield. Its titanium content is
 The following titanyl sulfate reaction returns sulfuric acid alongside the tetrachloride.
 One bucket of water per batch goes to waste.
 
+## Processing platinum-group metals
+
+Leach one purified ore with nitric acid for platinum-group sludge and a bucket of copper
+or nickel solution. The following choices apply both with and without Core.
+
+| Purified ore | Acid | Sludge | Solution | Ticks at 30 EU/t |
+| --- | ---: | ---: | --- | ---: |
+| Chalcopyrite | 100 mB | 2 | Copper | 50 |
+| Pentlandite | 100 mB | 2 | Nickel | 50 |
+| Bornite, chalcocite or tetrahedrite | 1,000 mB | 4 | Copper | 110 |
+| Cooperite | 1,000 mB | 8 | Nickel | 150 |
+
+Centrifuge six sludge with 1,200 mB of aqua regia for 150 ticks at 480 EU/t.
+Provide six output slots. The slag, raw palladium, raw platinum, sludge residue,
+inert mixture and rarest mixture each roll separately. The last two are tiny dusts.
+
+The ordinary reactor uses calcium for platinum or hydrochloric acid for palladium.
+The Large Chemical Reactor can also recover palladium with formic acid at 30 EU/t
+and return ammonia, carbon monoxide and water. The hydrochloric acid path uses
+120 EU/t and returns the two ammonium chloride dusts used to prepare raw palladium.
+
+Ruthenium goes through a salt-bearing liquor, a steam cracker on circuit 1, a tower
+and a Fluid Solidifier. The tower recovers 900 mB of pure condensate per 3,000 mB of
+hot feed. The osmium tower gives a crude oxide that needs a Chemical Bath. The first
+distillery circuit collects water and the second collects hydrochloric acid. Both
+retain the solid. Reducing five oxide dusts takes 8,000 mB of hydrogen for osmium
+or 8,000 mB of hydrochloric acid for ruthenium. Each produces 4,000 mB of water.
+
 ## Recovering rare earths
 
 The ordinary sludge route splits rare earth dust into light and heavy fractions. Each
@@ -267,6 +295,7 @@ three carbon to a 2,500 K Reaction Furnace for four metal dusts and 3,000 mB of 
 | Catalysts and membranes | [ChemicalForms](src/main/java/cc/aoii/chemistry/item/ChemicalForms.java) and [electrochemistry](src/main/java/cc/aoii/chemistry/electrochemistry) |
 | GT8 base chemistry | [recipe/base](src/main/java/cc/aoii/chemistry/recipe/base) |
 | Formula units, named solutions, balances, equipment options and operating ranges | [reaction](src/main/java/cc/aoii/chemistry/reaction) |
+| Platinum-group ore yields and metal recovery | [PlatinumReactions](src/main/java/cc/aoii/chemistry/reaction/PlatinumReactions.java) |
 | Leaching, reagents and selective extraction | [RareEarthLeaching](src/main/java/cc/aoii/chemistry/reaction/RareEarthLeaching.java), [RareEarthReagents](src/main/java/cc/aoii/chemistry/reaction/RareEarthReagents.java) and [ResinColumn](src/main/java/cc/aoii/chemistry/reaction/ResinColumn.java) |
 | Electrolyzer routes and custom feeds | [ElectrolysisReactions](src/main/java/cc/aoii/chemistry/reaction/ElectrolysisReactions.java) and [SpecialProgram](src/main/java/cc/aoii/chemistry/reaction/SpecialProgram.java) |
 | Electrode templates, membrane rules and workpieces | [ElectrodeReactions](src/main/java/cc/aoii/chemistry/reaction/ElectrodeReactions.java), [IonTransfer](src/main/java/cc/aoii/chemistry/electrochemistry/IonTransfer.java) and [Electroplating](src/main/java/cc/aoii/chemistry/recipe/Electroplating.java) |
@@ -311,8 +340,8 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The full catalog covers 294 transformations on 315 complete routes before native GT8 copies.
-These include 197 equation routes, 113 recoveries and five special programs. The 17 resin
+The full catalog covers 336 transformations on 357 complete routes before native GT8 copies.
+These include 213 equation routes, 139 recoveries and five special programs. The 17 resin
 carriers have separate engraving recipes for each installation. Another 21 electrode templates
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two
 known formulas it also checks the complete equation, including any unrecovered products.

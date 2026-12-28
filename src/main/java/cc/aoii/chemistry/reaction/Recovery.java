@@ -10,7 +10,7 @@ import java.util.Objects;
  * guaranteed products, then independent solid rolls. Two rolls for the same material stay distinct.
  */
 public record Recovery(Map<Species, Integer> inputs, Map<Species, Integer> outputs,
-                       List<Roll> rolls, String assayNote) implements Batch {
+                       List<Roll> rolls, String assayNote, Map<Species, Integer> losses) implements Batch {
     public record Roll(Species product, int count, int chance) {
         public Roll {
             if (!product.form().solid() || count < 1 || chance < 1 || chance >= 10_000) {
@@ -24,6 +24,7 @@ public record Recovery(Map<Species, Integer> inputs, Map<Species, Integer> outpu
         inputs = Equation.streams(inputs);
         outputs = outputs.isEmpty() ? Map.of() : Equation.streams(outputs);
         rolls = List.copyOf(rolls);
+        losses = losses.isEmpty() ? Map.of() : Equation.streams(losses);
         if (outputs.isEmpty() && rolls.isEmpty()) throw new IllegalArgumentException("Missing separation products");
         if (assayNote.isBlank() || inputs.keySet().stream().noneMatch(Species::unassayed)
                 && outputs.keySet().stream().noneMatch(Species::unassayed)
@@ -33,7 +34,7 @@ public record Recovery(Map<Species, Integer> inputs, Map<Species, Integer> outpu
     }
 
     public static Recovery of(String note, Map<Species, Integer> feeds, Map<Species, Integer> products, Roll... rolls) {
-        return new Recovery(feeds, products, List.of(rolls), note);
+        return new Recovery(feeds, products, List.of(rolls), note, Map.of());
     }
 
     public static Roll roll(Species product, int count, int chance) {

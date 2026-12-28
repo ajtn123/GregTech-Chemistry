@@ -186,18 +186,6 @@ public final class ReactionFurnace {
                     .duration(210)
                     .blastFurnaceTemp(4500)
                     .save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "iridium_dioxide_dust")
-                    .inputItems(TagPrefix.dust, GTMaterials.IridiumMetalResidue, 6)
-                    .inputItems(TagPrefix.dust, SodiumChlorate, 5)
-                    .inputFluids(GTMaterials.Hydrogen, 1000)
-                    .outputItems(TagPrefix.dust, IridiumDioxide, 3)
-                    .outputItems(TagPrefix.dust, GTMaterials.Salt, 2)
-                    .chancedOutput(TagPrefix.dust, GTMaterials.PlatinumSludgeResidue, 8000)
-                    .outputFluids(GTMaterials.DilutedHydrochloricAcid.getFluid(1000))
-                    .EUt(120)
-                    .duration(200)
-                    .blastFurnaceTemp(790)
-                    .save(book.output());
             book.recipe(REACTION_FURNACE_RECIPES, "silver_iodide_dust")
                     .inputItems(TagPrefix.dust, SilverIodide, 4)
                     .inputFluids(GTMaterials.Oxygen, 1000)
