@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 package cc.aoii.chemistry;
 
+import brachy.modularui.api.drawable.Text;
 import cc.aoii.chemistry.fluid.ChemicalPhases;
 import cc.aoii.chemistry.integration.stellaris.StellarisIntegration;
 import cc.aoii.chemistry.item.ChemicalForms;
 import cc.aoii.chemistry.machine.ChemicalEquipment;
+import cc.aoii.chemistry.machine.LargeReactorMachine;
 import cc.aoii.chemistry.material.ChemicalExtensions;
 import cc.aoii.chemistry.material.ChemicalMaterials;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
@@ -25,9 +27,13 @@ public final class Chemistry {
         boolean standalone = !ModList.get().isLoaded("gtoceum_core");
         ChemicalEquipment.register(standalone);
         if (standalone) {
-            // Core already provides a fluid inlet for the wet Sifter recipes.
-            bus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() ->
-                    GTRecipeTypes.SIFTER_RECIPES.get().maxInputs.mergeInt(FluidRecipeCapability.CAP, 1, Math::max)));
+            // Core supplies the wet Sifter inlet and combines the lining hint with the plant guide.
+            bus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> {
+                GTRecipeTypes.SIFTER_RECIPES.get().maxInputs.mergeInt(FluidRecipeCapability.CAP, 1, Math::max);
+                GTRecipeTypes.LARGE_CHEMICAL_RECIPES.get().getUiLayout().getRecipeUIModifiers()
+                        .add((recipe, widget) -> widget.textComponents.child(
+                                Text.of(LargeReactorMachine.liningHint(recipe)).asWidget()));
+            }));
         }
         bus.addListener(ChemicalExtensions::apply);
         bus.addListener(ChemicalPhases::attach);

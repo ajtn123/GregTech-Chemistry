@@ -37,7 +37,7 @@ final class ReactorFeeds {
                     var batch = Recovery.of("Coal and charcoal leave a separate one-in-nine ash roll.",
                             amounts(material.amount(1), OXYGEN.amount(1000 * oxygen)), amounts(gas.amount(1000)),
                             Recovery.fraction(ash, 1, 1, 9));
-                    catalog.recover("carbon/" + path, batch, run(REACTOR, path, 80, 7).circuit(oxygen));
+                    catalog.recover("carbon/" + path, batch, run(REACTOR, path, 80, 7).circuit(oxygen).inSteel());
                 }
             }
         }

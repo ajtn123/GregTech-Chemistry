@@ -140,6 +140,7 @@ final class PolymerReactions {
                 if (routes[i].equipment() != REACTOR) continue;
                 int min = Math.max(500, routes[i].conditions().contactKelvin());
                 routes[i] = routes[i].inChamber(new OperatingWindow(min, min + 200, 100, 600, true));
+                if (this == PE) routes[i] = routes[i].inSteel();
             }
             catalog.formulate(key(process, gas), charge(gas, yield), routes);
         }

@@ -40,17 +40,17 @@ final class OrganicReactions {
         catalog.add("carbon/shifted_methane", RULE, balance(of(WATER, METHANE), of(HYDROGEN, CARBON_DIOXIDE)),
                 run(REACTOR, "carbon_dioxide_from_methane", 150, 480).circuit(1));
         catalog.add("carbon/reduction", RULE, balance(of(CARBON, CARBON_DIOXIDE), of(CARBON_MONOXIDE)),
-                run(REACTOR, "carbon_monoxide_from_dioxide", 800, 7));
+                run(REACTOR, "carbon_monoxide_from_dioxide", 800, 7).inSteel());
         catalog.add("nitrogen/methane", RULE, balance(of(METHANE, NITROGEN, OXYGEN), of(AMMONIA, CARBON_MONOXIDE)),
                 run(LARGE_REACTOR, "ammonia_shortcut", 320, 480).circuit(24));
 
         var synthesis = new OperatingWindow(480, 620, 300, 600, true);
         catalog.add("methanol/dioxide", RULE, balance(of(HYDROGEN, CARBON_DIOXIDE), of(WATER, METHANOL)),
-                run(REACTOR, "methanol_from_dioxide", 120, 96).circuit(2).inChamber(synthesis));
+                run(REACTOR, "methanol_from_dioxide", 120, 96).circuit(2).inChamber(synthesis).inSteel());
         catalog.add("methanol/monoxide", RULE, balance(of(HYDROGEN, CARBON_MONOXIDE), of(METHANOL)),
-                run(REACTOR, "methanol_from_monoxide", 360, 30).circuit(1).inChamber(synthesis));
+                run(REACTOR, "methanol_from_monoxide", 360, 30).circuit(1).inChamber(synthesis).inSteel());
         catalog.add("methanol/elements", RULE, balance(of(CARBON, HYDROGEN, OXYGEN), of(METHANOL)),
-                run(REACTOR, "methanol_from_carbon", 320, 96).circuit(3).inChamber(synthesis));
+                run(REACTOR, "methanol_from_carbon", 320, 96).circuit(3).inChamber(synthesis).inSteel());
         var ether = Species.of("gregtech_chemistry:dimethylether", LIQUID, 1000, "C2H6O");
         catalog.add("methanol/ether", RULE, balance(of(METHANOL), of(ether, WATER)),
                 CHEMICAL_REACTIONS.run(REACTOR, "dimethylether", 160, 8000)

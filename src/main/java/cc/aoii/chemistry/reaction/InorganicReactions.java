@@ -42,8 +42,8 @@ final class InorganicReactions {
         var routes = new ArrayList<Route>();
         var hot = new OperatingWindow(minKelvin, 1600, 100, 200, false);
         var cold = new OperatingWindow(350, 650, 200, 600, true);
-        routes.add(run(REACTOR, decompose, ticks, 30).circuit(circuit).inChamber(hot));
-        routes.add(run(REACTOR, carbonateAgain, 80, 30).circuit(circuit).reversed().inChamber(cold));
+        routes.add(run(REACTOR, decompose, ticks, 30).circuit(circuit).inChamber(hot).inSteel());
+        routes.add(run(REACTOR, carbonateAgain, 80, 30).circuit(circuit).reversed().inChamber(cold).inSteel());
         routes.add(retort(decompose, ticks / 2, 30, hot));
         routes.add(retort(carbonateAgain, 50, 30, cold).reversed());
         routes.addAll(of(extra));
@@ -57,22 +57,22 @@ final class InorganicReactions {
         var recovery = balance(of(AMMONIUM_CHLORIDE, QUICKLIME), of(CALCIUM_CHLORIDE, AMMONIA, WATER));
         catalog.add("solvay/bicarbonate", RULE, bicarbonate,
                 run(REACTOR, "sodium_bicarbonate_from_salt", 400, 120)
-                        .inChamber(new OperatingWindow(293, 350, 200, 600, true)));
+                        .inChamber(new OperatingWindow(293, 350, 200, 600, true)).inSteel());
         catalog.add("solvay/soda_ash", RULE, soda,
                 run(ELECTROLYZER, "soda_ash_from_bicarbonate", 200, 120),
                 retort("soda_ash_from_bicarbonate", 120, 120, new OperatingWindow(400, 700, 100, 200, false)));
         catalog.add("solvay/ammonia_recovery", RULE, recovery,
                 run(REACTOR, "calcium_chloride_from_quicklime", 200, 120)
-                        .inChamber(new OperatingWindow(373, 480, 100, 200, false)));
+                        .inChamber(new OperatingWindow(373, 480, 100, 200, false)).inSteel());
         // Only the blast furnace can skip handling the intermediate streams.
         catalog.add("solvay/integrated", PARAMETERIZED, Equation.combine(lime, bicarbonate.times(2), soda, recovery),
                 heated(BLAST_FURNACE, "soda_ash_from_calcite", 120, 120, 1500));
         catalog.add("carbonate/soda_ash", RULE, balance(of(SODIUM_HYDROXIDE, CARBON_DIOXIDE), of(SODA_ASH, WATER)),
                 run(REACTOR, "soda_ash_from_carbon_dioxide", 80, 480).circuit(2));
         catalog.add("carbonate/elemental_calcite", RULE, balance(of(CALCIUM, CARBON, OXYGEN), of(CALCITE)),
-                run(REACTOR, "calcite_from_calcium", 500, 30));
+                run(REACTOR, "calcite_from_calcium", 500, 30).inSteel());
         catalog.add("hydration/quicklime", RULE, balance(of(QUICKLIME, WATER), of(CALCIUM_HYDROXIDE)),
-                run(REACTOR, "calcium_hydroxide", 100, 60).circuit(1));
+                run(REACTOR, "calcium_hydroxide", 100, 60).circuit(1).inSteel());
 
         // Preserve the authored mineral yield and order. Even explicit recipes must pass the balance check.
         var tronaProducts = new LinkedHashMap<Species, Integer>();
@@ -87,7 +87,7 @@ final class InorganicReactions {
         for (var gas : of(CARBON_MONOXIDE, CARBON_DIOXIDE)) {
             int oxygen = gas.atoms().get("O");
             catalog.add("carbon/" + name(gas), PARAMETERIZED, balance(of(CARBON, OXYGEN), of(gas)),
-                    run(REACTOR, name(gas) + "_from_carbon", 40, 7).circuit(oxygen));
+                    run(REACTOR, name(gas) + "_from_carbon", 40, 7).circuit(oxygen).inSteel());
         }
 
         var formate = Species.of("gregtech_chemistry:sodium_formate", Species.Form.LIQUID, 1000, "NaCHO2");

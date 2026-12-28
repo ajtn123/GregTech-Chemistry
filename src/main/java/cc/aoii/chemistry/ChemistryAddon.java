@@ -2,13 +2,17 @@
 package cc.aoii.chemistry;
 
 import cc.aoii.chemistry.integration.stellaris.StellarisIntegration;
+import cc.aoii.chemistry.machine.LargeReactorMachine;
 import cc.aoii.chemistry.machine.ReactorLogic;
 import cc.aoii.chemistry.recipe.ReactorCrafts;
 import cc.aoii.chemistry.recipe.StandaloneProcessing;
 import cc.aoii.chemistry.recipe.base.BaseChemistry;
 import com.gregtechceu.gtceu.api.addon.GTAddon;
 import com.gregtechceu.gtceu.api.addon.ChemistryProvider;
+import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
+import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
+import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
@@ -25,6 +29,16 @@ public final class ChemistryAddon implements ChemistryProvider {
         return new ReactorLogic();
     }
 
+    @Override
+    public LargeReactorMachine createLargeReactor(BlockEntityCreationInfo info) {
+        return new LargeReactorMachine(info);
+    }
+
+    @Override
+    public IBlockPattern largeReactorPattern(MultiblockMachineDefinition definition) {
+        return LargeReactorMachine.pattern(definition);
+    }
+
     /** Run the addon’s base catalog in the native pass, before the pack adds progression recipes. */
     @Override
     public void addChemicalRecipes(RecipeOutput output) {
@@ -34,6 +48,7 @@ public final class ChemistryAddon implements ChemistryProvider {
     @Override
     public void addReactorCrafts(RecipeOutput output, Consumer<RecipeOutput> nativeCrafts) {
         ReactorCrafts.tiered(output);
+        ReactorCrafts.large(output);
     }
 
     @Override

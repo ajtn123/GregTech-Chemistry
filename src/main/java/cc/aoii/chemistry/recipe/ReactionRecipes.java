@@ -124,6 +124,7 @@ public final class ReactionRecipes {
     static void prepare(GTRecipeBuilder recipe, String reaction, Route route) {
         recipe.addData("chemistry_reaction", reaction);
         recipe.addData("chemistry_direction", route.direction().name().toLowerCase(Locale.ROOT));
+        if (route.conditions().steel()) recipe.addData("chemistry_steel", true);
         if (route.equipment().controlled()) recipe.addCondition(new VesselCondition(route));
         if (route.conditions().cleanroom()) recipe.cleanroom(CleanroomType.CLEANROOM);
         if (route.conditions().towerOnly()) recipe.disableDistilleryRecipes(true);

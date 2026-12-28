@@ -82,6 +82,16 @@ final class ReactorPanel {
 
     static List<Component> describe(ReactorLogic logic) {
         var rows = new ArrayList<Component>(6);
+        var shell = logic.shell();
+        if (shell != null) {
+            var rating = shell.rating();
+            rows.add(Component.translatable(KEY + (shell.lined() ? "lined" : "steel"),
+                    rating.maxKelvin(), rating.maxKpa()));
+            if (!shell.lined()) {
+                rows.add(Component.translatable(KEY + "walls", shell.steelWalls()));
+                if (shell.steelPipe()) rows.add(Component.translatable(KEY + "pipe"));
+            }
+        }
         var running = logic.getLastRecipe();
         if (running != null && !logic.isIdle() && running.data.getIntOr("vessel_kelvin", 0) != 0) {
             rows.add(Component.translatable(KEY + "current", running.data.getIntOr("vessel_kelvin", 0),
@@ -92,16 +102,21 @@ final class ReactorPanel {
             rows.add(Component.translatable(KEY + "empty"));
             return rows;
         }
+        if (logic.requiresLining(source)) {
+            rows.add(ReactorLogic.needsLining());
+            return rows;
+        }
         var next = logic.preview(source);
         if (next == null) {
             rows.add(Component.translatable(KEY + "fixed"));
             return rows;
         }
         var range = next.program().window();
-        var best = range.fastest(ChamberProgram.rating(ChamberProgram.MAX_KELVIN));
+        var rating = logic.rating();
+        var best = range.fastest(rating);
         var direction = next.program().direction() == Direction.REVERSE ? "reverse" : "forward";
         rows.add(Component.translatable(KEY + direction, next.point().kelvin(), next.point().kpa()));
-        rows.add(VesselCondition.range(range, null));
+        rows.add(VesselCondition.range(range, rating));
         if (next.limit() == Limit.NONE) {
             rows.add(Component.translatable("gregtech_chemistry.vessel.preview", next.cost().ticks(), next.cost().euPerTick()));
         } else {

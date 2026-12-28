@@ -103,6 +103,10 @@ The remaining centrifuge and extractor recipes from `SeparationRecipes` are in
 [ReactorCrafts](src/main/java/cc/aoii/chemistry/recipe/ReactorCrafts.java) uses the GregTech CEu
 team's tiered component assignments from [MetaTileEntityLoader and GTCraftingComponents](https://github.com/ajtn123/GregTech-Modern/tree/f013911b33680b6b3c1fe3462c74bfc2d659634d/src/main/java/com/gregtechceu/gtceu/data/recipe)
 under LGPL-3.0-only. Chemistry changes the hand pattern and adds a four-machine Assembler batch.
+Its MV large controller and [LargeReactorMachine](src/main/java/cc/aoii/chemistry/machine/LargeReactorMachine.java)
+adapt the large craft and [GTMultiMachines reactor pattern](https://github.com/ajtn123/GregTech-Modern/blob/f013911b33680b6b3c1fe3462c74bfc2d659634d/src/main/java/com/gregtechceu/gtceu/common/data/machines/GTMultiMachines.java)
+from that revision. The steel variant adds a restricted recipe set, shared wall count, a
+four-batch modifier and an in-place PTFE upgrade.
 
 The [GTOCEuM fork of GregTech CEu](https://github.com/ajtn123/GregTech-Modern/tree/26.1.2-gto)
 by the GregTech CEu team and contributors supplies the material API and the multiblock, hatch and

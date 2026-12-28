@@ -6,11 +6,13 @@ import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widgets.layout.Flow;
 import cc.aoii.chemistry.reaction.OperatingWindow.Limit;
 import cc.aoii.chemistry.reaction.OperatingWindow.Rating;
+import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine.RecipePreparation;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.trait.feature.IAttachConfiguratorsTrait;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -18,6 +20,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 
 import java.util.Locale;
+import java.util.Map;
 
 /** One regulated batch in an ordinary GT reactor. Native recipe locks always hold the unmodified source. */
 public final class ReactorLogic extends RecipeLogic implements RecipePreparation, IAttachConfiguratorsTrait {
@@ -25,6 +28,77 @@ public final class ReactorLogic extends RecipeLogic implements RecipePreparation
 
     @SaveField private int kelvin;
     @SaveField private int kpa;
+    @SaveField private boolean paidLining;
+    boolean repairing;
+    private Component hold;
+
+    ReactorShell shell() {
+        return getMachine() instanceof LargeReactorMachine vessel ? vessel.shell() : null;
+    }
+
+    Rating rating() {
+        var fitted = shell();
+        return fitted == null ? RATING : fitted.rating();
+    }
+
+    static MutableComponent needsLining() {
+        return Component.translatable("gregtech_chemistry.reactor.needs_lining");
+    }
+
+    boolean requiresLining(GTRecipe recipe) {
+        var fitted = shell();
+        return fitted != null && !fitted.accepts(recipe.data.getBooleanOr("chemistry_steel", false));
+    }
+
+    /** Native invalidation resets work. Hold the existing, already charged job while the vessel is open. */
+    @Override
+    public void resetRecipeLogic() {
+        if (repairing && isActive() && lastRecipe != null && !isRemote()) {
+            markLastRecipeDirty();
+            updateTickSubscription();
+            return;
+        }
+        hold = null;
+        super.resetRecipeLogic();
+    }
+
+    void formed(ReactorShell vessel) {
+        markLastRecipeDirty();
+        hold = null;
+        if (lastRecipe != null && isActive() && !vessel.holds(paidLining,
+                lastRecipe.data.getIntOr("vessel_kelvin", 0), lastRecipe.data.getIntOr("vessel_kpa", 0))) {
+            hold = paidLining && !vessel.lined() ? needsLining() : problem(Limit.INCOMPATIBLE);
+        }
+        updateTickSubscription();
+    }
+
+    @Override
+    public void setupRecipe(GTRecipe recipe) {
+        super.setupRecipe(recipe);
+        var fitted = shell();
+        paidLining = fitted != null && fitted.lined() && isActive();
+        hold = null;
+    }
+
+    @Override
+    public void serverTick() {
+        if (hold != null && isActive() && !isSuspend()) {
+            if (!isWaiting() || getBestFailureReason() != hold) setWaiting(hold);
+            return;
+        }
+        super.serverTick();
+    }
+
+    @Override
+    public void onRecipeFinish() {
+        // A destination may have filled while the reactor was working or been replaced during repair.
+        if (lastRecipe != null && !RecipeHelper.handleRecipe(getRLMachine(), lastRecipe, IO.OUT,
+                lastRecipe.outputs, Map.of(), false, true).isSuccess()) {
+            if (!isWaiting()) setWaiting(Component.translatable("gtceu.recipe_logic.insufficient_out"));
+            return;
+        }
+        super.onRecipeFinish();
+    }
 
     public int kelvin() { return kelvin; }
     public int kpa() { return kpa; }
@@ -55,17 +129,22 @@ public final class ReactorLogic extends RecipeLogic implements RecipePreparation
 
     public ChamberProgram.Preview preview(GTRecipe source) {
         var program = ChamberRecipeLogic.program(source);
-        return program == null ? null : ChamberOrders.preview(program, source, RATING, kelvin, kpa, voltage());
+        return program == null ? null : ChamberOrders.preview(program, source, rating(), kelvin, kpa, voltage());
     }
 
     @Override
     public GTRecipe prepareRecipe(GTRecipe source) {
+        if (requiresLining(source)) {
+            recordFailureReason(source, needsLining(), Double.POSITIVE_INFINITY);
+            return null;
+        }
         var program = ChamberRecipeLogic.program(source);
         if (program == null) return source;
-        var quote = ChamberOrders.preview(program, source, RATING, kelvin, kpa, voltage());
+        var rating = rating();
+        var quote = ChamberOrders.preview(program, source, rating, kelvin, kpa, voltage());
         if (quote == null) return null;
         if (quote.limit() != Limit.NONE) {
-            var reason = problem(quote.limit()).append(" ").append(VesselCondition.range(program.window(), null));
+            var reason = problem(quote.limit()).append(" ").append(VesselCondition.range(program.window(), rating));
             recordFailureReason(source, reason, Double.POSITIVE_INFINITY);
             return null;
         }
@@ -83,9 +162,11 @@ public final class ReactorLogic extends RecipeLogic implements RecipePreparation
         if (lastFailedMatches == null) return;
         // A bad setpoint cannot change between two attempts in the same tick. Preserve normal retries
         // for temporary problems such as insufficient EU or a full destination.
+        var rating = rating();
         lastFailedMatches.removeIf(recipe -> {
+            if (requiresLining(recipe)) return true;
             var program = ChamberRecipeLogic.program(recipe);
-            return program != null && program.window().limit(RATING, program.select(RATING, kelvin, kpa)) != Limit.NONE;
+            return program != null && program.window().limit(rating, program.select(rating, kelvin, kpa)) != Limit.NONE;
         });
         if (lastFailedMatches.isEmpty()) lastFailedMatches = null;
     }

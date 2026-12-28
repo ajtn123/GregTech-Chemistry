@@ -3,13 +3,18 @@
 package cc.aoii.chemistry.recipe;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
+import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.common.data.GTMachines;
+import com.gregtechceu.gtceu.common.data.GTMaterials;
+import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
+import static com.gregtechceu.gtceu.api.GTValues.MV;
 import static com.gregtechceu.gtceu.api.GTValues.ULV;
 import static com.gregtechceu.gtceu.api.GTValues.VA;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.ASSEMBLER_RECIPES;
@@ -18,6 +23,15 @@ import static com.gregtechceu.gtceu.data.recipe.GTCraftingComponents.*;
 /** A reactor per line, with the same physical components per machine in a factory batch. */
 public final class ReactorCrafts {
     private ReactorCrafts() {}
+
+    /** The wall and pipe casings supply the lining. The controller only needs MV hardware. */
+    public static void large(RecipeOutput output) {
+        VanillaRecipeHelper.addShapedRecipe(output, true, "large_chemical_reactor",
+                GTMultiMachines.LARGE_CHEMICAL_REACTOR.asStack(), "CRC", "PMP", " H ",
+                'C', CIRCUIT.get(MV), 'R', ChemicalHelper.get(TagPrefix.rotor, GTMaterials.Steel),
+                'P', ChemicalHelper.get(TagPrefix.pipeNormalFluid, GTMaterials.Steel),
+                'M', MOTOR.get(MV), 'H', HULL.get(MV));
+    }
 
     public static void tiered(RecipeOutput output) {
         for (var entry : GTMachines.CHEMICAL_REACTOR) {

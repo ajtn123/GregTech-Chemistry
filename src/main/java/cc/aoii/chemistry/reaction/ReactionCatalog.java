@@ -128,8 +128,8 @@ public final class ReactionCatalog {
 
     /** A direction can require its own tool, thermal contact, cleanroom and Chemical Plant operating range. */
     public record Conditions(int contactKelvin, boolean cleanroom, List<Species.Portion> catalysts,
-                             OperatingWindow chamber, boolean towerOnly) {
-        private static final Conditions NONE = new Conditions(0, false, List.of(), null, false);
+                             OperatingWindow chamber, boolean towerOnly, boolean steel) {
+        private static final Conditions NONE = new Conditions(0, false, List.of(), null, false, false);
 
         public Conditions {
             catalysts = List.copyOf(catalysts);
@@ -164,6 +164,7 @@ public final class ReactionCatalog {
             if (!path.matches("[a-z0-9_./-]+") || circuit < 0 || circuit > 32 ||
                     (group == Group.BASE && conditions.contactKelvin > 0) ||
                     (conditions.towerOnly && equipment != Equipment.DISTILLATION) ||
+                    (conditions.steel && (equipment != Equipment.REACTOR || cost.euPerTick() > 128)) ||
                     (conditions.chamber != null && equipment != Equipment.REACTOR && equipment != Equipment.LARGE_REACTOR) ||
                     equipment.controlled() != (window != null) ||
                     (equipment.compact() && group != Group.BASE) ||
@@ -220,12 +221,12 @@ public final class ReactionCatalog {
         public Route contact(int kelvin) {
             if (kelvin <= 0) throw new IllegalArgumentException("A heat contact needs a positive temperature");
             return with(new Conditions(kelvin, conditions.cleanroom, conditions.catalysts, conditions.chamber,
-                    conditions.towerOnly));
+                    conditions.towerOnly, conditions.steel));
         }
 
         public Route inCleanroom() {
             return with(new Conditions(conditions.contactKelvin, true, conditions.catalysts, conditions.chamber,
-                    conditions.towerOnly));
+                    conditions.towerOnly, conditions.steel));
         }
 
         public Route using(Species.Portion... catalysts) {
@@ -233,19 +234,25 @@ public final class ReactionCatalog {
                 throw new IllegalArgumentException("Specify all reusable charges once for " + path);
             }
             return with(new Conditions(conditions.contactKelvin, conditions.cleanroom, List.of(catalysts),
-                    conditions.chamber, conditions.towerOnly));
+                    conditions.chamber, conditions.towerOnly, conditions.steel));
         }
 
         /** Ordinary reactors and the plant use the same standard window before overclocking. */
         public Route inChamber(OperatingWindow range) {
             return with(new Conditions(conditions.contactKelvin, conditions.cleanroom, conditions.catalysts,
-                    Objects.requireNonNull(range), conditions.towerOnly));
+                    Objects.requireNonNull(range), conditions.towerOnly, conditions.steel));
+        }
+
+        /** Opt the ordinary recipe's large copy into a steel vessel. Dedicated large routes need PTFE. */
+        public Route inSteel() {
+            return with(new Conditions(conditions.contactKelvin, conditions.cleanroom, conditions.catalysts,
+                    conditions.chamber, conditions.towerOnly, true));
         }
 
         /** Some feeds require the complete tower and must never create a small still alternative. */
         public Route towerOnly() {
             return with(new Conditions(conditions.contactKelvin, conditions.cleanroom, conditions.catalysts,
-                    conditions.chamber, true));
+                    conditions.chamber, true, conditions.steel));
         }
 
         private Route with(Conditions replacement) {

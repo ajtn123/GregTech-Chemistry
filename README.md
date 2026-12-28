@@ -12,7 +12,7 @@ Install the same build on the client and server. The mod ID is `gregtech_chemist
 
 - **GT8 alone** runs its built-in chemical recipes and generator fuels. Removing Chemistry
   restores that recipe pass automatically. Existing worlds have no migration path.
-- **GT8 with Chemistry** loads the reaction catalog, 11 base recipe groups and common processes.
+- **GT8 with Chemistry** loads the reaction catalog, nine base recipe groups and common processes.
   A process plant, heated reactor and electrochemical cell provide 19 processing modes.
   Chemistry also registers Retorts, Compact Evaporators, Filter Presses, Compact Gas Compressors,
   casings, glass, components and four catalyst and membrane hatches.
@@ -42,16 +42,41 @@ before overclocking. Four hand crafts take four circuits.
 
 GT8 values the single reactor's hardware for recycling. Core derives a dismantling recipe
 from the Assembler batch, so four reactors together refund two universal circuits. GT8 alone
-keeps its original nine-slot hand craft. Large Chemical Reactors keep their own controller recipe.
+keeps its original nine-slot hand craft and HV large controller.
+
+## Building a Large Chemical Reactor
+
+At MV, craft the controller with two MV circuits, an MV hull and motor, a steel rotor and two
+normal steel fluid pipes. Put the rotor between the circuits, the motor between the pipes and
+the hull below the motor. The 3×3×3 reactor can stay in place as you upgrade it.
+
+1. Start with a Steel Pipe Casing at the center and one heating coil touching the pipe.
+   Use at least ten Solid Machine Casings around them. Install the controller, energy, ports
+   for the recipe and a maintenance hatch when required.
+2. Look for **Steel or PTFE** on large reactor recipes. Steel supports 59 ordinary recipes
+   for carbonates, Solvay processing, carbon oxides, cracking, fuel cleanup, methanol and
+   polyethylene. Sixteen accept setpoints up to 1,400 K and 300 kPa within the recipe's range.
+   The installed coil supplies thermal contact for heated recipes.
+3. Steel runs up to four copies together at the selected batch's power per copy. For example,
+   20 magnesite dust, an MV energy hatch and enough output space allow one run to make eight
+   magnesia dust and 4,000 mB of carbon dioxide. GT batch mode can group successive runs.
+4. For all large recipes and perfect overclocking, replace the center pipe with a PTFE Pipe
+   Casing and every steel wall block with a Chemically Inert PTFE Machine Casing. Keep the ports and coil.
+   The **K** panel counts remaining steel and identifies an exposed center pipe. The lined
+   limit is 1,600 K and 600 kPa. A lower-rated coil still limits temperature.
+
+A running job remembers its paid conditions. Removing a required lining holds it until you
+complete the repair. A blocked outlet holds all products together. New settings apply to
+the next batch. Making PTFE in a single-block reactor remains available before relining.
 
 ## Setting a reactor
 
 Open **K** on the left of a Chemical Reactor or Large Chemical Reactor. The fields set the next
 batch's temperature in kelvin and absolute pressure in kPa. Leave either value at **0** to select
-the fastest supported point on that axis. With both at zero, the batch takes the listed time and
-power. Leave the machine on a fixed recipe and it ignores both fields.
+the fastest supported point on that axis. The listed time and power apply at the full operating
+point. A steel vessel can have a slower automatic setting. Fixed recipes ignore both fields.
 
-The single-block tiers share 28 adjustable programs. The large controller runs all 28 and ten more.
+The single-block tiers share 28 adjustable programs. The lined controller runs all 28 and ten more.
 The normal voltage requirement, catalyst, circuit and recipe lock still apply. For a reversible
 reaction, choose the desired feeds and circuit, then lock the recipe. Changing the controls cannot
 reverse the reaction. When a setting falls outside the window, the controller leaves the feed in place.
@@ -674,6 +699,7 @@ three carbon to a 2,500 K Reaction Furnace for four metal dusts and 3,000 mB of 
 | High-pressure gases and energy storage and release phases | [ChemicalPhases](src/main/java/cc/aoii/chemistry/fluid/ChemicalPhases.java) |
 | Catalysts and membranes | [ChemicalForms](src/main/java/cc/aoii/chemistry/item/ChemicalForms.java) and [electrochemistry](src/main/java/cc/aoii/chemistry/electrochemistry) |
 | GT8 base chemistry | [recipe/base](src/main/java/cc/aoii/chemistry/recipe/base) |
+| Steel and PTFE controller, heat and pressure limits | [LargeReactorMachine](src/main/java/cc/aoii/chemistry/machine/LargeReactorMachine.java), [ReactorShell](src/main/java/cc/aoii/chemistry/machine/ReactorShell.java) and [ReactorLogic](src/main/java/cc/aoii/chemistry/machine/ReactorLogic.java) |
 | Acids, small organic molecules and directional programs | [ReactorFeeds](src/main/java/cc/aoii/chemistry/reaction/ReactorFeeds.java) and [OrganicReactions](src/main/java/cc/aoii/chemistry/reaction/OrganicReactions.java) |
 | Silicone and aromatic products | [Chlorosilanes](src/main/java/cc/aoii/chemistry/reaction/Chlorosilanes.java) and [AromaticReactions](src/main/java/cc/aoii/chemistry/reaction/AromaticReactions.java) |
 | Monomers, resins, engineering plastics and specialty blends | [PolymerReactions](src/main/java/cc/aoii/chemistry/reaction/PolymerReactions.java), [ResinReactions](src/main/java/cc/aoii/chemistry/reaction/ResinReactions.java), [EngineeringPolymers](src/main/java/cc/aoii/chemistry/reaction/EngineeringPolymers.java) and [SpecialtyPolymers](src/main/java/cc/aoii/chemistry/reaction/SpecialtyPolymers.java) |

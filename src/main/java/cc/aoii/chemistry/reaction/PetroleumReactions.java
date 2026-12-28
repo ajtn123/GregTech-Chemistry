@@ -37,7 +37,7 @@ final class PetroleumReactions {
                             amounts(feedstock.amount(volume), reagent.amount(reagentVolume * volume / 1000)),
                             Map.of(product, recovered), List.of(), "The basic reactor recovers half the cracked stream.",
                             Map.of(product, volume - recovered)),
-                    BASE.run(REACTOR, id, reactorTicks, 30).circuit(circuit));
+                    BASE.run(REACTOR, id, reactorTicks, 30).circuit(circuit).inSteel());
         }
     }
 
@@ -85,7 +85,7 @@ final class PetroleumReactions {
                         List.of(), natural ? "Natural gas treatment recovers the entire sulfide fraction."
                                 : "The low-voltage scrubber captures 96% of the sulfide fraction.",
                         natural ? Map.of() : Map.of(HYDROGEN_SULFIDE, lost)),
-                route.inChamber(new OperatingWindow(480, 680, 300, 600, true)));
+                route.inChamber(new OperatingWindow(480, 680, 300, 600, true)).inSteel());
         catalog.recover("sulfur/direct/" + path,
                 Recovery.of("The dedicated plant separates elemental sulfur without a hydrogen stream.",
                         Map.of(source, plantVolume), amounts(SULFUR.amount(1), product.amount(plantVolume))),
