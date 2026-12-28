@@ -81,15 +81,6 @@ public final class MineralSeparation {
                 .outputFluids(DustyLiquidHeliumIII.getFluid(2000))
                 .duration(120).EUt(VA[EV])
                 .save(book.output());
-        book.recipe(ELECTROLYZER_RECIPES, "ozone_output_1")
-                .inputFluids(XenicAcid, 2000)
-                .outputFluids(Xenon.getFluid(2000))
-                .outputFluids(Water.getFluid(1000))
-                .outputFluids(Ozone.getFluid(1000))
-                .outputFluids(HydrogenPeroxide.getFluid(1000))
-                .outputFluids(Oxygen.getFluid(2000))
-                .duration(120).EUt(VA[HV])
-                .save(book.output());
         var REACTION_FURNACE_RECIPES = book.machine(ChemicalProcess.REACTION_FURNACE);
         if (REACTION_FURNACE_RECIPES != null) {
             book.recipe(REACTION_FURNACE_RECIPES, "tritium_hydride_output_inverted")

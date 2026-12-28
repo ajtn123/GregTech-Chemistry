@@ -7,6 +7,7 @@ import cc.aoii.chemistry.machine.VesselCondition;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Equipment;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Plan;
+import cc.aoii.chemistry.reaction.ReactionCatalog.Route;
 import cc.aoii.chemistry.reaction.Species;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
@@ -18,6 +19,7 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.Locale;
+import java.util.Map;
 
 import static cc.aoii.chemistry.reaction.Reactions.CATALOG;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.dust;
@@ -33,9 +35,9 @@ public final class ReactionRecipes {
             var type = machine(route.equipment(), null);
             var recipe = route.equipment().compact() ? type.recipeBuilder(Chemistry.id(route.path()))
                     : type.recipeBuilder(route.path());
-            if (route.equipment().controlled()) recipe.addCondition(new VesselCondition(route));
             write(plan, recipe, output);
         }
+        Electrolysis.base(output);
         ProcessMachines.crafting(output);
     }
 
@@ -71,22 +73,35 @@ public final class ReactionRecipes {
     }
 
     private static void write(Plan plan, GTRecipeBuilder recipe, RecipeOutput output) {
-        var route = plan.route();
-        recipe.addData("chemistry_reaction", plan.reaction());
+        prepare(recipe, plan.reaction(), plan.route());
+        inputs(recipe, plan.equation().inputs());
+        outputs(recipe, plan.equation().outputs());
+        recipe.save(output);
+    }
+
+    static void prepare(GTRecipeBuilder recipe, String reaction, Route route) {
+        recipe.addData("chemistry_reaction", reaction);
         recipe.addData("chemistry_direction", route.direction().name().toLowerCase(Locale.ROOT));
+        if (route.equipment().controlled()) recipe.addCondition(new VesselCondition(route));
         if (route.circuit() > 0) recipe.circuitMeta(route.circuit());
         if (route.coilKelvin() > 0) recipe.blastFurnaceTemp(route.coilKelvin());
-        plan.equation().inputs().forEach((species, amount) -> {
+        recipe.duration(route.cost().ticks()).EUt(route.cost().euPerTick());
+    }
+
+    static void inputs(GTRecipeBuilder recipe, Map<Species, Integer> inputs) {
+        inputs.forEach((species, amount) -> {
             var material = material(species);
             if (species.form() == Species.Form.DUST) recipe.inputItems(dust, material, amount);
             else recipe.inputFluids(fluid(material, species, amount));
         });
-        plan.equation().outputs().forEach((species, amount) -> {
+    }
+
+    public static void outputs(GTRecipeBuilder recipe, Map<Species, Integer> outputs) {
+        outputs.forEach((species, amount) -> {
             var material = material(species);
             if (species.form() == Species.Form.DUST) recipe.outputItems(dust, material, amount);
             else recipe.outputFluids(fluid(material, species, amount));
         });
-        recipe.duration(route.cost().ticks()).EUt(route.cost().euPerTick()).save(output);
     }
 
     private static FluidStack fluid(Material material, Species species, int amount) {

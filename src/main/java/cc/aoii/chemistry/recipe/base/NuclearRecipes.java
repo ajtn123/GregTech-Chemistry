@@ -25,17 +25,5 @@ final class NuclearRecipes {
                 .outputFluids(EnrichedUraniumHexafluoride.getFluid(100))
                 .outputFluids(DepletedUraniumHexafluoride.getFluid(900))
                 .save(provider);
-
-        ELECTROLYZER_RECIPES.recipeBuilder("enriched_uranium_hexafluoride_separation").duration(160).EUt(VA[MV])
-                .inputFluids(EnrichedUraniumHexafluoride.getFluid(1000))
-                .outputItems(dust, Uranium235)
-                .outputFluids(Fluorine.getFluid(6000))
-                .save(provider);
-
-        ELECTROLYZER_RECIPES.recipeBuilder("depleted_uranium_hexafluoride_separation").duration(160).EUt(VA[MV])
-                .inputFluids(DepletedUraniumHexafluoride.getFluid(1000))
-                .outputItems(dust, Uranium238)
-                .outputFluids(Fluorine.getFluid(6000))
-                .save(provider);
     }
 }

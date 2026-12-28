@@ -96,14 +96,6 @@ final class PlatGroupMetalsRecipes {
                 .outputItems(dust, PlatinumSludgeResidue, 2)
                 .save(provider);
 
-        // PLATINUM
-
-        ELECTROLYZER_RECIPES.recipeBuilder("raw_platinum_separation").duration(100).EUt(VA[MV])
-                .inputItems(dust, PlatinumRaw, 3)
-                .outputItems(dust, Platinum)
-                .outputFluids(Chlorine.getFluid(800))
-                .save(provider);
-
         // PALLADIUM
 
         CHEMICAL_RECIPES.recipeBuilder("raw_palladium_separation").duration(200).EUt(VA[MV])
@@ -121,13 +113,6 @@ final class PlatGroupMetalsRecipes {
                 .outputFluids(RhodiumSulfate.getFluid(500))
                 .outputItems(dust, RutheniumTetroxide, 5)
                 .outputFluids(Hydrogen.getFluid(3000))
-                .save(provider);
-
-        ELECTROLYZER_RECIPES.recipeBuilder("rhodium_sulfate_separation").duration(100).EUt(VA[MV])
-                .inputFluids(RhodiumSulfate.getFluid(1000))
-                .outputItems(dust, Rhodium, 2)
-                .outputFluids(SulfurTrioxide.getFluid(3000))
-                .outputFluids(Oxygen.getFluid(3000))
                 .save(provider);
 
         CHEMICAL_RECIPES.recipeBuilder("ruthenium_tetroxide_separation").duration(200).EUt(VA[MV])

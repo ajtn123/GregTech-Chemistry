@@ -13,6 +13,9 @@ public final class Reactions {
         PhaseChanges.register(catalog);
         SeparationReactions.register(catalog);
         BrineReactions.register(catalog);
+        ElectrolysisReactions.register(catalog);
+        for (var program : SpecialProgram.values()) catalog.special(program);
+        ElectrodeReactions.register(catalog);
         return catalog.build();
     }
 }

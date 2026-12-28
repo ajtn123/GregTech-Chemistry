@@ -29,7 +29,7 @@ public record Species(String id, Form form, int units, Map<String, Integer> atom
             throw new IllegalArgumentException("Invalid assay for " + id);
         }
         atoms.forEach((element, count) -> {
-            if (!element.matches("[A-Z][a-z]?") || count < 1) {
+            if (!element.matches("[A-Z][a-z]?(?:-[1-9][0-9]*)?") || count < 1) {
                 throw new IllegalArgumentException("Invalid composition of " + id);
             }
         });

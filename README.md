@@ -112,6 +112,36 @@ in the tower's output order and keeps eligible solids. The other fractions are l
 the calcium acetate tower recovers quicklime, acetone, CO₂ and water. Circuits 1, 2 and 3 on the
 Distillery recover acetone, CO₂ or water respectively alongside a proportional share of quicklime.
 
+## Pairing electrodes
+
+An Electrolyzer takes a complete recipe and needs no membrane. In deposition mode an Electrochemical
+Cell combines **two** electrode recipes in the same medium. The pack's Electroplating Bath takes
+their inputs on opposite sides. The Giant Electrochemical Workstation pools them. Supply enough
+material for the smallest whole pair and leave space for every product.
+
+| First feed | Second feed | Membrane | Products |
+| --- | --- | --- | --- |
+| 2,000 mB hydrogen | 1,000 mB oxygen | Proton | 1,000 mB water |
+| 2,000 mB hydrogen | 1,000 mB oxygen and 1,000 mB water | Anion | 2,000 mB water |
+| 1,000 mB hydrogen | 1,000 mB chlorine | Proton or anion | 1,000 mB hydrochloric acid |
+| 1 sodium dust | 1,000 mB chlorine | Cation | 2 salt dust |
+| 2,000 mB salt water and a reusable platinum plate | 1,000 mB oxygen and 1,000 mB water | Cation or anion | 6 sodium hydroxide dust, 2,000 mB chlorine and 2,000 mB water |
+
+Both water routes recover one bucket of water per two buckets of hydrogen. The second also
+returns the water used to run it. Keep the oxygen feed dry to select the first route.
+The same chlorine tank can serve either an aqueous or a molten-salt reaction. The other
+electrode and membrane determine which can run. A proton membrane and a cation membrane
+pass different ions. Rhodium and beryllium feeds require a workpiece that receives that metal.
+
+For an organic example, ethanol releases two protons per batch and nitrobenzene needs six.
+Use a proton membrane with 3,000 mB ethanol and 1,000 mB nitrobenzene. The pair returns
+3,000 mB acetaldehyde and 1,000 mB aniline. Supply the reusable platinum and carbon fiber
+plates shown in the electrode recipes. The reaction loses its water.
+
+Chemistry supplies 18 electrodes on its own. Core enables emerald plating, gold deposition
+on carbon nanotubes and supercritical carbon dioxide production. The last one uses two
+batches of a Core carbon fiber treatment per batch of activated carbon.
+
 ## Working on Chemistry
 
 | Change | Source |
@@ -121,6 +151,8 @@ Distillery recover acetone, CO₂ or water respectively alongside a proportional
 | Catalysts and membranes | [ChemicalForms](src/main/java/cc/aoii/chemistry/item/ChemicalForms.java) and [electrochemistry](src/main/java/cc/aoii/chemistry/electrochemistry) |
 | GT8 base chemistry | [recipe/base](src/main/java/cc/aoii/chemistry/recipe/base) |
 | Formula units, named solutions, balances, equipment options and operating ranges | [reaction](src/main/java/cc/aoii/chemistry/reaction) |
+| Electrolyzer routes and custom feeds | [ElectrolysisReactions](src/main/java/cc/aoii/chemistry/reaction/ElectrolysisReactions.java) and [SpecialProgram](src/main/java/cc/aoii/chemistry/reaction/SpecialProgram.java) |
+| Electrode templates, membrane rules and workpieces | [ElectrodeReactions](src/main/java/cc/aoii/chemistry/reaction/ElectrodeReactions.java), [IonTransfer](src/main/java/cc/aoii/chemistry/electrochemistry/IonTransfer.java) and [Electroplating](src/main/java/cc/aoii/chemistry/recipe/Electroplating.java) |
 | GT recipe output for the catalog | [ReactionRecipes](src/main/java/cc/aoii/chemistry/recipe/ReactionRecipes.java) |
 | Compact equipment, controls and batch admission | [ProcessMachines](src/main/java/cc/aoii/chemistry/machine/ProcessMachines.java), [VesselPanel](src/main/java/cc/aoii/chemistry/machine/VesselPanel.java) and [VesselMachine](src/main/java/cc/aoii/chemistry/machine/VesselMachine.java) |
 | Slurry materials and formulas | [ProcessSlurries](src/main/java/cc/aoii/chemistry/material/ProcessSlurries.java) |
@@ -155,10 +187,15 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The catalog covers 110 transformations on 124 routes before native GT8 copies. Reactor circuit 3
-neutralizes sodium or potassium hydroxide with hydrochloric acid. Mixer circuit 7 dilutes hydrochloric,
-sulfuric or hydrofluoric acid with water. The tower recovers the acid and solvent. Other recipe groups
-still use their existing builders.
+The full catalog covers 146 transformations on 160 complete routes before native GT8 copies.
+Five of those routes use custom items or a chance roll. An additional 21 electrode templates
+combine at run time. The catalog checks their ion transfers at startup. For pairs with two
+known formulas it also checks the complete equation, including any unrecovered products.
+The pack's `gto_electrochemistry` GameTest checks the installed membranes and additional electrodes.
+
+Reactor circuit 3 neutralizes sodium or potassium hydroxide with hydrochloric acid. Mixer circuit 7
+dilutes hydrochloric, sulfuric or hydrofluoric acid with water. The tower recovers the acid and
+solvent. Other recipe groups still use their existing builders.
 
 ## Optional integrations
 

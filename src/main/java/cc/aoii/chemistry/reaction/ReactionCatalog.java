@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 package cc.aoii.chemistry.reaction;
 
+import cc.aoii.chemistry.electrochemistry.CellProducts;
+import cc.aoii.chemistry.electrochemistry.MembraneType;
 import cc.aoii.chemistry.reaction.OperatingWindow.Cost;
 import cc.aoii.chemistry.reaction.OperatingWindow.Rating;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -64,7 +67,8 @@ public final class ReactionCatalog {
     /** The recipe pass owns the namespace and pack gates, independently of the machine that runs the route. */
     public enum Group {
         BASE, GAS_COMPRESSION, ROASTING, BRINE, MINERAL_SEPARATION, DEHYDRATION, MIXING,
-        HEATING, COOLING, CHEMICAL_REACTIONS, CENTRIFUGATION, DISTILLATION;
+        HEATING, COOLING, CHEMICAL_REACTIONS, CENTRIFUGATION, DISTILLATION,
+        ELECTROLYSIS, NAQUADAH, RARE_EARTH;
 
         public Route run(Equipment machine, String path, int ticks, int euPerTick) {
             return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, 0, null, this);
@@ -149,6 +153,18 @@ public final class ReactionCatalog {
 
     public static final class Builder {
         private final Map<String, List<Plan>> definitions = new LinkedHashMap<>();
+        private final Map<String, ElectrodeProgram> electrodes = new LinkedHashMap<>();
+        private final List<SpecialProgram> specials = new ArrayList<>();
+
+        public void special(SpecialProgram program) {
+            specials.add(program);
+        }
+
+        public void electrode(ElectrodeProgram program) {
+            if (electrodes.putIfAbsent(program.path(), program) != null) {
+                throw new IllegalArgumentException("Duplicate electrode " + program.path());
+            }
+        }
 
         public void add(String id, Method method, Equation forward, Route... routes) {
             if (routes.length == 0 || definitions.containsKey(id) || !id.matches("[a-z0-9_./-]+")) {
@@ -168,7 +184,7 @@ public final class ReactionCatalog {
         }
 
         public ReactionCatalog build() {
-            return new ReactionCatalog(definitions);
+            return new ReactionCatalog(definitions, electrodes, specials);
         }
     }
 
@@ -184,9 +200,16 @@ public final class ReactionCatalog {
 
     private final Map<Binding, List<Plan>> byInput = new HashMap<>();
     private final List<Plan> plans;
+    private final List<ElectrodeProgram> electrodes;
+    private final Map<String, ElectrodeProgram> byElectrode;
+    private final List<SpecialProgram> specials;
 
-    private ReactionCatalog(Map<String, List<Plan>> definitions) {
+    private ReactionCatalog(Map<String, List<Plan>> definitions, Map<String, ElectrodeProgram> electrodeDefinitions,
+                            List<SpecialProgram> custom) {
         plans = definitions.values().stream().flatMap(List::stream).toList();
+        specials = List.copyOf(custom);
+        electrodes = List.copyOf(electrodeDefinitions.values());
+        byElectrode = Map.copyOf(electrodeDefinitions);
         Map<Binding, Species> species = new HashMap<>();
         for (var plan : plans) {
             var route = plan.route;
@@ -195,18 +218,23 @@ public final class ReactionCatalog {
             if (machine.putIfAbsent(route.path, plan) != null) {
                 throw new IllegalArgumentException("Duplicate route " + route.equipment + "/" + route.path);
             }
-            for (var side : List.of(plan.equation.inputs(), plan.equation.outputs(), plan.equation.losses())) {
-                for (var material : side.keySet()) {
-                    var key = new Binding(material);
-                    if (!species.computeIfAbsent(key, ignored -> material).equals(material)) {
-                        throw new IllegalArgumentException("Conflicting definitions for " + key);
-                    }
-                }
-            }
+            checkBindings(species, List.of(plan.equation.inputs(), plan.equation.outputs(), plan.equation.losses()));
             for (var material : plan.equation.inputs().keySet()) {
                 byInput.computeIfAbsent(new Binding(material), ignored -> new ArrayList<>()).add(plan);
             }
         }
+        var specialRoutes = new HashSet<String>();
+        for (var program : specials) {
+            var route = program.route();
+            if (find(route.equipment, route.path) != null || definitions.containsKey(program.reaction()) ||
+                    !specialRoutes.add(route.equipment + "/" + route.path)) {
+                throw new IllegalArgumentException("Duplicate special program " + route.path);
+            }
+        }
+        for (var program : electrodes) {
+            checkBindings(species, List.of(program.inputs(), program.outputs(), program.losses()));
+        }
+        validateCells();
         routes.forEach((machine, entries) -> byEquipment.put(machine, List.copyOf(entries.values())));
         for (var plan : routes(Equipment.REACTOR)) {
             // GT8's built-in reactor callback also emits the large reactor recipe.
@@ -216,6 +244,60 @@ public final class ReactionCatalog {
         }
         byInput.replaceAll((key, values) -> List.copyOf(values));
         byGroup.replaceAll((key, values) -> List.copyOf(values));
+    }
+
+    private static void checkBindings(Map<Binding, Species> species, List<Map<Species, Integer>> sides) {
+        for (var side : sides) {
+            for (var material : side.keySet()) {
+                var key = new Binding(material);
+                if (!species.computeIfAbsent(key, ignored -> material).equals(material)) {
+                    throw new IllegalArgumentException("Conflicting definitions for " + key);
+                }
+            }
+        }
+    }
+
+    /** Check closed pairs once during catalog creation. The live search uses GT's inventory index. */
+    private void validateCells() {
+        boolean[] paired = new boolean[electrodes.size()];
+        for (int i = 0; i < electrodes.size(); i++) {
+            var first = electrodes.get(i);
+            for (int j = i + 1; j < electrodes.size(); j++) {
+                var second = electrodes.get(j);
+                for (var membrane : MembraneType.values()) {
+                    if (!first.custom() && !second.custom()) {
+                        if (first.complete(second, membrane) != null) paired[i] = paired[j] = true;
+                        continue;
+                    }
+                    // Workpieces have custom item handlers. Their mobile ions must still be accounted for.
+                    var ratio = first.transfer().pair(second.transfer(), membrane);
+                    if (ratio == null) continue;
+                    var products = CellProducts.collect(first.transfer(), second.transfer(), ratio, membrane);
+                    if (!products.remainder().isEmpty()) {
+                        throw new IllegalArgumentException("Unaccounted ions in " + first.path() + " / " +
+                                second.path() + ": " + products.remainder());
+                    }
+                    if (first.custom() && !second.requiresPack()) paired[i] = true;
+                    if (second.custom() && !first.requiresPack()) paired[j] = true;
+                }
+            }
+            // A pack-only program can rely on an electrode registered separately by Core.
+            if (!paired[i] && !first.requiresPack()) {
+                throw new IllegalArgumentException("No compatible counterelectrode for " + first.path());
+            }
+        }
+    }
+
+    public List<ElectrodeProgram> electrodes() {
+        return electrodes;
+    }
+
+    public List<SpecialProgram> specials() {
+        return specials;
+    }
+
+    public ElectrodeProgram electrode(String path) {
+        return Objects.requireNonNull(byElectrode.get(path), "Unknown electrode " + path);
     }
 
     public List<Plan> plans() {

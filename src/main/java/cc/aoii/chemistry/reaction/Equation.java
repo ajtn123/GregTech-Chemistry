@@ -23,8 +23,8 @@ public record Equation(Map<Species, Integer> inputs, Map<Species, Integer> outpu
 
     public Equation {
         inputs = side(inputs);
-        outputs = side(outputs);
-        losses = losses.isEmpty() ? Map.of() : side(losses);
+        outputs = streams(outputs);
+        losses = losses.isEmpty() ? Map.of() : streams(losses);
         boolean unassayed = inputs.keySet().stream().anyMatch(Species::unassayed) ||
                 outputs.keySet().stream().anyMatch(Species::unassayed);
         if (unassayed) {
@@ -35,6 +35,10 @@ public record Equation(Map<Species, Integer> inputs, Map<Species, Integer> outpu
             if (!assayNote.isEmpty() || losses.keySet().stream().anyMatch(Species::unassayed)) {
                 throw new IllegalArgumentException("All losses of an assayed process must be accounted for");
             }
+            // A partial recovery can split a whole dust batch between output and loss.
+            var formed = new LinkedHashMap<>(outputs);
+            losses.forEach((species, amount) -> formed.merge(species, amount, Math::addExact));
+            checkDust(formed);
             verify(inputs, outputs, losses);
         }
     }
@@ -57,10 +61,24 @@ public record Equation(Map<Species, Integer> inputs, Map<Species, Integer> outpu
         if (!totals.isEmpty()) throw new IllegalArgumentException("Unbalanced equation " + totals);
     }
 
-    private static Map<Species, Integer> side(Map<Species, Integer> amounts) {
+    static Map<Species, Integer> side(Map<Species, Integer> amounts) {
+        var result = streams(amounts);
+        checkDust(result);
+        return result;
+    }
+
+    private static void checkDust(Map<Species, Integer> amounts) {
+        amounts.forEach((species, quantity) -> {
+            if (species.form() == Species.Form.DUST && quantity % species.units() != 0) {
+                throw new IllegalArgumentException("Incomplete dust batch for " + species.id());
+            }
+        });
+    }
+
+    private static Map<Species, Integer> streams(Map<Species, Integer> amounts) {
         if (amounts.isEmpty()) throw new IllegalArgumentException("Empty reaction side");
         amounts.forEach((species, quantity) -> {
-            if (quantity <= 0 || (species.form() == Species.Form.DUST && quantity % species.units() != 0)) {
+            if (quantity <= 0) {
                 throw new IllegalArgumentException("Invalid amount of " + species.id() + ": " + quantity);
             }
         });

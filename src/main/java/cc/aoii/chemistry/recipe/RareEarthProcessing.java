@@ -3,6 +3,7 @@
 package cc.aoii.chemistry.recipe;
 
 import cc.aoii.chemistry.item.ChemicalForms;
+import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
@@ -27,6 +28,7 @@ public final class RareEarthProcessing {
     }
 
     private static void base(RecipeBook book) {
+        ReactionRecipes.industrial(book, Group.RARE_EARTH);
         var DIGESTION_TREATMENT_RECIPES = book.machine(ChemicalProcess.DIGESTION_TREATMENT);
         if (DIGESTION_TREATMENT_RECIPES != null) {
             book.recipe(DIGESTION_TREATMENT_RECIPES, "monazite_rare_earth_turbid_liquid1")
@@ -167,15 +169,6 @@ public final class RareEarthProcessing {
                 .duration(200)
                 .EUt(120)
                 .save(book.output());
-        book.recipe(ELECTROLYZER_RECIPES, "cerium_rich_mixture_powder18")
-                .inputItems(dust, Bastnasite, 6)
-                .outputItems(dust, CeriumRichMixturePowder, 1)
-                .outputItems(dust, Carbon, 1)
-                .outputFluids(Oxygen.getFluid(3000))
-                .outputFluids(Fluorine.getFluid(1000))
-                .duration(120)
-                .EUt(90)
-                .save(book.output());
         book.recipe(CHEMICAL_RECIPES, "cerium_chloride_powder19")
                 .inputItems(dust, CeriumRichMixturePowder, 15)
                 .inputFluids(HydrofluoricAcid, 750)
@@ -298,14 +291,6 @@ public final class RareEarthProcessing {
                 .outputItems(dust, SamariumChlorideSodiumChlorideMixturePowder, 3)
                 .duration(80)
                 .EUt(30)
-                .save(book.output());
-        book.recipe(ELECTROLYZER_RECIPES, "samarium43")
-                .inputItems(dust, SamariumChlorideSodiumChlorideMixturePowder, 6)
-                .outputItems(dust, Samarium, 1)
-                .outputItems(dust, Sodium, 1)
-                .outputFluids(Chlorine.getFluid(4000))
-                .duration(20)
-                .EUt(7680)
                 .save(book.output());
         book.recipe(DISTILLERY_RECIPES, "lanthanum_chloride_with_impurities45")
                 .inputItems(dust, Lanthanum, 9)

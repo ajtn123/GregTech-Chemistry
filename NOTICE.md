@@ -25,6 +25,8 @@ The source paths below are relative to `com.gtocore`. The new packages are under
 | `reaction/PhaseChanges` | `data/recipe/classified/Vacuum` and `FluidHeater` | Express cooling and heating as explicit phase and pressure grades. |
 | `reaction/BrineReactions` | `data/recipe/processing/BrineRecipes` and `data/recipe/classified/` loaders `Distillery`, `ChemicaRreactor` and `Centrifuge` | Preserve brine and iodide yields and identify the streams with unspecified composition. |
 | `reaction/SeparationReactions` and `reaction/SolutionReactions` | `data/recipe/processing/StoneDustProcess`, `data/recipe/classified/Mixer` and `Dehydrator` | Retain the mineral, dissolution and drying quantities and add filtration and solvent recovery alternatives. |
+| `reaction/ElectrolysisReactions`, `reaction/SpecialProgram` and `recipe/Electrolysis` | `data/recipe/classified/Electrolyzer` and `data/recipe/processing/` loaders `NaquadahProcess`, `StoneDustProcess` and `Lanthanidetreatment` | Express separations in GT8 formula units and preserve pack-specific workpieces. |
+| `reaction/ElectrodeReactions`, `recipe/Electroplating` and `electrochemistry/` | `data/recipe/classified/ElectroPlating` and `api/electrochemistry/` | Separate ion transfers from GT8 data, normalize gas and dust quantities, validate membrane transport and add a molten-salt chlorine electrode. |
 | `assets/gregtech_chemistry/lang/` | Material name literals in the above Java declarations | English and Simplified Chinese names under the new material and form keys, with additional labels by Chemistry contributors. |
 
 ## GregTech CEu and integrations
@@ -35,7 +37,9 @@ by the GregTech CEu team and contributors under LGPL-3.0-only. Chemistry maintai
 implementations. The original sources remain the standalone fallback in GT8. The material units
 and native route parameters in [the reaction catalog](src/main/java/cc/aoii/chemistry/reaction)
 also draw on these recipes. Chemistry derives the amounts from balanced equations and adds
-explicit equipment options for heating, cooling and separation.
+explicit equipment options for heating, cooling and separation. The electrolyzer programs also
+adapt `SeparationRecipes`, `NuclearRecipes` and `PlatGroupMetalsRecipes` from that revision,
+including the vanilla feed items and probabilistic gallium output.
 
 The [GTOCEuM fork of GregTech CEu](https://github.com/ajtn123/GregTech-Modern/tree/26.1.2-gto)
 by the GregTech CEu team and contributors supplies the material API and the multiblock, hatch and

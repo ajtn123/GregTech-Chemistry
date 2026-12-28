@@ -2,6 +2,8 @@
 // Adapted for GT8 from GTOCore 4c4e354d (GregTech Odyssey contributors). See NOTICE.md.
 package cc.aoii.chemistry.recipe;
 
+import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
+
 import static cc.aoii.chemistry.material.InorganicCompounds.*;
 import static cc.aoii.chemistry.material.Refining.*;
 import static com.gregtechceu.gtceu.api.GTValues.*;
@@ -13,6 +15,7 @@ public final class NaquadahProcessing {
     private NaquadahProcessing() {}
 
     public static void register(RecipeBook book) {
+        ReactionRecipes.industrial(book, Group.NAQUADAH);
         reactions(book);
         book.recipe(MIXER_RECIPES, "low_purity_naquadah_solution")
                 .EUt(VA[HV]).duration(160)
@@ -54,22 +57,6 @@ public final class NaquadahProcessing {
                 .outputFluids(XenonHexafluoroEnrichedNaquadate.getFluid(1000))
                 .EUt(VA[HV])
                 .duration(200)
-                .save(book.output());
-        book.recipe(ELECTROLYZER_RECIPES, "xenoauric_fluoroantimonic_acid")
-                .inputFluids(XenoauricFluoroantimonicAcid, 1000)
-                .outputItems(dust, Gold)
-                .outputItems(dust, AntimonyTrifluoride)
-                .outputFluids(Xenon.getFluid(1000))
-                .outputFluids(Fluorine.getFluid(3000))
-                .EUt(VA[MV])
-                .duration(800)
-                .save(book.output());
-        book.recipe(ELECTROLYZER_RECIPES, "gold_chloride")
-                .inputItems(dust, Gold, 2)
-                .inputFluids(Chlorine, 6000)
-                .outputFluids(GoldChloride.getFluid(1000))
-                .EUt(VA[MV])
-                .duration(180)
                 .save(book.output());
         book.recipe(CHEMICAL_RECIPES, "bromine_trifluoride")
                 .inputFluids(Bromine, 1000)

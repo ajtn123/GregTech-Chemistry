@@ -15,4 +15,11 @@ public enum Ions {
     public int charge() {
         return charge;
     }
+
+    boolean requiresDeposition() {
+        return switch (this) {
+            case RHODIUM, BERYLLIUM, CUPRIC, TITANIUM3, GOLD_CHLORIDE -> true;
+            default -> false;
+        };
+    }
 }
