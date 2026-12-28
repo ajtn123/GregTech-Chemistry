@@ -56,7 +56,7 @@ final class PlatinumReactions {
         }
         leach(catalog, PLATINUM_GROUP, "cooperite", nickel, 1000, 8, 150);
 
-        var acid = Species.solution("gtceu:aqua_regia", 3000, NITRIC_ACID, HYDROCHLORIC_ACID, HYDROCHLORIC_ACID);
+        var acid = AQUA_REGIA;
         catalog.add("platinum/aqua_regia", RULE, balance(of(NITRIC_ACID, HYDROCHLORIC_ACID), of(acid)),
                 PLATINUM_GROUP.run(MIXER, "aqua_regia", 130, 30));
         catalog.recover("platinum/sludge", Recovery.of("Each noble-metal fraction has an independent abundance.",

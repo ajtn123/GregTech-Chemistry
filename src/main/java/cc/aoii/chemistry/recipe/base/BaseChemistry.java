@@ -24,7 +24,6 @@ public final class BaseChemistry {
         BrewingRecipes.init(provider);
         ChemicalBathRecipes.init(provider);
         FuelRecipeChains.init(provider);
-        GemSlurryRecipes.init(provider);
         GrowthMediumRecipes.init(provider);
         MixerRecipes.init(provider);
         NuclearRecipes.init(provider);

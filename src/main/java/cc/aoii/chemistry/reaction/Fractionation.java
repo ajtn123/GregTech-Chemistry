@@ -106,7 +106,7 @@ final class Fractionation {
                 gas("krypton", "Kr").amount(1000), gas("xenon", "Xe").amount(1000), gas("radon", "Rn").amount(1000));
     }
 
-    private static Species isotope(String path, String symbol) {
+    static Species isotope(String path, String symbol) {
         return new Species("gtceu:" + path, GAS, 1000, Map.of(symbol, 1), 0);
     }
 

@@ -26,7 +26,7 @@ final class RareEarthLeaching {
     private static final Species ACETONE = liquid("acetone", "C3H6O");
     private static final Species HF = liquid("hydrofluoric_acid", "HF");
     private static final Species THORITE = compound("thorite", 6, "ThSiO4");
-    private static final Species RED_ZIRCON = compound("red_zircon", 6, "ZrSiO4");
+    static final Species RED_ZIRCON = compound("red_zircon", 6, "ZrSiO4");
     private static final Species THORIUM_PHOSPHATE = powder("thorium_phosphate_refined");
     private static final Species SM_REFINED = powder("samarium_refined");
     private static final Species SM_PRECIPITATE = powder("samarium_precipitate");

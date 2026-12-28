@@ -189,8 +189,6 @@ public final class ReactionFurnace {
         MaterialRegistryEntry triniumCompound();
         MaterialRegistryEntry tungstenBoronMixture();
         MaterialRegistryEntry tungstenTetraborideCeramics();
-        MaterialRegistryEntry zircon();
-        MaterialRegistryEntry zirconiaCeramic();
     }
 
     public static void register(RecipeBook book, Inputs inputs) {
@@ -303,14 +301,6 @@ public final class ReactionFurnace {
                     .EUt(480)
                     .duration(5)
                     .blastFurnaceTemp(3400)
-                    .save(book.output());
-            book.recipe(REACTION_FURNACE_RECIPES, "zirconia_ceramic_dust")
-                    .inputItems(TagPrefix.dust, inputs.zircon(), 6)
-                    .outputItems(TagPrefix.dust, inputs.zirconiaCeramic())
-                    .outputItems(TagPrefix.dust, GTMaterials.SiliconDioxide, 3)
-                    .EUt(960)
-                    .duration(5)
-                    .blastFurnaceTemp(6500)
                     .save(book.output());
         }
     }

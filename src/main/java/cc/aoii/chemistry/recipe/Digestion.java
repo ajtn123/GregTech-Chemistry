@@ -3,9 +3,9 @@
 package cc.aoii.chemistry.recipe;
 
 import cc.aoii.chemistry.item.ChemicalForms;
+import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
-import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 
 import static cc.aoii.chemistry.material.Catalysts.*;
@@ -13,7 +13,6 @@ import static cc.aoii.chemistry.material.IndustrialMixtures.*;
 import static cc.aoii.chemistry.material.InorganicCompounds.*;
 import static cc.aoii.chemistry.material.OrganicCompounds.*;
 import static cc.aoii.chemistry.material.Polymers.*;
-import static cc.aoii.chemistry.material.RareEarths.*;
 import static cc.aoii.chemistry.material.Refining.*;
 import static cc.aoii.chemistry.material.Solutions.*;
 import static com.gregtechceu.gtceu.api.GTValues.*;
@@ -25,31 +24,7 @@ public final class Digestion {
     private Digestion() {}
 
     public static void register(RecipeBook book) {
-        reactions(book);
-    }
-
-    private static void reactions(RecipeBook book) {
-        var DIGESTION_TREATMENT_RECIPES = book.machine(ChemicalProcess.DIGESTION_TREATMENT);
-        if (DIGESTION_TREATMENT_RECIPES != null) {
-            book.recipe(DIGESTION_TREATMENT_RECIPES, "rare_earth_oxide_dust")
-                    .inputItems(TagPrefix.dust, SodiumOxide, 3)
-                    .inputFluids(RareEarthChlorides, 1000)
-                    .outputItems(TagPrefix.dust, RareEarthOxide)
-                    .outputFluids(GTMaterials.SaltWater.getFluid(1000))
-                    .EUt(1920)
-                    .duration(800)
-                    .blastFurnaceTemp(2580)
-                    .save(book.output());
-            book.recipe(DIGESTION_TREATMENT_RECIPES, "naquadah_contain_rare_earth_dust")
-                    .inputItems(TagPrefix.dust, NaquadahContainRareEarthFluoride)
-                    .inputFluids(GTMaterials.Hydrogen, 2000)
-                    .outputItems(TagPrefix.dust, NaquadahContainRareEarth)
-                    .outputFluids(GTMaterials.HydrofluoricAcid.getFluid(2000))
-                    .EUt(491520)
-                    .duration(800)
-                    .blastFurnaceTemp(6800)
-                    .save(book.output());
-        }
+        ReactionRecipes.industrial(book, Group.DIGESTION_TREATMENT);
         book.recipe(DISTILLATION_RECIPES, "diphenylmethane_diisocyanate_dust")
                 .inputFluids(DiphenylmethanediisocyanateMixture, 1000)
                 .outputItems(TagPrefix.dust, DiphenylmethaneDiisocyanate, 29)
@@ -151,25 +126,5 @@ public final class Digestion {
                 .inputFluids(Diisobutylphosphine, 1000).inputFluids(Water, 12000)
                 .outputFluids(SodiumDiisobutylDithiophosphinateSolution.getFluid(18000))
                 .duration(240).EUt(VA[LuV]).save(book.output());
-    }
-
-    public interface Inputs {
-        MaterialRegistryEntry rareEarthMetal();
-    }
-
-    public static void register(RecipeBook book, Inputs inputs) {
-        register(book);
-        var DIGESTION_TREATMENT_RECIPES = book.machine(ChemicalProcess.DIGESTION_TREATMENT);
-        if (DIGESTION_TREATMENT_RECIPES != null) {
-            book.recipe(DIGESTION_TREATMENT_RECIPES, "rare_earth_metal_dust")
-                    .inputItems(TagPrefix.dust, RareEarthOxide)
-                    .inputFluids(GTMaterials.Hydrogen, 1000)
-                    .outputItems(TagPrefix.dust, inputs.rareEarthMetal())
-                    .outputFluids(GTMaterials.Water.getFluid(500))
-                    .EUt(7680)
-                    .duration(400)
-                    .blastFurnaceTemp(1760)
-                    .save(book.output());
-        }
     }
 }

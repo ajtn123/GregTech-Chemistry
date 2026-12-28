@@ -17,7 +17,7 @@ import static java.util.List.of;
 
 /** Controlled crystallization and filtration keep a reusable liquid stream alongside the solids. */
 final class SolutionReactions {
-    private static final Species CAUSTIC = Species.solution("gregtech_chemistry:sodium_hydroxide_solution",
+    static final Species CAUSTIC = Species.solution("gregtech_chemistry:sodium_hydroxide_solution",
             1000, SODIUM_HYDROXIDE, WATER);
     private static final Species CARBONATE = CALCITE.grade("gtceu:calcium_carbonate", DUST, 5);
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 package cc.aoii.chemistry.reaction;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -17,6 +18,21 @@ public record Formulation(String assayNote, Map<Species, Integer> inputs,
                 outputs.keySet().stream().noneMatch(Species::unassayed)) {
             throw new IllegalArgumentException("Describe the material with an empirical yield or use an equation");
         }
+    }
+
+    /** A solid support of unspecified composition is spent in full, even in the reverse direction. */
+    static Formulation supported(Equation reaction, Species.Portion support) {
+        var solid = support.species();
+        if (!solid.form().solid() || !solid.unassayed() || !reaction.losses().isEmpty()
+                || !reaction.assayNote().isEmpty() || reaction.inputs().containsKey(solid)
+                || reaction.outputs().containsKey(solid)) {
+            throw new IllegalArgumentException("Expected a closed reaction and a separate consumable support");
+        }
+        var feeds = new LinkedHashMap<Species, Integer>();
+        feeds.put(solid, support.amount());
+        feeds.putAll(reaction.inputs());
+        return new Formulation("The balanced charge spends the entire " + solid.path().replace('_', ' ') + " support.",
+                feeds, reaction.outputs());
     }
 
     public Formulation times(int charges) {

@@ -146,7 +146,7 @@ class SeparationReactionsTest {
                 });
             }
         }
-        assertEquals(235, cuts);
+        assertEquals(237, cuts);
         var acetate = CATALOG.find(DISTILLATION, "distill_dissolved_calcium_acetate").distilleryCuts();
         assertEquals(2, acetate.get(1).circuit());
         assertEquals(Map.of(QUICKLIME, 2, CARBON_DIOXIDE, 1000), acetate.get(1).batch().outputs());

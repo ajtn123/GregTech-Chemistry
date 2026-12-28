@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+package cc.aoii.chemistry.reaction;
+
+import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.function.Function;
+
+/** The integration supplies registered IDs, keeping live holders out of the shared catalog. */
+public enum PackReagent {
+    TRINIUM_COMPOUND,
+    RAW_ALUMINUM,
+    RARE_EARTH_METAL,
+    ZIRCON,
+    ZIRCONIA_CERAMIC,
+    FLUORITE,
+    ADAMANTINE_COMPOUNDS,
+    BEDROCK_GAS,
+    UNCOMMON_RESIDUES,
+    PARTIALLY_OXIDIZED_RESIDUES,
+    INERT_RESIDUES,
+    CLEAN_INERT_RESIDUES,
+    OXIDIZED_RESIDUES,
+    HEAVY_OXIDIZED_RESIDUES,
+    METALLIC_RESIDUES,
+    HEAVY_METALLIC_RESIDUES,
+    DIAMAGNETIC_RESIDUES,
+    PARAMAGNETIC_RESIDUES,
+    FERROMAGNETIC_RESIDUES,
+    HEAVY_DIAMAGNETIC_RESIDUES,
+    HEAVY_PARAMAGNETIC_RESIDUES,
+    HEAVY_FERROMAGNETIC_RESIDUES,
+    EXOTIC_HEAVY_RESIDUES,
+    ASTEROID_FRAGMENT,
+    SATURN_RING_GRUNT,
+    MICROFOCUS_X_RAY_TUBE,
+    SEPARATION_ELECTROMAGNET,
+    PROTONATED_FULLERENE_SIEVING_MATRIX,
+    SATURATED_FULLERENE_SIEVING_MATRIX;
+
+    static final class Keys {
+        private final EnumMap<PackReagent, String> ids = new EnumMap<>(PackReagent.class);
+
+        Keys(Function<PackReagent, String> lookup) {
+            var claimed = new HashSet<String>();
+            for (var key : values()) {
+                var id = Objects.requireNonNull(lookup.apply(key), key.name());
+                if (!claimed.add(id)) throw new IllegalArgumentException("Duplicate pack reagent " + id);
+                ids.put(key, id);
+            }
+        }
+
+        String id(PackReagent key) {
+            return ids.get(key);
+        }
+
+        Species dust(PackReagent key) {
+            return Species.stream(id(key), Species.Form.DUST);
+        }
+
+        Species item(PackReagent key) {
+            return Species.item(id(key));
+        }
+    }
+}

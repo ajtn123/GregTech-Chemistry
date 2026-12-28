@@ -61,7 +61,6 @@ final class SeparationReactions {
         var acid = Species.of("gregtech_chemistry:fluorosilicic_acid", Species.Form.LIQUID, 1000, "H2SiF6");
         var dilute = Species.solution("gregtech_chemistry:dilute_hexafluorosilicic_acid", 3000, acid, WATER, WATER);
         var hf = liquid("hydrofluoric_acid", "HF");
-        var diluteHf = Species.solution("gregtech_chemistry:dilute_hydrofluoric_acid", 2000, hf, WATER);
         var silica = dust("silicon_dioxide", 3, "SiO2");
         var fluoride = Species.of("gregtech_chemistry:ammonium_fluoride", Species.Form.LIQUID, 1000, "NH4F");
         var bifluoride = Species.of("gregtech_chemistry:ammonium_bifluoride", Species.Form.DUST, 8, "NH5F2");
@@ -87,7 +86,7 @@ final class SeparationReactions {
                 group.run(CENTRIFUGE, "ammonium_bifluoride_solution", 260, 120));
         catalog.add("fluoride/recrystallize", RULE, balance(of(solution), of(bifluoride, DISTILLED_WATER)),
                 SolutionReactions.evaporate("ammonium_bifluoride", 200, 120, 340, 410, 40, 100));
-        catalog.add("fluoride/recover_acid", RULE, balance(of(diluteHf), of(WATER, hf)),
+        catalog.add("fluoride/recover_acid", RULE, balance(of(DILUTE_HF), of(WATER, hf)),
                 group.run(DISTILLATION, "hydrofluoric_acid_output", 80, 200),
                 run(MIXER, "dilute_hydrofluoric_acid", 80, 120).circuit(7).reversed());
     }

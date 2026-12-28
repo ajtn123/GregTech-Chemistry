@@ -481,6 +481,37 @@ The Reaction Furnace takes one ruby, green sapphire or sapphire as a gem or dust
 sodium aluminate, mix five sapphire or green sapphire dusts with six sodium hydroxide
 dusts in a reactor with 650 K contact heat. Bauxite uses the 700 K furnace route.
 
+## Separating mineral fractions
+
+Mix two crushed or washed ruby, sapphire or green sapphire ores with 3,000 mB of aqua regia.
+Centrifuge the slurry to recover two aluminium dusts and 2,000 mB of dilute hydrochloric acid.
+Ruby also gives chromium. Each slurry rolls separately for titanium, iron and vanadium at 2%
+each. Green sapphire has a fourth roll for beryllium.
+
+Red mud feeds two rare-earth routes. Mix it with hydrochloric acid and centrifuge the resulting
+liquor twice to isolate the rare-earth chlorides. Keep both the red slurry and the iron chloride.
+
+| Route | Charge | Result |
+| --- | --- | --- |
+| Magnetic separation | 2,000 mB chlorides and a reusable HV item magnet | Four 250 mB fractions and 1,000 mB hydrochloric acid |
+| Drying | 4,000 mB of one fraction | Four independent 43% rolls for five dusts of the corresponding oxides |
+| Mixed oxide | 1,000 mB chlorides and three sodium oxide dusts at 2,580 K | One mixed oxide dust and 1,000 mB salt water |
+| Mixed metal in GTOCEuM | One mixed oxide dust and 1,000 mB hydrogen at 1,760 K | One rare-earth metal dust and 500 mB water |
+
+Only the mixed-metal centrifuge gives one small dust of all 17 metals in a single pass.
+Promethium is absent from the four drying fractions. For an individual metal use
+[selective resin recovery](#recovering-rare-earths).
+
+The pack also separates ordinary and heavy metallic residues. Keep a separation electromagnet
+in the centrifuge. Ten dusts yield three of each magnetic fraction and one remaining dust.
+Combine two batches to run each fraction. Every metal in that fraction has its own 25% roll.
+The heavy diamagnetic fraction also returns 36 mB of mercury.
+
+Both directions of the tritium hydride reaction spend one platinum SDB resin catalyst. The
+Reaction Furnace needs 2,100 K to split the hydride. To recover the helium-bearing fraction,
+the tower takes 10,000 mB, gives 100 mB of that fraction and returns 9,900 mB of the original
+hydride. Use the tower to keep both products. A Distillery keeps just the chosen cut.
+
 ## Processing titanium
 
 One ilmenite batch now supplies the rutile for **one hot titanium ingot**. Keep the
@@ -663,11 +694,11 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The pack catalog covers 866 transformations on 909 complete routes before native GT8 copies.
-These include 480 equation routes, 106 formulations and 323 recoveries.
+The pack catalog covers 918 transformations on 962 complete routes before native GT8 copies.
+These include 484 equation routes, 108 formulations and 370 recoveries.
 The [recipe book](src/main/java/cc/aoii/chemistry/recipe/RecipeBook.java) selects the standalone
-catalog by default. Core adds two Electrolyzer equations to the common set through `Reactions.withPackMaterials`
-using the registered IDs of trinium compound and raw aluminum. The shared entries, including
+catalog by default. Core adds 30 routes to the 932 common entries through `Reactions.withPackMaterials`
+using 29 registered material and item keys. The shared entries, including
 sand, bone meal and sphalerite, retain the same quantities in both catalogs. The 17 resin
 carriers have separate engraving recipes for each installation. Another 21 electrode templates
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two

@@ -28,7 +28,7 @@ final class NaquadahReactions {
     private static final Species XENON = gas("xenon", "Xe");
     private static final Species CAESIUM = dust("caesium", 1, "Cs");
 
-    private enum Grade {
+    enum Grade {
         ENRICHED("enriched_naquadah", "Nq-1", 150, 500, 7680, 7000),
         NAQUADRIA("naquadria", "Nq-2", 400, 600, 122880, 9000);
 

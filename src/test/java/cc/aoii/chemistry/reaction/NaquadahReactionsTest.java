@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class NaquadahReactionsTest {
     @Test
     void onlyStandaloneChemistryProvidesTheDirectSeparation() {
-        var pack = Reactions.withPackMaterials("gtoceum_core:trinium_compound", "gtoceum_core:raw_aluminum");
+        var pack = PackFixture.CATALOG;
         var standalone = Reactions.standalone();
         assertSame(standalone, Reactions.standalone());
         var split = standalone.find(LARGE_REACTOR, "naquadah_separation");

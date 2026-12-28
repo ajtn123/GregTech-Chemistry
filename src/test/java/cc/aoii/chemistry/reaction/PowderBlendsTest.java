@@ -89,7 +89,7 @@ class PowderBlendsTest {
 
     @Test
     void tinAlloyNeedsHeatInThePackWhileStandaloneKeepsThePowderAlternative() {
-        var pack = Reactions.withPackMaterials("gtoceum_core:trinium_compound", "gtoceum_core:raw_aluminum");
+        var pack = PackFixture.CATALOG;
         var liquid = pack.find(MIXER, "tin_alloy");
         assertEquals(800, liquid.route().conditions().contactKelvin());
         assertEquals(Map.of(dust("iron", 1, "Fe"), 1, Species.of("gtceu:tin", LIQUID, 144, "Sn"), 144),

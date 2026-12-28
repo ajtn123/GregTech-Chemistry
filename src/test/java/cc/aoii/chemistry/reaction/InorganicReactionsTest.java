@@ -156,7 +156,7 @@ class InorganicReactionsTest {
     @Test
     void nativeLookupHasDistinctFeedsOrCircuitsIncludingImplicitLargeReactors() {
         assertDistinctFeeds(Reactions.standalone());
-        assertDistinctFeeds(Reactions.withPackMaterials("gtoceum_core:trinium_compound", "gtoceum_core:raw_aluminum"));
+        assertDistinctFeeds(PackFixture.CATALOG);
     }
 
     private static void assertDistinctFeeds(ReactionCatalog catalog) {

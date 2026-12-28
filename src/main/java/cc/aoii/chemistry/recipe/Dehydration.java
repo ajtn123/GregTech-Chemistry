@@ -13,7 +13,6 @@ import static cc.aoii.chemistry.material.IndustrialMixtures.*;
 import static cc.aoii.chemistry.material.InorganicCompounds.*;
 import static cc.aoii.chemistry.material.OrganicCompounds.*;
 import static cc.aoii.chemistry.material.Polymers.*;
-import static cc.aoii.chemistry.material.RareEarths.*;
 import static cc.aoii.chemistry.material.Refining.*;
 import static cc.aoii.chemistry.material.Solutions.*;
 import static com.gregtechceu.gtceu.api.GTValues.*;
@@ -28,24 +27,6 @@ public final class Dehydration {
         ReactionRecipes.industrial(book, Group.DEHYDRATION);
         var DEHYDRATOR_RECIPES = book.machine(ChemicalProcess.DEHYDRATOR);
         if (DEHYDRATOR_RECIPES != null) {
-            book.recipe(DEHYDRATOR_RECIPES, "er_lu_oxides_solution")
-                    .inputFluids(ErLuOxidesSolution, 4000)
-                    .chancedOutput(TagPrefix.dust, ErbiumOxide, 5, 4300)
-                    .chancedOutput(TagPrefix.dust, ThuliumOxide, 5, 4300)
-                    .chancedOutput(TagPrefix.dust, YtterbiumOxide, 5, 4300)
-                    .chancedOutput(TagPrefix.dust, LutetiumOxide, 5, 4300)
-                    .EUt(480)
-                    .duration(220)
-                    .save(book.output());
-            book.recipe(DEHYDRATOR_RECIPES, "tb_ho_oxides_solution")
-                    .inputFluids(TbHoOxidesSolution, 4000)
-                    .chancedOutput(TagPrefix.dust, YttriumOxide, 5, 4300)
-                    .chancedOutput(TagPrefix.dust, TerbiumOxide, 5, 4300)
-                    .chancedOutput(TagPrefix.dust, DysprosiumOxide, 5, 4300)
-                    .chancedOutput(TagPrefix.dust, HolmiumOxide, 5, 4300)
-                    .EUt(480)
-                    .duration(220)
-                    .save(book.output());
             book.recipe(DEHYDRATOR_RECIPES, "silica_gel_dust")
                     .inputFluids(SilicaGelBase, 1000)
                     .outputItems(TagPrefix.dust, SilicaGel, 3)
@@ -70,15 +51,6 @@ public final class Dehydration {
                     .outputFluids(Monomethylhydrazine.getFluid(1000))
                     .EUt(240)
                     .duration(240)
-                    .save(book.output());
-            book.recipe(DEHYDRATOR_RECIPES, "la_nd_oxides_solution")
-                    .inputFluids(LaNdOxidesSolution, 4000)
-                    .chancedOutput(TagPrefix.dust, LanthanumOxide, 5, 4300)
-                    .chancedOutput(TagPrefix.dust, CeriumOxide, 5, 4300)
-                    .chancedOutput(TagPrefix.dust, PraseodymiumOxide, 5, 4300)
-                    .chancedOutput(TagPrefix.dust, NeodymiumOxide, 5, 4300)
-                    .EUt(480)
-                    .duration(220)
                     .save(book.output());
             book.recipe(DEHYDRATOR_RECIPES, "zeolite_sieving_pellets_dust")
                     .inputItems(TagPrefix.dust, WetZeoliteSievingPellets)
@@ -112,15 +84,6 @@ public final class Dehydration {
                     .outputFluids(StearicAcid.getFluid(800))
                     .EUt(2000)
                     .duration(160)
-                    .save(book.output());
-            book.recipe(DEHYDRATOR_RECIPES, "sm_gd_oxides_solution")
-                    .inputFluids(SmGdOxidesSolution, 4000)
-                    .chancedOutput(TagPrefix.dust, ScandiumOxide, 5, 4300)
-                    .chancedOutput(TagPrefix.dust, SamariumOxide, 5, 4300)
-                    .chancedOutput(TagPrefix.dust, EuropiumOxide, 5, 4300)
-                    .chancedOutput(TagPrefix.dust, GadoliniumOxide, 5, 4300)
-                    .EUt(480)
-                    .duration(220)
                     .save(book.output());
             book.recipe(DEHYDRATOR_RECIPES, "diethyl_ether")
                     .circuitMeta(1)

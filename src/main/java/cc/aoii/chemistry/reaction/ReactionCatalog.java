@@ -36,7 +36,7 @@ public final class ReactionCatalog {
         REACTION_FURNACE, GAS_COMPRESSOR, COMPACT_GAS_COMPRESSOR, FILTER_PRESS, VACUUM_FREEZER, DISTILLERY,
         FLUID_HEATER, DEHYDRATOR, EVAPORATION_PLANT, SIFTER, CHEMICAL_BATH, THERMAL_CENTRIFUGE,
         ELECTROMAGNETIC_SEPARATOR, CRACKER, DIGESTION, DISSOLUTION, RARE_EARTH_CENTRIFUGE, POLYMERIZER, SOLIDIFIER,
-        DESULFURIZER, PETROCHEMICAL_PLANT, STEAM_CRACKER,
+        DESULFURIZER, PETROCHEMICAL_PLANT, STEAM_CRACKER, ARC_GENERATOR,
         RETORT(new Controls(Species.Form.DUST, 1300, List.of(new Rating(1350, 300), new Rating(1600, 600)))),
         EVAPORATOR(new Controls(Species.Form.LIQUID, 390, List.of(
                 new Rating(480, 60, 140), new Rating(620, 40, 160), new Rating(750, 30, 180))));
@@ -65,7 +65,7 @@ public final class ReactionCatalog {
 
         private boolean requiresBook() {
             return switch (this) {
-                case REACTION_FURNACE, GAS_COMPRESSOR, DEHYDRATOR, EVAPORATION_PLANT,
+                case REACTION_FURNACE, GAS_COMPRESSOR, DEHYDRATOR, EVAPORATION_PLANT, ARC_GENERATOR,
                      DIGESTION, DISSOLUTION, RARE_EARTH_CENTRIFUGE, POLYMERIZER,
                      DESULFURIZER, PETROCHEMICAL_PLANT, STEAM_CRACKER -> true;
                 default -> false;
@@ -82,7 +82,7 @@ public final class ReactionCatalog {
         BASE, GAS_COMPRESSION, ROASTING, BRINE, MINERAL_SEPARATION, DEHYDRATION, MIXING,
         HEATING, COOLING, CHEMICAL_REACTIONS, CENTRIFUGATION, DISTILLATION, FERMENTATION,
         ELECTROLYSIS, NAQUADAH, RARE_EARTH, POLYMERIZATION, PLATINUM_GROUP,
-        DESULFURIZATION, PETROCHEMISTRY, STEAM_CRACKING;
+        DESULFURIZATION, PETROCHEMISTRY, STEAM_CRACKING, DIGESTION_TREATMENT, CHEMICAL_BATHS;
 
         public Route run(Equipment machine, String path, int ticks, int euPerTick) {
             return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0,
@@ -282,8 +282,12 @@ public final class ReactionCatalog {
                 case ELECTROLYZER -> validateSlots(batch, route, 2, 6, 1, 6);
                 case CHEMICAL_BATH -> validateSlots(batch, route, 1, 6, 2, 1);
                 case CENTRIFUGE -> validateSlots(batch, route, 2, 6, 2, 6);
+                case RARE_EARTH_CENTRIFUGE -> validateSlots(batch, route, 1, 17, 1, 1);
                 case BLAST_FURNACE -> validateSlots(batch, route, 3, 3, 1, 1);
                 case REACTION_FURNACE -> validateSlots(batch, route, 3, 3, 3, 3);
+                case DIGESTION -> validateSlots(batch, route, 1, 1, 1, 1);
+                case DEHYDRATOR -> validateSlots(batch, route, 2, 6, 2, 2);
+                case ARC_GENERATOR -> validateSlots(batch, route, 6, 1, 6, 1);
                 case DISTILLERY -> validateSlots(batch, route, 1, 1, 1, 1);
                 case FERMENTER -> validateSlots(batch, route, 1, 1, 1, 1);
                 case LARGE_REACTOR -> validateSlots(batch, route, 3, 3, 5, 4);
@@ -323,9 +327,10 @@ public final class ReactionCatalog {
                     || fluids < 1 || fluids > 12 || route.circuit != 0) {
                 throw new IllegalArgumentException("Unsupported GT8 distillation slots for " + route.path);
             }
-            // Every cut of a variable-grade tower must retain its unassayed feed.
-            if (!batch.assayNote().isEmpty() && (!(batch instanceof Recovery) || !inlet.unassayed())) {
-                throw new IllegalArgumentException("Use a recovery with a mixed feed for " + route.path);
+            // An assayed inlet can only lose a measured trace if the balance is the same carrier.
+            if (!batch.assayNote().isEmpty() && (!(batch instanceof Recovery recovery)
+                    || !inlet.unassayed() && !recovery.returnsCarrier())) {
+                throw new IllegalArgumentException("Expected a mixed feed or a carrier return for " + route.path);
             }
         }
 
@@ -402,18 +407,23 @@ public final class ReactionCatalog {
         }
 
         public void recover(String id, Recovery batch, Route... routes) {
-            register(id, Method.RECOVERY, batch, routes);
+            register(id, Method.RECOVERY, batch, null, routes);
         }
 
         public void formulate(String id, Formulation batch, Route... routes) {
-            register(id, Method.FORMULATION, batch, routes);
+            register(id, Method.FORMULATION, batch, null, routes);
         }
 
         public void add(String id, Method method, Equation forward, Route... routes) {
-            register(id, method, forward, routes);
+            register(id, method, forward, null, routes);
         }
 
-        private void register(String id, Method method, Batch forward, Route... routes) {
+        /** Check and orient the closed equation first. Each machine run spends a fresh support. */
+        public void supported(String id, Equation forward, Species.Portion support, Route... routes) {
+            register(id, Method.RULE, forward, Objects.requireNonNull(support), routes);
+        }
+
+        private void register(String id, Method method, Batch forward, Species.Portion support, Route... routes) {
             if (routes.length == 0 || definitions.containsKey(id) || !id.matches("[a-z0-9_./-]+")) {
                 throw new IllegalArgumentException("Duplicate or invalid reaction " + id);
             }
@@ -442,7 +452,10 @@ public final class ReactionCatalog {
                 if (route.coil.above != null && !oriented.outputs().containsKey(route.coil.above)) {
                     throw new IllegalArgumentException("Coil reference must be a product of " + route.path);
                 }
-                plans.add(new Plan(id, method, oriented, route));
+                if (support != null) {
+                    oriented = Formulation.supported((Equation) oriented, support);
+                }
+                plans.add(new Plan(id, support == null ? method : Method.FORMULATION, oriented, route));
             }
             definitions.put(id, List.copyOf(plans));
         }

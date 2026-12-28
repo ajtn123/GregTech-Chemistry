@@ -2216,7 +2216,6 @@ public final class ChemicalReactions {
         MaterialRegistryEntry cosmicSuperconductor();
         MaterialRegistryEntry etrium();
         TagPrefixEntry flakes();
-        MaterialRegistryEntry fluorite();
         MaterialRegistryEntry freeAlphaGas();
         MaterialRegistryEntry gluons();
         MaterialRegistryEntry heavyLeptonMixture();
@@ -2238,7 +2237,6 @@ public final class ChemicalReactions {
         Item photonCarryingWafer();
         MaterialRegistryEntry prasiolite();
         MaterialRegistryEntry quantanium();
-        Item saturatedFullereneSievingMatrix();
         MaterialRegistryEntry silicaCeramic();
         MaterialRegistryEntry solGelQDInterfaceModifiedMFPC();
         MaterialRegistryEntry strontiumCarbonateCeramic();
@@ -2246,26 +2244,10 @@ public final class ChemicalReactions {
         MaterialRegistryEntry tellurateCeramics();
         MaterialRegistryEntry tungstenTetraborideCeramics();
         MaterialRegistryEntry vibranium();
-        MaterialRegistryEntry zircon();
     }
 
     public static void register(RecipeBook book, Inputs inputs) {
         register(book);
-        book.recipe(CHEMICAL_RECIPES, "fluorite_dust")
-                .inputItems(TagPrefix.dust, GTMaterials.Calcium)
-                .inputFluids(GTMaterials.Fluorine, 2000)
-                .outputItems(TagPrefix.dust, inputs.fluorite(), 3)
-                .EUt(30)
-                .duration(160)
-                .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "zirconium_hafnium_chloride")
-                .inputItems(TagPrefix.dust, inputs.zircon(), 6)
-                .inputFluids(GTMaterials.Chlorine, 8000)
-                .outputFluids(ZirconiumHafniumChloride.getFluid(1000))
-                .outputFluids(ZirconChlorinatingResidue.getFluid(1000))
-                .EUt(120)
-                .duration(120)
-                .save(book.output());
         book.recipe(CHEMICAL_RECIPES, "highly_reflective_mirror")
                 .inputItems(TagPrefix.plate, GTMaterials.Germanium)
                 .inputFluids(GTMaterials.HydrogenSulfide, 1000)
@@ -2321,18 +2303,6 @@ public final class ChemicalReactions {
                 .outputFluids(OrganicMoleculeRedoxFlowBatteryElectrolyte.getFluid(ChemicalPhases.ENERGY_RELEASE, 16000))
                 .EUt(2400)
                 .duration(120)
-                .save(book.output());
-        book.recipe(LARGE_CHEMICAL_RECIPES, "saturated_fullerene_sieving_matrix")
-                .inputItems(inputs.saturatedFullereneSievingMatrix())
-                .inputFluids(KryptonDifluoride, 16000)
-                .inputFluids(GTMaterials.FluoroantimonicAcid, 8000)
-                .outputItems(TagPrefix.dust, GTMaterials.AntimonyTrifluoride, 32)
-                .outputItems(TagPrefix.dust, Fluorocarborane, 50)
-                .outputItems(TagPrefix.dust, Fullerene)
-                .outputFluids(GTMaterials.Krypton.getFluid(16000))
-                .outputFluids(HeavilyFluorinatedTriniumSolution.getFluid(8000))
-                .EUt(122880)
-                .duration(180)
                 .save(book.output());
         book.recipe(LARGE_CHEMICAL_RECIPES, "cosmic_computing_mixture")
                 .notConsumable(inputs.nanites(), inputs.vibranium())

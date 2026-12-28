@@ -7,16 +7,13 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
-import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
-import net.minecraft.world.item.Item;
 
 import static cc.aoii.chemistry.material.Atmospheres.*;
 import static cc.aoii.chemistry.material.Brines.*;
 import static cc.aoii.chemistry.material.IndustrialMixtures.*;
 import static cc.aoii.chemistry.material.InorganicCompounds.*;
 import static cc.aoii.chemistry.material.OrganicCompounds.*;
-import static cc.aoii.chemistry.material.RareEarths.*;
 import static cc.aoii.chemistry.material.Refining.*;
 import static cc.aoii.chemistry.material.Solutions.*;
 import static com.gregtechceu.gtceu.api.GTValues.*;
@@ -58,25 +55,6 @@ public final class Centrifugation {
                 .outputFluids(GTMaterials.DilutedSulfuricAcid.getFluid(1000))
                 .EUt(480)
                 .duration(500)
-                .save(book.output());
-        book.recipe(CENTRIFUGE_RECIPES, "rare_earth_chlorides")
-                .notConsumable(GTItems.ITEM_MAGNET_HV.asItem())
-                .inputFluids(RareEarthChlorides, 2000)
-                .outputFluids(LaNdOxidesSolution.getFluid(250))
-                .outputFluids(SmGdOxidesSolution.getFluid(250))
-                .outputFluids(TbHoOxidesSolution.getFluid(250))
-                .outputFluids(ErLuOxidesSolution.getFluid(250))
-                .outputFluids(GTMaterials.HydrochloricAcid.getFluid(1000))
-                .EUt(480)
-                .duration(200)
-                .save(book.output());
-        book.recipe(CENTRIFUGE_RECIPES, "heavily_fluorinated_trinium_solution")
-                .inputFluids(HeavilyFluorinatedTriniumSolution, 8000)
-                .outputItems(dust, TriniumTetrafluoride, 60)
-                .outputFluids(GTMaterials.Fluorine.getFluid(16000))
-                .outputFluids(Perfluorobenzene.getFluid(2000))
-                .EUt(30720)
-                .duration(350)
                 .save(book.output());
         book.recipe(CENTRIFUGE_RECIPES, "water_gas")
                 .inputFluids(WaterGas, 1000)
@@ -121,11 +99,9 @@ public final class Centrifugation {
         MaterialRegistryEntry bloodPlasma();
         MaterialRegistryEntry cleanBedrockSolution();
         MaterialRegistryEntry epidermalGrowthFactor();
-        MaterialRegistryEntry inertResidues();
         MaterialRegistryEntry invalidationCascadeMFPC();
         MaterialRegistryEntry nanoScaleSiliconCarbide();
         MaterialRegistryEntry recycleBasicMFPC();
-        Item separationElectromagnet();
     }
 
     public static void register(RecipeBook book, Inputs inputs) {
@@ -136,15 +112,6 @@ public final class Centrifugation {
                 .outputItems(TagPrefix.dustTiny, GTMaterials.NaquadahEnriched)
                 .outputItems(TagPrefix.dustTiny, GTMaterials.Naquadria)
                 .outputFluids(inputs.cleanBedrockSolution().getFluid(1000))
-                .EUt(491520)
-                .duration(200)
-                .save(book.output());
-        book.recipe(CENTRIFUGE_RECIPES, "inert_residues_dust")
-                .notConsumable(inputs.separationElectromagnet())
-                .inputItems(dust, MetalResidue, 10)
-                .inputFluids(GTMaterials.DistilledWater, 10000)
-                .outputItems(dust, inputs.inertResidues())
-                .outputFluids(OxidizedResidualSolution.getFluid(10000))
                 .EUt(491520)
                 .duration(200)
                 .save(book.output());

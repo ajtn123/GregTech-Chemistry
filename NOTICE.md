@@ -31,6 +31,7 @@ The source paths below are relative to `com.gtocore`. The new packages are under
 | `reaction/PlatinumReactions` | `data/recipe/processing/PlatGroupMetals` and `data/recipe/classified/ReactionFurnace` | Unify the sludge routes, model the industrial separation yields and reconcile the palladium, rhodium, osmium and ruthenium batches. |
 | `reaction/OrganicSpecies`, `reaction/PetroleumReactions` and `reaction/PetroleumFractions` | `data/recipe/classified/ChemicaRreactor`, `Desulfurizer`, `PetrochemicalPlant` and `data/recipe/generated/PetrochemRecipes` | Share industrial sulfur recovery rates, cracking grades, direct refining and ordered fuel fractions. |
 | `reaction/IndustrialSalts`, `reaction/FurnaceCompounds` and `reaction/OreRoasting` | `data/recipe/classified/ChemicaRreactor` and `ReactionFurnace` | Balance reagent and water quantities, align ammonium chloride with GT8 and distinguish ore, gem and dust yields. |
+| `reaction/MineralProcessing`, `reaction/ResidueSeparation` and `reaction/PackMinerals` | `data/recipe/processing/StoneDustProcess`, `Lanthanidetreatment` and `data/recipe/classified/` loaders `Centrifuge`, `DigestionTeatment`, `Dehydrator`, `ReactionFurnace`, `ChemicalBath` and `ChemicaRreactor` | Parameterize ore grades, magnetic fractions and oxide yields. Check both gas directions before adding their spent catalyst. Resolve pack minerals and workpieces through registered keys. |
 | `reaction/PowderBlends` | `data/recipe/classified/Mixer` | Use exact powder ratios, retain specialist catalyst yields and apply the industrial heated tin route in the pack. |
 | `reaction/Fractionation` and `reaction/Blending` | `data/recipe/MiscRecipe` and `data/recipe/classified/` loaders `Fermenting`, `Distillery` and `Mixer` | Keep the fermentation selector, specialist still cuts, prepared coolant and industrial fuel grades. |
 | `reaction/PolymerReactions`, `reaction/ResinReactions`, `reaction/EngineeringPolymers` and `reaction/SpecialtyPolymers` | `data/recipe/MiscRecipe` and `data/recipe/classified/PolymerizationReactor` | Share polymerization charges and early heat, rod and selector choices. Keep specialist cleanrooms and add an air option for polystyrene. |
@@ -85,10 +86,12 @@ indium grades, and add selectable reverse reactions and chamber settings.
 [Fractionation](src/main/java/cc/aoii/chemistry/reaction/Fractionation.java) and
 [Blending](src/main/java/cc/aoii/chemistry/reaction/Blending.java) adapt the GregTech CEu
 `DistillationRecipes`, `ChemistryRecipes`, `MixerRecipes` and `LCRCombined` loaders.
-[PowderBlends](src/main/java/cc/aoii/chemistry/reaction/PowderBlends.java) adapts the remaining
-machine recipes from `MixerRecipes`. The brass and bronze hand crafts remain in the original loader.
 They retain tower-only air separation, align shared routes with the pack and express bulk
 diesel charges as multiples of the Mixer formulas.
+[PowderBlends](src/main/java/cc/aoii/chemistry/reaction/PowderBlends.java) adapts the remaining
+machine recipes from `MixerRecipes`. The brass and bronze hand crafts remain in the original loader.
+[GemSlurries](src/main/java/cc/aoii/chemistry/reaction/GemSlurries.java) shares the three mineral
+and two crushed grade choices from GregTech CEu's `GemSlurryRecipes` with their original trace yields.
 
 [ReactorCrafts](src/main/java/cc/aoii/chemistry/recipe/ReactorCrafts.java) uses the GregTech CEu
 team's tiered component assignments from [MetaTileEntityLoader and GTCraftingComponents](https://github.com/ajtn123/GregTech-Modern/tree/f013911b33680b6b3c1fe3462c74bfc2d659634d/src/main/java/com/gregtechceu/gtceu/data/recipe)

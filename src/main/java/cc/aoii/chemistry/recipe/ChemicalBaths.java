@@ -3,6 +3,7 @@
 package cc.aoii.chemistry.recipe;
 
 import cc.aoii.chemistry.machine.ChemicalEquipment;
+import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
@@ -28,6 +29,7 @@ public final class ChemicalBaths {
     private ChemicalBaths() {}
 
     public static void register(RecipeBook book) {
+        ReactionRecipes.industrial(book, Group.CHEMICAL_BATHS);
         book.recipe(CHEMICAL_BATH_RECIPES, "caesium_hydroxide_dust")
                 .inputItems(TagPrefix.dust, GTMaterials.Caesium, 2)
                 .inputFluids(GTMaterials.HydrogenPeroxide, 1000)
@@ -104,7 +106,6 @@ public final class ChemicalBaths {
     }
 
     public interface Inputs {
-        MaterialRegistryEntry bedrockGas();
         Item blackDyeMasterbatch();
         Item contaminatedPetriDish();
         MaterialRegistryEntry cosmicCopperIKPBANanotubes();
@@ -113,7 +114,6 @@ public final class ChemicalBaths {
         Item highStrengthConcrete();
         MaterialRegistryEntry liquidStarlight();
         Item magentaDyeMasterbatch();
-        MaterialRegistryEntry partiallyOxidizedResidues();
         Item photonCarryingWafer();
         Item rawPhotonCarryingWafer();
         MaterialRegistryEntry resonarium();
@@ -179,13 +179,6 @@ public final class ChemicalBaths {
                 .EUt(2000000)
                 .duration(240)
                 .cleanroom(CleanroomType.CLEANROOM)
-                .save(book.output());
-        book.recipe(CHEMICAL_BATH_RECIPES, "metal_residue_dust")
-                .inputItems(TagPrefix.dust, inputs.partiallyOxidizedResidues())
-                .inputFluids(inputs.bedrockGas(), 100)
-                .outputItems(TagPrefix.dust, MetalResidue)
-                .EUt(122880)
-                .duration(200)
                 .save(book.output());
         book.recipe(CHEMICAL_BATH_RECIPES, "yellow_dye_masterbatch")
                 .inputItems(TagPrefix.dye, GTMaterials.DyeYellow, 3)

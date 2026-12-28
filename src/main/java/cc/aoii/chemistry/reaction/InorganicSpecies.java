@@ -72,6 +72,10 @@ final class InorganicSpecies {
     static final Species SULFURIC_ACID = liquid("sulfuric_acid", "H2SO4");
     static final Species NITRIC_ACID = liquid("nitric_acid", "HNO3");
     static final Species NITRATION_MIXTURE = Species.solution("gtceu:nitration_mixture", 2000, NITRIC_ACID, SULFURIC_ACID);
+    static final Species AQUA_REGIA = Species.solution("gtceu:aqua_regia", 3000, NITRIC_ACID,
+            HYDROCHLORIC_ACID, HYDROCHLORIC_ACID);
+    static final Species DILUTE_HF = Species.solution("gregtech_chemistry:dilute_hydrofluoric_acid", 2000,
+            HYDROFLUORIC_ACID, WATER);
     static final Species SALT_WATER = Species.solution("gtceu:salt_water", 1000, SALT, WATER);
     static final Species DILUTED_HCL = Species.solution("gtceu:diluted_hydrochloric_acid", 2000,
             HYDROCHLORIC_ACID, WATER);

@@ -81,6 +81,7 @@ public final class ReactionRecipes {
             case VACUUM_FREEZER -> VACUUM_RECIPES;
             case FLUID_HEATER -> FLUID_HEATER_RECIPES;
             case BLAST_FURNACE -> BLAST_RECIPES;
+            case ARC_GENERATOR -> book.machine(ChemicalProcess.ARC_GENERATOR);
             case GAS_COMPRESSOR -> book.machine(ChemicalProcess.GAS_COMPRESSOR);
             case COMPACT_GAS_COMPRESSOR -> ProcessMachines.COMPACT_GAS_COMPRESSOR;
             case REACTION_FURNACE -> book.machine(ChemicalProcess.REACTION_FURNACE);
@@ -160,6 +161,7 @@ public final class ReactionRecipes {
             case DUST -> TagPrefix.dust;
             case SMALL_DUST -> TagPrefix.dustSmall;
             case TINY_DUST -> TagPrefix.dustTiny;
+            case CRUSHED_ORE -> TagPrefix.crushed;
             case PURIFIED_ORE -> TagPrefix.crushedPurified;
             case CATALYST -> ChemicalForms.CATALYST;
             case ROD -> TagPrefix.rod;

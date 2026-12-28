@@ -105,8 +105,8 @@ class ElectrolysisReactionsTest {
     void packAddsTwoCheckedEquationsWithoutChangingTheCommonCatalog() {
         var ore = Species.of("example:concentrate", Species.Form.DUST, 14, "Ke3Ac3Se4At4");
         var raw = Species.item("example:raw_metal", "Al");
-        var pack = Reactions.withPackMaterials(ore.id(), raw.id());
-        assertEquals(CATALOG.plans().size() + 2, pack.plans().size());
+        var pack = PackFixture.withWorkpieces(ore.id(), raw.id());
+        assertEquals(CATALOG.routes(ELECTROLYZER).size() + 2, pack.routes(ELECTROLYZER).size());
         assertEquals(CATALOG.plans(), pack.plans().subList(0, CATALOG.plans().size()));
         assertEquals(CATALOG.electrodes(), pack.electrodes());
         assertEquals(CATALOG.resins(), pack.resins());
@@ -130,8 +130,8 @@ class ElectrolysisReactionsTest {
         assertEquals(120, aluminum.route().cost().euPerTick());
         assertEquals(560, trinium.route().cost().ticks());
         assertEquals(31457280, trinium.route().cost().euPerTick());
-        assertThrows(IllegalArgumentException.class, () -> Reactions.withPackMaterials(CALCIUM.id(), raw.id()));
-        assertThrows(IllegalArgumentException.class, () -> Reactions.withPackMaterials(ore.id(), "minecraft:sand"));
+        assertThrows(IllegalArgumentException.class, () -> PackFixture.withWorkpieces(CALCIUM.id(), raw.id()));
+        assertThrows(IllegalArgumentException.class, () -> PackFixture.withWorkpieces(ore.id(), "minecraft:sand"));
         assertTrue(CATALOG.candidates(ore.id(), ore.form()).isEmpty());
     }
 }

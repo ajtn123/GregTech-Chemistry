@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 package cc.aoii.chemistry.reaction;
 
+import java.util.function.Function;
+
 /** Integrated, registry-independent reaction definitions for both supported installations. */
 public final class Reactions {
     public static final ReactionCatalog CATALOG = create();
@@ -24,9 +26,13 @@ public final class Reactions {
     }
 
     /** Called once by an integration after its extra material and item holders have been registered. */
-    public static ReactionCatalog withPackMaterials(String triniumCompoundId, String rawAluminumId) {
+    public static ReactionCatalog withPackMaterials(Function<PackReagent, String> lookup) {
+        var keys = new PackReagent.Keys(lookup);
         var catalog = new ReactionCatalog.Builder(CATALOG);
-        ElectrolysisReactions.workpieces(catalog, triniumCompoundId, rawAluminumId);
+        ElectrolysisReactions.workpieces(catalog, keys.id(PackReagent.TRINIUM_COMPOUND), keys.id(PackReagent.RAW_ALUMINUM));
+        new ResidueSeparation(catalog, keys).register();
+        MineralProcessing.mixedMetal(catalog, keys);
+        new PackMinerals(catalog, keys).register();
         return catalog.build();
     }
 
@@ -35,6 +41,8 @@ public final class Reactions {
         InorganicReactions.register(catalog);
         PhaseChanges.register(catalog);
         SeparationReactions.register(catalog);
+        MineralProcessing.register(catalog);
+        GemSlurries.register(catalog);
         BrineReactions.register(catalog);
         ElectrolysisReactions.register(catalog);
         MetallurgyReactions.register(catalog);
