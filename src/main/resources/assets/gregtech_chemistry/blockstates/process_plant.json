@@ -1,0 +1,23 @@
+{
+  "variants": {
+    "facing=north": {
+      "type": "gtceu:model",
+      "model": "gtceu:block/machine/large_chemical_reactor"
+    },
+    "facing=east": {
+      "type": "gtceu:model",
+      "model": "gtceu:block/machine/large_chemical_reactor",
+      "y": 90
+    },
+    "facing=south": {
+      "type": "gtceu:model",
+      "model": "gtceu:block/machine/large_chemical_reactor",
+      "y": 180
+    },
+    "facing=west": {
+      "type": "gtceu:model",
+      "model": "gtceu:block/machine/large_chemical_reactor",
+      "y": 270
+    }
+  }
+}

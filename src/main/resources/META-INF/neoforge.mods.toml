@@ -1,0 +1,43 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "LGPL-3.0-only"
+issueTrackerURL = "https://github.com/ajtn123/GregTech-Chemistry/issues"
+
+[[mods]]
+modId = "gregtech_chemistry"
+version = "${mod_version}"
+displayName = "GregTech Chemistry"
+displayURL = "https://github.com/ajtn123/GregTech-Chemistry"
+authors = "ajtn123"
+description = '''
+Chemical materials, reactions and processing equipment for the GTOCEuM fork of GregTech CEu.
+'''
+
+[[dependencies.gregtech_chemistry]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft_version}]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.gregtech_chemistry]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neo_version},26.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.gregtech_chemistry]]
+modId = "gtceu"
+type = "required"
+versionRange = "[${gtceu_version},9)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[mixins]]
+config = "gregtech_chemistry.stellaris.mixins.json"
+requiredMods = ["stellaris"]
+
+[[mixins]]
+config = "gregtech_chemistry.extrabotany.mixins.json"
+requiredMods = ["extrabotany"]

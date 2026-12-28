@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version "${moddev_version}"
+}
+
+group = 'cc.aoii'
+version = mod_version
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+repositories {
+    // The chemistry API lives on the 26.1.2-gto branch of the GregTech fork.
+    exclusiveContent {
+        forRepository { maven { url = providers.gradleProperty('workspaceMaven').getOrElse('../../local/maven') } }
+        filter {
+            includeModule 'com.gregtechceu.gtceu', "gtceu-${minecraft_version}"
+            includeModule 'brachy.modularui', "modularui-mc${minecraft_version}"
+        }
+    }
+    maven {
+        url = 'https://maven.gegy.dev/releases'
+        content { includeGroup 'com.tterrag.registrate' }
+    }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly "com.gregtechceu.gtceu:gtceu-${minecraft_version}:${gtceu_version}"
+    compileOnly "brachy.modularui:modularui-mc${minecraft_version}:${modularui_version}"
+
+    // Optional at runtime. Resolve the pack's pinned download when working offline.
+    def architectury = file('../../local/pack-downloads/7ef7e1b3cf33e42a62fd247083703e3107b0da6251cdd4aeb04cc5bcb394bca45830a81a55cd0a6af8258f1e4e219ed31403522f2d91615f7aa9eeeb4d7e1956')
+    if (architectury.isFile()) compileOnly files(architectury)
+    else compileOnly('maven.modrinth:lhGA9TYQ:x44X7Ymh') { transitive = false }
+
+    testImplementation 'com.google.code.gson:gson:2.13.2'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.13.4'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    maxParallelForks = 1
+    minHeapSize = '16m'
+    maxHeapSize = '64m'
+    jvmArgs '-XX:ActiveProcessorCount=1', '-XX:+UseSerialGC'
+
+    // Mixin tests inspect these JARs without loading the mods. Refresh after a pin or cache change.
+    ['stellaris', 'extra-botany-revived'].each { slug ->
+        def key = "chemistry.${slug}"
+        def override = providers.systemProperty(key).orNull
+        if (override != null) {
+            def artifact = file(override)
+            systemProperty key, artifact.absolutePath
+            inputs.file(artifact)
+        } else {
+            def pin = file("../../pack/mods/${slug}.pw.toml")
+            inputs.files(pin)
+            if (pin.isFile()) {
+                def hash = pin.getText('UTF-8') =~ /(?m)^hash = "([0-9a-f]+)"/
+                if (hash.find()) inputs.files(file("../../local/pack-downloads/${hash.group(1)}"))
+            }
+        }
+    }
+}
+
+neoForge {
+    version = neo_version
+    mods {
+        gregtech_chemistry { sourceSet sourceSets.main }
+    }
+}
+
+tasks.named('processResources', ProcessResources) {
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    def metadata = ['minecraft_version', 'neo_version', 'mod_version', 'gtceu_version']
+            .collectEntries { [it, project.property(it)] }
+    inputs.properties metadata
+    filesMatching('META-INF/neoforge.mods.toml') { expand metadata }
+}
+
+tasks.named('jar', Jar) {
+    includeEmptyDirs = false
+    from('NOTICE.md') { into 'META-INF' }
+    into('META-INF/LICENSES') {
+        from('LICENSES')
+        from('LICENSE') { rename { 'LGPL-3.0.txt' } }
+    }
+}

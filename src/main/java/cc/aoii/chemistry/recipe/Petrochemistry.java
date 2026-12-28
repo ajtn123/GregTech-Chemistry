@@ -1,0 +1,153 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+// Adapted for GT8 from GTOCore 4c4e354d (GregTech Odyssey contributors). See NOTICE.md.
+package cc.aoii.chemistry.recipe;
+
+import com.gregtechceu.gtceu.common.data.GTMaterials;
+
+import static cc.aoii.chemistry.material.Refining.*;
+import static com.gregtechceu.gtceu.api.GTValues.*;
+import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
+import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
+import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
+
+public final class Petrochemistry {
+    private Petrochemistry() {}
+
+    public static void register(RecipeBook book) {
+        var PETROCHEMICAL_PLANT_RECIPES = book.machine(ChemicalProcess.PETROCHEMICAL_PLANT);
+        if (PETROCHEMICAL_PLANT_RECIPES != null) {
+            book.recipe(PETROCHEMICAL_PLANT_RECIPES, "petrochemical_plant_3")
+                    .inputFluids(GTMaterials.HeavyOil, 1000)
+                    .inputFluids(GTMaterials.Steam, 1000)
+                    .outputFluids(GTMaterials.Toluene.getFluid(240))
+                    .outputFluids(GTMaterials.Benzene.getFluid(1200))
+                    .outputFluids(GTMaterials.Octane.getFluid(20))
+                    .outputFluids(GTMaterials.Butane.getFluid(60))
+                    .outputFluids(GTMaterials.Butene.getFluid(240))
+                    .outputFluids(GTMaterials.Butadiene.getFluid(150))
+                    .outputFluids(GTMaterials.Propane.getFluid(30))
+                    .outputFluids(GTMaterials.Propene.getFluid(300))
+                    .outputFluids(GTMaterials.Ethane.getFluid(45))
+                    .outputFluids(GTMaterials.Ethylene.getFluid(450))
+                    .outputFluids(GTMaterials.Methane.getFluid(450))
+                    .outputFluids(GTMaterials.Helium.getFluid(10))
+                    .EUt(1920)
+                    .duration(200)
+                    .save(book.output());
+            book.recipe(PETROCHEMICAL_PLANT_RECIPES, "petrochemical_plant_4")
+                    .inputFluids(GTMaterials.LightOil, 1000)
+                    .inputFluids(GTMaterials.Steam, 1000)
+                    .outputFluids(GTMaterials.Toluene.getFluid(20))
+                    .outputFluids(GTMaterials.Benzene.getFluid(100))
+                    .outputFluids(GTMaterials.Octane.getFluid(20))
+                    .outputFluids(GTMaterials.Butane.getFluid(120))
+                    .outputFluids(GTMaterials.Butene.getFluid(80))
+                    .outputFluids(GTMaterials.Butadiene.getFluid(80))
+                    .outputFluids(GTMaterials.Propane.getFluid(140))
+                    .outputFluids(GTMaterials.Propene.getFluid(90))
+                    .outputFluids(GTMaterials.Ethane.getFluid(200))
+                    .outputFluids(GTMaterials.Ethylene.getFluid(250))
+                    .outputFluids(GTMaterials.Methane.getFluid(2000))
+                    .outputFluids(GTMaterials.Helium.getFluid(40))
+                    .EUt(1920)
+                    .duration(200)
+                    .save(book.output());
+            book.recipe(PETROCHEMICAL_PLANT_RECIPES, "petrochemical_plant_1")
+                    .inputFluids(GTMaterials.Oil, 1000)
+                    .inputFluids(GTMaterials.Steam, 1000)
+                    .outputFluids(GTMaterials.Toluene.getFluid(60))
+                    .outputFluids(GTMaterials.Benzene.getFluid(180))
+                    .outputFluids(GTMaterials.Octane.getFluid(60))
+                    .outputFluids(GTMaterials.Butane.getFluid(80))
+                    .outputFluids(GTMaterials.Butene.getFluid(100))
+                    .outputFluids(GTMaterials.Butadiene.getFluid(90))
+                    .outputFluids(GTMaterials.Propane.getFluid(80))
+                    .outputFluids(GTMaterials.Propene.getFluid(400))
+                    .outputFluids(GTMaterials.Ethane.getFluid(80))
+                    .outputFluids(GTMaterials.Ethylene.getFluid(400))
+                    .outputFluids(GTMaterials.Methane.getFluid(400))
+                    .outputFluids(GTMaterials.Helium.getFluid(20))
+                    .EUt(1920)
+                    .duration(200)
+                    .save(book.output());
+            book.recipe(PETROCHEMICAL_PLANT_RECIPES, "petrochemical_plant_2")
+                    .inputFluids(GTMaterials.RawOil, 1000)
+                    .inputFluids(GTMaterials.Steam, 1000)
+                    .outputFluids(GTMaterials.Toluene.getFluid(40))
+                    .outputFluids(GTMaterials.Benzene.getFluid(200))
+                    .outputFluids(GTMaterials.Octane.getFluid(30))
+                    .outputFluids(GTMaterials.Butane.getFluid(70))
+                    .outputFluids(GTMaterials.Butene.getFluid(100))
+                    .outputFluids(GTMaterials.Butadiene.getFluid(100))
+                    .outputFluids(GTMaterials.Propane.getFluid(30))
+                    .outputFluids(GTMaterials.Propene.getFluid(600))
+                    .outputFluids(GTMaterials.Ethane.getFluid(130))
+                    .outputFluids(GTMaterials.Ethylene.getFluid(1000))
+                    .outputFluids(GTMaterials.Methane.getFluid(1000))
+                    .outputFluids(GTMaterials.Helium.getFluid(10))
+                    .EUt(1920)
+                    .duration(200)
+                    .save(book.output());
+            book.recipe(PETROCHEMICAL_PLANT_RECIPES, "hydro1")
+                    .inputFluids(GTMaterials.Oil, 1000)
+                    .inputFluids(GTMaterials.Hydrogen, 1000)
+                    .outputFluids(GTMaterials.Methane.getFluid(250))
+                    .outputFluids(GTMaterials.Butane.getFluid(800))
+                    .outputFluids(GTMaterials.Propane.getFluid(300))
+                    .outputFluids(GTMaterials.Ethane.getFluid(250))
+                    .outputFluids(GTMaterials.Helium.getFluid(20))
+                    .outputFluids(GTMaterials.Cyclohexane.getFluid(140))
+                    .outputFluids(GTMaterials.Benzene.getFluid(40))
+                    .outputFluids(GTMaterials.Octane.getFluid(60))
+                    .outputFluids(Cetane.getFluid(30))
+                    .EUt(1920)
+                    .duration(600)
+                    .save(book.output());
+            book.recipe(PETROCHEMICAL_PLANT_RECIPES, "hydro2")
+                    .inputFluids(GTMaterials.RawOil, 1000)
+                    .inputFluids(GTMaterials.Hydrogen, 1000)
+                    .outputFluids(GTMaterials.Methane.getFluid(150))
+                    .outputFluids(GTMaterials.Butane.getFluid(850))
+                    .outputFluids(GTMaterials.Propane.getFluid(350))
+                    .outputFluids(GTMaterials.Ethane.getFluid(150))
+                    .outputFluids(GTMaterials.Helium.getFluid(70))
+                    .outputFluids(GTMaterials.Cyclohexane.getFluid(240))
+                    .outputFluids(GTMaterials.Benzene.getFluid(140))
+                    .outputFluids(GTMaterials.Octane.getFluid(120))
+                    .outputFluids(Cetane.getFluid(60))
+                    .EUt(1920)
+                    .duration(600)
+                    .save(book.output());
+            book.recipe(PETROCHEMICAL_PLANT_RECIPES, "hydro3")
+                    .inputFluids(GTMaterials.HeavyOil, 1000)
+                    .inputFluids(GTMaterials.Hydrogen, 1000)
+                    .outputFluids(GTMaterials.Methane.getFluid(180))
+                    .outputFluids(GTMaterials.Butane.getFluid(800))
+                    .outputFluids(GTMaterials.Propane.getFluid(300))
+                    .outputFluids(GTMaterials.Ethane.getFluid(200))
+                    .outputFluids(GTMaterials.Helium.getFluid(50))
+                    .outputFluids(GTMaterials.Cyclohexane.getFluid(200))
+                    .outputFluids(GTMaterials.Benzene.getFluid(120))
+                    .outputFluids(GTMaterials.Octane.getFluid(90))
+                    .outputFluids(Cetane.getFluid(45))
+                    .EUt(1920)
+                    .duration(600)
+                    .save(book.output());
+            book.recipe(PETROCHEMICAL_PLANT_RECIPES, "hydro4")
+                    .inputFluids(GTMaterials.LightOil, 1000)
+                    .inputFluids(GTMaterials.Hydrogen, 1000)
+                    .outputFluids(GTMaterials.Methane.getFluid(500))
+                    .outputFluids(GTMaterials.Butane.getFluid(200))
+                    .outputFluids(GTMaterials.Propane.getFluid(600))
+                    .outputFluids(GTMaterials.Ethane.getFluid(400))
+                    .outputFluids(GTMaterials.Helium.getFluid(10))
+                    .outputFluids(GTMaterials.Cyclohexane.getFluid(30))
+                    .outputFluids(GTMaterials.Benzene.getFluid(6))
+                    .outputFluids(GTMaterials.Octane.getFluid(30))
+                    .outputFluids(Cetane.getFluid(15))
+                    .EUt(1920)
+                    .duration(600)
+                    .save(book.output());
+        }
+    }
+}

@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "gregtech_chemistry:process_plant",
+      "required": false
+    },
+    {
+      "id": "gregtech_chemistry:heated_reactor",
+      "required": false
+    },
+    {
+      "id": "gregtech_chemistry:catalyst_hatch",
+      "required": false
+    }
+  ]
+}

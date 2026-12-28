@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8.7",
+  "package": "cc.aoii.chemistry.integration.stellaris.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "FluidsRegistryMixin",
+    "BlocksRegistryMixin",
+    "ItemsRegistryMixin",
+    "FeaturesRegistryMixin"
+  ],
+  "client": [
+    "FluidInfosRegistryMixin",
+    "FluidModelsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
