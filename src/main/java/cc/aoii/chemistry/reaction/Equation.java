@@ -145,6 +145,22 @@ public record Equation(Map<Species, Integer> inputs, Map<Species, Integer> outpu
         return result;
     }
 
+    /** Split a batch only if every stream, including unrecovered products, divides exactly. */
+    public Equation portion(int divisor) {
+        if (divisor < 1) throw new IllegalArgumentException("Non-positive batch divisor");
+        if (divisor == 1) return this;
+        return new Equation(divide(inputs, divisor), divide(outputs, divisor), divide(losses, divisor), assayNote);
+    }
+
+    private static Map<Species, Integer> divide(Map<Species, Integer> side, int divisor) {
+        var result = new LinkedHashMap<Species, Integer>();
+        side.forEach((material, amount) -> {
+            if (amount % divisor != 0) throw new IllegalArgumentException("Fractional amount of " + material.id());
+            result.put(material, amount / divisor);
+        });
+        return result;
+    }
+
     /** Only explicitly selected chains may cancel internal streams. Distinct grades never cancel. */
     public static Equation combine(Equation... steps) {
         var net = new LinkedHashMap<Species, Long>();

@@ -66,10 +66,15 @@ class OperatingWindowTest {
             assertTrue(inputs.keySet().stream().filter(s -> s.form() == Species.Form.DUST).count()
                     <= (machine == RETORT ? 1 : 0));
             assertTrue(inputs.keySet().stream().filter(s -> s.form() != Species.Form.DUST).count() <= 1);
-            assertTrue(outputs.keySet().stream().filter(s -> s.form() == Species.Form.DUST).count() <= 1);
+            assertTrue(outputs.keySet().stream().filter(s -> s.form() == Species.Form.DUST).count()
+                    <= (machine == COMPACT_GAS_COMPRESSOR ? 0 : 1));
             assertTrue(outputs.keySet().stream().filter(s -> s.form() != Species.Form.DUST).count()
-                    <= (machine == FILTER_PRESS ? 1 : 2));
-            var form = machine.controlled() ? machine.controls().inlet() : Species.Form.LIQUID;
+                    <= (machine.controlled() ? 2 : 1));
+            var form = switch (machine) {
+                case FILTER_PRESS -> Species.Form.LIQUID;
+                case COMPACT_GAS_COMPRESSOR -> Species.Form.GAS;
+                default -> machine.controls().inlet();
+            };
             var inlet = inputs.keySet().stream().filter(s -> s.form() == form).findFirst().orElseThrow();
             assertEquals(List.of(plan), CATALOG.candidates(inlet.id(), form).stream()
                     .filter(p -> p.route().equipment() == machine).toList());
@@ -79,7 +84,7 @@ class OperatingWindowTest {
                 side.forEach((s, amount) -> assertTrue(amount <= (s.form() == Species.Form.DUST ? 64 : capacity)));
             }
             if (!machine.controlled()) {
-                assertTrue(tier <= 1);
+                assertTrue(route.cost().euPerTick() <= (machine == FILTER_PRESS ? 128 : 512));
                 continue;
             }
             var limits = machine.controls().tiers().get(tier);

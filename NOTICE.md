@@ -43,8 +43,9 @@ including the vanilla feed items and probabilistic gallium output.
 
 The [GTOCEuM fork of GregTech CEu](https://github.com/ajtn123/GregTech-Modern/tree/26.1.2-gto)
 by the GregTech CEu team and contributors supplies the material API and the multiblock, hatch and
-model templates used by the equipment under LGPL-3.0-only. The Retort, Compact Evaporator and
-Filter Press reference GT8 electric furnace, distillery and extractor model parts at runtime.
+model templates used by the equipment under LGPL-3.0-only. The Retort, Compact Evaporator,
+Filter Press and Compact Gas Compressor reference GT8 electric furnace, distillery, extractor
+and compressor model parts at runtime.
 
 Chemistry contributors wrote the optional Stellaris and Extra Botany Revived integrations and
 associated data. The addon includes no GregTech Odyssey textures, external structure files or GTOLib sources.

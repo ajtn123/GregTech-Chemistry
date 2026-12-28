@@ -1,0 +1,6 @@
+{
+  "parent": "gregtech_chemistry:block/machine/lv_compact_gas_compressor",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/lv/side"
+  }
+}

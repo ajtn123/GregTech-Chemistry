@@ -13,6 +13,7 @@ import com.gregtechceu.gtceu.api.recipe.condition.RecipeConditionType;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
+import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.data.GTSoundEntries;
@@ -49,6 +50,12 @@ public final class ProcessMachines {
             .setSound(GTSoundEntries.COMPRESSOR)
             .setIconSupplier(() -> ProcessMachines.FILTER_PRESSES[LV].asStack())
             .register();
+    public static final GTRecipeTypeEntry COMPACT_GAS_COMPRESSOR =
+            OWNER.recipeType("compact_gas_compressor", GTRecipeTypes.ELECTRIC)
+                    .setMaxIOSize(0, 0, 1, 1).setEUIO(IO.IN)
+                    .setSound(GTSoundEntries.COMPRESSOR)
+                    .setIconSupplier(() -> ProcessMachines.COMPACT_GAS_COMPRESSORS[LV].asStack())
+                    .register();
 
     public static final MachineEntry<MachineDefinition>[] RETORTS = machines(
             "retort", Equipment.RETORT, RETORT, "electric_furnace", LV, MV);
@@ -56,6 +63,8 @@ public final class ProcessMachines {
             "evaporator", Equipment.EVAPORATOR, EVAPORATOR, "distillery", LV, MV, HV);
     public static final MachineEntry<MachineDefinition>[] FILTER_PRESSES = machines(
             "filter_press", Equipment.FILTER_PRESS, FILTER_PRESS, "extractor", LV, MV);
+    public static final MachineEntry<MachineDefinition>[] COMPACT_GAS_COMPRESSORS = machines(
+            "compact_gas_compressor", Equipment.COMPACT_GAS_COMPRESSOR, COMPACT_GAS_COMPRESSOR, "compressor", LV, MV, HV);
 
     private ProcessMachines() {}
 
@@ -102,6 +111,10 @@ public final class ProcessMachines {
                     'C', CIRCUIT.get(tier), 'W', CABLE.get(tier));
         }
         for (int tier : new int[] { LV, MV, HV }) {
+            VanillaRecipeHelper.addShapedRecipe(output, true, Chemistry.id(VNL[tier] + "_compact_gas_compressor"),
+                    COMPACT_GAS_COMPRESSORS[tier].asStack(), " P ", "THR", "WCW",
+                    'H', HULL.get(tier), 'P', PISTON.get(tier), 'T', PIPE_NORMAL.get(tier),
+                    'R', GTItems.FLUID_REGULATORS[tier].asStack(), 'C', CIRCUIT.get(tier), 'W', CABLE.get(tier));
             VanillaRecipeHelper.addShapedRecipe(output, true, Chemistry.id(VNL[tier] + "_evaporator"),
                     EVAPORATORS[tier].asStack(), "GPG", "EHT", "WCW",
                     'H', HULL.get(tier), 'P', PUMP.get(tier), 'G', GLASS.get(tier),

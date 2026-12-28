@@ -7,6 +7,9 @@
     "gregtech_chemistry:hv_evaporator",
     "gregtech_chemistry:lv_filter_press",
     "gregtech_chemistry:mv_filter_press",
+    "gregtech_chemistry:lv_compact_gas_compressor",
+    "gregtech_chemistry:mv_compact_gas_compressor",
+    "gregtech_chemistry:hv_compact_gas_compressor",
     {
       "id": "gregtech_chemistry:process_plant",
       "required": false

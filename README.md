@@ -12,8 +12,8 @@ Install the same build on the client and server. The mod ID is `gregtech_chemist
   restores that recipe pass automatically. Existing worlds have no migration path.
 - **GT8 with Chemistry** loads the reaction catalog, 19 base recipe groups and common processes.
   A process plant, heated reactor and electrochemical cell provide 19 processing modes.
-  Chemistry also registers Retorts, Compact Evaporators, Filter Presses, casings, glass, components
-  and four catalyst and membrane hatches.
+  Chemistry also registers Retorts, Compact Evaporators, Filter Presses, Compact Gas Compressors,
+  casings, glass, components and four catalyst and membrane hatches.
 - **With [GTOCEuM Core](https://github.com/ajtn123/GTOCEuM)**, the pack selects specialized controllers
   in place of those three machines. Chemistry defines the layouts, process choices and port rules for
   50 plants. Core supplies its machine IDs, external structure files, UI, research, ingredients and
@@ -101,10 +101,28 @@ and CO₂. Hydrate the quicklime in a Chemical Reactor to recycle the calcium in
 The press can also separate 3,000 mB of dirty hexafluorosilicic acid into 12 stone residue dust
 and 3,000 mB of dilute acid. The centrifuge remains available for the same separation.
 
+## Compressing gases
+
+The **Compact Gas Compressor** supplies one small line. Use a hull, piston, normal fluid pipe,
+fluid regulator, circuit and two cables of the machine's tier. The regulator uses an electric
+pump and two circuits in an Assembler set to circuit 1.
+
+| First tier | Gas | Feed and output | Nominal ticks | EU/t |
+| --- | --- | ---: | ---: | ---: |
+| LV | Nitrogen | 250 mB | 300 | 30 |
+| MV | Oxygen | 250 mB | 200 | 120 |
+| HV | Hydrogen | 250 mB | 200 | 480 |
+| HV | Helium, neon, argon or krypton | 250 mB | 300 | 222 |
+
+Each batch gives the corresponding high-pressure gas. Collect four batches to fill a 1,000 mB
+order. For a continuous supply, use the Process Plant's gas compressor mode with Chemistry alone
+or the pack's Gas Compressor with Core. At the same nominal voltage those machines process a full
+bucket in half the time and for half the energy. The plant also compresses 120,000 mB of steam
+into 30,000 mB of high-pressure steam.
+
 ## Cooling and distillation
 
-Compress hydrogen, nitrogen and oxygen before liquefying them in a Vacuum Freezer. Use the
-Process Plant's gas compressor mode with Chemistry alone or the pack's Gas Compressor with Core.
+Compress hydrogen, nitrogen and oxygen before liquefying them in a Vacuum Freezer.
 Helium still takes the ordinary gas. Each of these routes returns 1,000 mB of liquid for 1,000 mB
 of feed. Ammonia takes 8,000 mB of gas per 1,000 mB of liquid.
 
@@ -188,7 +206,7 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The full catalog covers 146 transformations on 160 complete routes before native GT8 copies.
+The full catalog covers 146 transformations on 167 complete routes before native GT8 copies.
 Five of those routes use custom items or a chance roll. An additional 21 electrode templates
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two
 known formulas it also checks the complete equation, including any unrecovered products.

@@ -107,6 +107,33 @@ class InorganicReactionsTest {
     }
 
     @Test
+    void compactCompressionKeepsTheGradeAndVoltageAtHalfThePlantThroughput() {
+        var power = Map.of("nitrogen", 30, "oxygen", 120, "hydrogen", 480,
+                "helium", 222, "neon", 222, "argon", 222, "krypton", 222);
+        assertEquals(power.size(), CATALOG.routes(COMPACT_GAS_COMPRESSOR).size());
+        assertNull(CATALOG.find(COMPACT_GAS_COMPRESSOR, "high_pressure_steam"));
+        for (var entry : power.entrySet()) {
+            var path = "high_pressure_" + entry.getKey();
+            var small = plan(COMPACT_GAS_COMPRESSOR, path);
+            var plant = plan(GAS_COMPRESSOR, path);
+            assertEquals(plant.reaction(), small.reaction());
+            assertEquals(plant.equation(), small.equation().times(4));
+            assertEquals(250, small.equation().inputs().values().iterator().next());
+            assertEquals(250, small.equation().outputs().values().iterator().next());
+            assertEquals(entry.getValue(), small.route().cost().euPerTick());
+            assertEquals(plant.route().cost().euPerTick(), small.route().cost().euPerTick());
+            assertEquals(plant.route().cost().ticks(), small.route().cost().ticks() * 2);
+            assertEquals(ReactionCatalog.Group.BASE, small.route().group());
+            assertEquals(ReactionCatalog.Group.GAS_COMPRESSION, plant.route().group());
+            assertEquals(OperatingWindow.Limit.VOLTAGE, small.route().limit(entry.getValue() - 1, null, null));
+            assertEquals(OperatingWindow.Limit.NONE, small.route().limit(entry.getValue(), null, null));
+        }
+        var route = run(COMPACT_GAS_COMPRESSOR, "test", 15, 1);
+        assertThrows(IllegalArgumentException.class, () -> route.portion(0));
+        assertEquals(4, route.portion(4).circuit(2).reversed().batchDivisor());
+    }
+
+    @Test
     void nativeLookupHasDistinctFeedsOrCircuitsIncludingImplicitLargeReactors() {
         record Key(Equipment machine, Set<Species> inputs, int circuit) {}
         var paths = new HashMap<Key, String>();

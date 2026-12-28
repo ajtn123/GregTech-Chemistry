@@ -28,6 +28,20 @@ class EquationTest {
     }
 
     @Test
+    void smallerMachineBatchesCannotRoundSeparateStreamsOrBreakDustUnits() {
+        var split = balance(of(WATER), of(HYDROGEN, OXYGEN));
+        var partial = split.discard(HYDROGEN, 1000);
+        assertEquals(partial, partial.portion(4).times(4));
+        assertEquals(Map.of(HYDROGEN, 250), partial.portion(4).losses());
+        assertThrows(IllegalArgumentException.class, () -> split.portion(0));
+        assertThrows(IllegalArgumentException.class, () -> split.portion(3));
+        assertThrows(IllegalArgumentException.class, () -> split.discard(HYDROGEN, 1).portion(2));
+        var dissolve = balance(of(WATER, SALT), of(SALT_WATER));
+        assertThrows(IllegalArgumentException.class, () -> dissolve.portion(2));
+        assertThrows(IllegalArgumentException.class, () -> dissolve.reverse().portion(2));
+    }
+
+    @Test
     void chargeIsConservedIndependentlyFromAtoms() {
         var sodiumIon = SODIUM.grade("test:sodium_ion", LIQUID, 1000).ion(1);
         var chloride = CHLORINE.grade("test:chloride", LIQUID, 1000).ion(-1);

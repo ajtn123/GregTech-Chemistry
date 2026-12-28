@@ -31,7 +31,7 @@ public final class ReactionCatalog {
 
     public enum Equipment {
         REACTOR, LARGE_REACTOR, MIXER, CENTRIFUGE, ELECTROLYZER, DISTILLATION, BLAST_FURNACE,
-        REACTION_FURNACE, GAS_COMPRESSOR, FILTER_PRESS, VACUUM_FREEZER, DISTILLERY,
+        REACTION_FURNACE, GAS_COMPRESSOR, COMPACT_GAS_COMPRESSOR, FILTER_PRESS, VACUUM_FREEZER, DISTILLERY,
         FLUID_HEATER, DEHYDRATOR, EVAPORATION_PLANT,
         RETORT(new Controls(Species.Form.DUST, 1300, List.of(new Rating(1350, 300), new Rating(1600, 600)))),
         EVAPORATOR(new Controls(Species.Form.LIQUID, 390, List.of(
@@ -56,7 +56,7 @@ public final class ReactionCatalog {
         }
 
         public boolean compact() {
-            return controlled() || this == FILTER_PRESS;
+            return controlled() || this == FILTER_PRESS || this == COMPACT_GAS_COMPRESSOR;
         }
 
         private boolean requiresBook() {
@@ -71,7 +71,7 @@ public final class ReactionCatalog {
         ELECTROLYSIS, NAQUADAH, RARE_EARTH;
 
         public Route run(Equipment machine, String path, int ticks, int euPerTick) {
-            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, 0, null, this);
+            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, 0, null, this, 1);
         }
     }
 
@@ -80,13 +80,13 @@ public final class ReactionCatalog {
 
     /** One approved use of an equation. The direction is a property of this program, never inferred at runtime. */
     public record Route(Equipment equipment, String path, Direction direction, Cost cost, int circuit,
-                        int coilKelvin, OperatingWindow window, Group group) {
+                        int coilKelvin, OperatingWindow window, Group group, int batchDivisor) {
         public Route {
             Objects.requireNonNull(equipment);
             Objects.requireNonNull(direction);
             Objects.requireNonNull(cost);
             Objects.requireNonNull(group);
-            if (!path.matches("[a-z0-9_./-]+") || circuit < 0 || circuit > 32 || coilKelvin < 0 ||
+            if (!path.matches("[a-z0-9_./-]+") || circuit < 0 || circuit > 32 || coilKelvin < 0 || batchDivisor < 1 ||
                     equipment.controlled() != (window != null) ||
                     (equipment.compact() && group != Group.BASE) ||
                     (equipment.requiresBook() && group == Group.BASE) ||
@@ -101,7 +101,7 @@ public final class ReactionCatalog {
 
         public static Route heated(Equipment machine, String path, int ticks, int euPerTick, int kelvin) {
             var group = machine == Equipment.REACTION_FURNACE ? Group.ROASTING : Group.BASE;
-            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, kelvin, null, group);
+            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, kelvin, null, group, 1);
         }
 
         public static Route retort(String path, int ticks, int euPerTick, OperatingWindow conditions) {
@@ -109,15 +109,20 @@ public final class ReactionCatalog {
         }
 
         public static Route controlled(Equipment machine, String path, int ticks, int euPerTick, OperatingWindow window) {
-            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, 0, window, Group.BASE);
+            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, 0, window, Group.BASE, 1);
         }
 
         public Route reversed() {
-            return new Route(equipment, path, Direction.REVERSE, cost, circuit, coilKelvin, window, group);
+            return new Route(equipment, path, Direction.REVERSE, cost, circuit, coilKelvin, window, group, batchDivisor);
         }
 
         public Route circuit(int number) {
-            return new Route(equipment, path, direction, cost, number, coilKelvin, window, group);
+            return new Route(equipment, path, direction, cost, number, coilKelvin, window, group, batchDivisor);
+        }
+
+        /** Scale the feed and products. The route already quotes time and power per smaller batch. */
+        public Route portion(int divisor) {
+            return new Route(equipment, path, direction, cost, circuit, coilKelvin, window, group, divisor);
         }
 
         /** A slower setting lowers the power bill but cannot unlock a higher-tier program. */
@@ -178,7 +183,7 @@ public final class ReactionCatalog {
             List<Plan> plans = new ArrayList<>();
             for (Route route : routes) {
                 Equation oriented = route.direction == Direction.FORWARD ? forward : forward.reverse();
-                plans.add(new Plan(id, method, oriented, route));
+                plans.add(new Plan(id, method, oriented.portion(route.batchDivisor), route));
             }
             definitions.put(id, List.copyOf(plans));
         }

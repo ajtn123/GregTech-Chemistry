@@ -156,8 +156,15 @@ final class InorganicReactions {
     private static void compress(Builder catalog, Species gas, int ticks, int power, int volume, int batches) {
         String path = "high_pressure_" + name(gas);
         var compressed = pressureGrade(gas, volume);
-        catalog.add("compression/" + name(gas), PARAMETERIZED, balance(of(gas), of(compressed)).times(batches),
-                ReactionCatalog.Group.GAS_COMPRESSION.run(GAS_COMPRESSOR, path, ticks, power));
+        var equation = balance(of(gas), of(compressed)).times(batches);
+        var plant = ReactionCatalog.Group.GAS_COMPRESSION.run(GAS_COMPRESSOR, path, ticks, power);
+        if (gas.equals(STEAM)) {
+            // The plant handles bulk steam at a different volume ratio.
+            catalog.add("compression/steam", PARAMETERIZED, equation, plant);
+        } else {
+            catalog.add("compression/" + name(gas), PARAMETERIZED, equation, plant,
+                    run(COMPACT_GAS_COMPRESSOR, path, ticks / 2, power).portion(4));
+        }
     }
 
     static Species pressureGrade(Species gas, int volume) {

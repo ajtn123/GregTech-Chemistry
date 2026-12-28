@@ -63,6 +63,7 @@ public final class ReactionRecipes {
             case FLUID_HEATER -> FLUID_HEATER_RECIPES;
             case BLAST_FURNACE -> BLAST_RECIPES;
             case GAS_COMPRESSOR -> book.machine(ChemicalProcess.GAS_COMPRESSOR);
+            case COMPACT_GAS_COMPRESSOR -> ProcessMachines.COMPACT_GAS_COMPRESSOR;
             case REACTION_FURNACE -> book.machine(ChemicalProcess.REACTION_FURNACE);
             case DEHYDRATOR -> book.machine(ChemicalProcess.DEHYDRATOR);
             case EVAPORATION_PLANT -> book.machine(ChemicalProcess.EVAPORATION);
