@@ -11,14 +11,48 @@ import java.util.Map;
 import static java.math.BigInteger.ONE;
 import static java.math.BigInteger.ZERO;
 
-/** Quantities are actual GT item counts or mB. Insertion order determines the output slot order. */
-public record Equation(Map<Species, Integer> inputs, Map<Species, Integer> outputs) {
+/**
+ * Quantities are actual GT item counts or mB in slot order. Losses are accounted for in the balance
+ * and never exported to a hatch. An unassayed stream requires a reason and forbids inferred chemistry.
+ */
+public record Equation(Map<Species, Integer> inputs, Map<Species, Integer> outputs,
+                       Map<Species, Integer> losses, String assayNote) {
+    public Equation(Map<Species, Integer> inputs, Map<Species, Integer> outputs) {
+        this(inputs, outputs, Map.of(), "");
+    }
+
     public Equation {
         inputs = side(inputs);
         outputs = side(outputs);
+        losses = losses.isEmpty() ? Map.of() : side(losses);
+        boolean unassayed = inputs.keySet().stream().anyMatch(Species::unassayed) ||
+                outputs.keySet().stream().anyMatch(Species::unassayed);
+        if (unassayed) {
+            if (assayNote.isBlank() || !losses.isEmpty()) {
+                throw new IllegalArgumentException("An unassayed split needs a reason and cannot infer losses");
+            }
+        } else {
+            if (!assayNote.isEmpty() || losses.keySet().stream().anyMatch(Species::unassayed)) {
+                throw new IllegalArgumentException("All losses of an assayed process must be accounted for");
+            }
+            verify(inputs, outputs, losses);
+        }
+    }
+
+    private static void verify(Map<Species, Integer> inputs, Map<Species, Integer> outputs,
+                               Map<Species, Integer> losses) {
+        // A 5 mB distillery run and a 1,000 mB tower run must close to the same precision.
+        BigInteger scale = ONE;
+        for (var side : List.of(inputs, outputs, losses)) {
+            for (var species : side.keySet()) {
+                var units = BigInteger.valueOf(species.units());
+                scale = scale.divide(scale.gcd(units)).multiply(units);
+            }
+        }
         var totals = new LinkedHashMap<String, BigInteger>();
-        accumulate(totals, inputs, 1);
-        accumulate(totals, outputs, -1);
+        accumulate(totals, inputs, scale);
+        accumulate(totals, outputs, scale.negate());
+        accumulate(totals, losses, scale.negate());
         totals.values().removeIf(ZERO::equals);
         if (!totals.isEmpty()) throw new IllegalArgumentException("Unbalanced equation " + totals);
     }
@@ -26,22 +60,47 @@ public record Equation(Map<Species, Integer> inputs, Map<Species, Integer> outpu
     private static Map<Species, Integer> side(Map<Species, Integer> amounts) {
         if (amounts.isEmpty()) throw new IllegalArgumentException("Empty reaction side");
         amounts.forEach((species, quantity) -> {
-            if (quantity <= 0 || quantity % species.units() != 0) {
+            if (quantity <= 0 || (species.form() == Species.Form.DUST && quantity % species.units() != 0)) {
                 throw new IllegalArgumentException("Invalid amount of " + species.id() + ": " + quantity);
             }
         });
         return Collections.unmodifiableMap(new LinkedHashMap<>(amounts));
     }
 
-    private static void accumulate(Map<String, BigInteger> totals, Map<Species, Integer> side, int sign) {
+    private static void accumulate(Map<String, BigInteger> totals, Map<Species, Integer> side, BigInteger scale) {
         side.forEach((species, quantity) -> {
-            var count = BigInteger.valueOf(sign * (quantity / species.units()));
+            var count = scale.divide(BigInteger.valueOf(species.units())).multiply(BigInteger.valueOf(quantity));
             species.atoms().forEach((atom, n) -> totals.merge(atom, count.multiply(BigInteger.valueOf(n)), BigInteger::add));
             totals.merge("charge", count.multiply(BigInteger.valueOf(species.charge())), BigInteger::add);
         });
     }
 
+    /** Only source declarations with an unassayed stream can opt out of elemental accounting. */
+    public static Equation declared(String note, Map<Species, Integer> feeds, Map<Species, Integer> products) {
+        if (note.isBlank()) throw new IllegalArgumentException("Missing assay note");
+        return new Equation(feeds, products, Map.of(), note);
+    }
+
+    /** Route part or all of a product to an unrecovered stream. The physical feed stays unchanged. */
+    public Equation discard(Species product, int amount) {
+        int available = outputs.getOrDefault(product, 0);
+        if (amount <= 0 || amount > available) throw new IllegalArgumentException("Invalid loss of " + product.id());
+        var delivered = new LinkedHashMap<>(outputs);
+        if (amount == available) delivered.remove(product);
+        else delivered.put(product, available - amount);
+        var lost = new LinkedHashMap<>(losses);
+        lost.merge(product, amount, Math::addExact);
+        return new Equation(inputs, delivered, lost, assayNote);
+    }
+
+    private void requireClosed() {
+        if (!assayNote.isEmpty() || !losses.isEmpty()) {
+            throw new IllegalArgumentException("Cannot infer a route through losses or unassayed material");
+        }
+    }
+
     public Equation reverse() {
+        requireClosed();
         return new Equation(outputs, inputs);
     }
 
@@ -54,12 +113,12 @@ public record Equation(Map<Species, Integer> inputs, Map<Species, Integer> outpu
             }
         }
         if (ordered.size() != inputs.size()) throw new IllegalArgumentException("Incomplete input order");
-        return new Equation(ordered, outputs);
+        return new Equation(ordered, outputs, losses, assayNote);
     }
 
     public Equation times(int batches) {
         if (batches < 1) throw new IllegalArgumentException("Non-positive batch count");
-        return new Equation(scale(inputs, batches), scale(outputs, batches));
+        return new Equation(scale(inputs, batches), scale(outputs, batches), scale(losses, batches), assayNote);
     }
 
     private static Map<Species, Integer> scale(Map<Species, Integer> side, int batches) {
@@ -72,6 +131,7 @@ public record Equation(Map<Species, Integer> inputs, Map<Species, Integer> outpu
     public static Equation combine(Equation... steps) {
         var net = new LinkedHashMap<Species, Long>();
         for (var step : steps) {
+            step.requireClosed();
             step.inputs.forEach((s, q) -> net.merge(s, -(long) q, Math::addExact));
             step.outputs.forEach((s, q) -> net.merge(s, (long) q, Math::addExact));
         }
@@ -92,7 +152,8 @@ public record Equation(Map<Species, Integer> inputs, Map<Species, Integer> outpu
     public static Equation balance(List<Species> feeds, List<Species> products) {
         var all = new ArrayList<>(feeds);
         all.addAll(products);
-        if (feeds.isEmpty() || products.isEmpty() || all.stream().distinct().count() != all.size()) {
+        if (feeds.isEmpty() || products.isEmpty() || all.stream().anyMatch(Species::unassayed) ||
+                all.stream().distinct().count() != all.size()) {
             throw new IllegalArgumentException("Expected distinct reactants and products");
         }
         int columns = all.size();

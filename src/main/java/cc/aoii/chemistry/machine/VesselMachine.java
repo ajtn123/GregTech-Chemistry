@@ -5,6 +5,7 @@ import cc.aoii.chemistry.reaction.OperatingWindow.Cost;
 import cc.aoii.chemistry.reaction.OperatingWindow.Limit;
 import cc.aoii.chemistry.reaction.OperatingWindow.Point;
 import cc.aoii.chemistry.reaction.OperatingWindow.Rating;
+import cc.aoii.chemistry.reaction.ReactionCatalog.Equipment;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Route;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
@@ -20,16 +21,23 @@ import java.util.Locale;
 
 import static com.gregtechceu.gtceu.api.GTValues.V;
 
-public final class RetortMachine extends SimpleTieredMachine {
-    @SaveField private int kelvin = 1300;
+public final class VesselMachine extends SimpleTieredMachine {
+    private final Equipment equipment;
+    @SaveField private int kelvin;
     @SaveField private int kpa = 100;
 
-    RetortMachine(BlockEntityCreationInfo info, int tier) {
-        super(info, tier, new RetortLogic(), GTMachineUtils.defaultTankSizeFunction);
+    VesselMachine(BlockEntityCreationInfo info, int tier, Equipment equipment) {
+        super(info, tier, new VesselLogic(), GTMachineUtils.defaultTankSizeFunction);
+        this.equipment = equipment;
+        kelvin = equipment.controls().defaultKelvin();
+    }
+
+    Equipment equipment() {
+        return equipment;
     }
 
     Rating rating() {
-        return Retort.rating(tier);
+        return ProcessMachines.rating(equipment, tier);
     }
 
     public int kelvin() {
@@ -45,7 +53,7 @@ public final class RetortMachine extends SimpleTieredMachine {
     }
 
     public void setKpa(int value) {
-        configure(kelvin, Math.clamp(value, 100, rating().maxKpa()));
+        configure(kelvin, Math.clamp(value, rating().minKpa(), rating().maxKpa()));
     }
 
     private void configure(int temperature, int pressure) {
@@ -59,21 +67,22 @@ public final class RetortMachine extends SimpleTieredMachine {
 
     /** Returns the reason the next batch cannot run, independent of feed, output space and stored EU. */
     static Component obstruction(Route route, int tier, Point point) {
-        var rating = Retort.rating(tier);
+        var rating = ProcessMachines.rating(route.equipment(), tier);
         var limit = route.limit(V[tier], rating, point);
         if (limit == Limit.VOLTAGE) {
             return Component.translatable("gtceu.recipe_modifier.insufficient_voltage");
         }
         if (limit == Limit.NONE) return null;
-        return Component.translatable("gregtech_chemistry.retort." + limit.name().toLowerCase(Locale.ROOT))
-                .append(" ").append(RetortCondition.range(route.window(), rating));
+        return Component.translatable("gregtech_chemistry.vessel." + limit.name().toLowerCase(Locale.ROOT))
+                .append(" ").append(VesselCondition.range(route.window(), limit == Limit.INCOMPATIBLE ? null : rating));
     }
 
     @Override
     public GTRecipe doModifyRecipe(GTRecipe source) {
         for (var condition : source.conditions) {
-            if (!(condition instanceof RetortCondition program)) continue;
+            if (!(condition instanceof VesselCondition program)) continue;
             var route = program.route;
+            if (route.equipment() != equipment) return null;
             var point = new Point(kelvin, kpa);
             var reason = obstruction(route, tier, point);
             if (reason != null) {
@@ -85,8 +94,8 @@ public final class RetortMachine extends SimpleTieredMachine {
             var batch = source.copy();
             // GTRecipe.copy shares recipe data. Never write a vessel's settings into the global template.
             batch.data = source.data.copy();
-            batch.data.putInt("retort_kelvin", kelvin);
-            batch.data.putInt("retort_kpa", kpa);
+            batch.data.putInt("vessel_kelvin", kelvin);
+            batch.data.putInt("vessel_kpa", kpa);
             batch.duration = cost.ticks();
             EURecipeCapability.putEUContent(batch.tickInputs, new EnergyStack(cost.euPerTick()));
             return super.doModifyRecipe(batch);
@@ -94,7 +103,7 @@ public final class RetortMachine extends SimpleTieredMachine {
         return null;
     }
 
-    private static final class RetortLogic extends RecipeLogic {
+    private static final class VesselLogic extends RecipeLogic {
         @Override
         public void onMachineLoad() {
             super.onMachineLoad();
@@ -106,14 +115,15 @@ public final class RetortMachine extends SimpleTieredMachine {
         public void findAndHandleRecipe() {
             super.findAndHandleRecipe();
             if (lastFailedMatches == null) return;
-            var machine = (RetortMachine) getMachine();
+            var machine = (VesselMachine) getMachine();
             var point = new Point(machine.kelvin, machine.kpa);
             // A pressure or tier failure cannot clear on the next tick. Keep the diagnosis, but sleep
             // until a panel edit, recipe lock or inventory change wakes GT's normal subscription.
             lastFailedMatches.removeIf(recipe -> {
                 for (var condition : recipe.conditions) {
-                    if (condition instanceof RetortCondition c) {
-                        return c.route.limit(V[machine.getTier()], machine.rating(), point) != Limit.NONE;
+                    if (condition instanceof VesselCondition c) {
+                        return c.route.equipment() != machine.equipment ||
+                                c.route.limit(V[machine.getTier()], machine.rating(), point) != Limit.NONE;
                     }
                 }
                 return true;

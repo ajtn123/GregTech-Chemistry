@@ -2,6 +2,7 @@
 // Adapted for GT8 from GTOCore 4c4e354d (GregTech Odyssey contributors). See NOTICE.md.
 package cc.aoii.chemistry.recipe;
 
+import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
 import cc.aoii.chemistry.fluid.ChemicalPhases;
 import cc.aoii.chemistry.item.ChemicalForms;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
@@ -33,6 +34,7 @@ public final class ChemicalReactions {
     private ChemicalReactions() {}
 
     public static void register(RecipeBook book) {
+        ReactionRecipes.industrial(book, Group.CHEMICAL_REACTIONS);
         reactions(book);
         book.recipe(CHEMICAL_RECIPES, "sodium_fluoride_dust")
                 .inputItems(TagPrefix.dust, GTMaterials.Sodium)
@@ -1652,13 +1654,6 @@ public final class ChemicalReactions {
                 .outputFluids(BoronFluoride.getFluid(1000))
                 .EUt(125)
                 .duration(120)
-                .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "iodine_containing_slurry")
-                .inputFluids(GTMaterials.Chlorine, 1000)
-                .inputFluids(EnrichedPotassiumIodideSlurry, 1000)
-                .outputFluids(IodineContainingSlurry.getFluid(1000))
-                .EUt(120)
-                .duration(100)
                 .save(book.output());
         book.recipe(CHEMICAL_RECIPES, "deglycerated_soap")
                 .inputItems(TagPrefix.dust, GTMaterials.Salt)

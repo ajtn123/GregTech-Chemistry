@@ -11,6 +11,7 @@ final class InorganicSpecies {
     static final Species OXYGEN = gas("oxygen", "O");
     static final Species CHLORINE = gas("chlorine", "Cl");
     static final Species NITROGEN = gas("nitrogen", "N");
+    static final Species HELIUM = gas("helium", "He");
     static final Species SULFUR = dust("sulfur", 1, "S");
     static final Species SODIUM = dust("sodium", 1, "Na");
     static final Species CALCIUM = dust("calcium", 1, "Ca");
@@ -54,7 +55,7 @@ final class InorganicSpecies {
     static final Species DILUTED_SULFURIC = Species.solution("gtceu:diluted_sulfuric_acid", 3000,
             SULFURIC_ACID, SULFURIC_ACID, WATER);
 
-    private static Species dust(String id, int count, String formula) {
+    static Species dust(String id, int count, String formula) {
         return Species.of("gtceu:" + id, DUST, count, formula);
     }
 
@@ -62,7 +63,7 @@ final class InorganicSpecies {
         return Species.of("gtceu:" + id, GAS, 1000, formula);
     }
 
-    private static Species liquid(String id, String formula) {
+    static Species liquid(String id, String formula) {
         return Species.of("gtceu:" + id, LIQUID, 1000, formula);
     }
 }

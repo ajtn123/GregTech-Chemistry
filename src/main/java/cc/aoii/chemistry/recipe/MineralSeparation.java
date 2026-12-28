@@ -2,6 +2,7 @@
 // Adapted for GT8 from GTOCore 4c4e354d (GregTech Odyssey contributors). See NOTICE.md.
 package cc.aoii.chemistry.recipe;
 
+import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
 import cc.aoii.chemistry.item.ChemicalForms;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
@@ -24,58 +25,7 @@ public final class MineralSeparation {
     private MineralSeparation() {}
 
     public static void register(RecipeBook book) {
-        book.recipe(MIXER_RECIPES, "dirty_hexafluorosilicic_acid_output")
-                .inputItems(dust, Stone, 24)
-                .inputFluids(HydrofluoricAcid, 6000)
-                .outputFluids(DirtyHexafluorosilicicAcid.getFluid(3000))
-                .duration(40).EUt(VA[LV])
-                .save(book.output());
-        book.recipe(CENTRIFUGE_RECIPES, "stone_dust_residue_output")
-                .inputFluids(DirtyHexafluorosilicicAcid, 3000)
-                .outputFluids(DiluteHexafluorosilicicAcid.getFluid(3000))
-                .outputItems(dust, StoneDustResidue, 12)
-                .duration(40).EUt(VA[LV])
-                .save(book.output());
-        book.recipe(DISTILLATION_RECIPES, "dilute_hexafluorosilicic_acid")
-                .inputFluids(DiluteHexafluorosilicicAcid, 3000)
-                .outputFluids(Water.getFluid(2000))
-                .outputFluids(FluorosilicicAcid.getFluid(1000))
-                .duration(160).EUt(VA[MV])
-                .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "ammonium_fluoride_output")
-                .inputFluids(Water, 2000)
-                .inputFluids(Ammonia, 6000)
-                .inputFluids(FluorosilicicAcid, 1000)
-                .outputItems(dust, SiliconDioxide, 3)
-                .outputFluids(AmmoniumFluoride.getFluid(6000))
-                .duration(320).EUt(VA[HV])
-                .save(book.output());
-        book.recipe(CENTRIFUGE_RECIPES, "ammonium_bifluoride_output")
-                .inputFluids(AmmoniumFluoride, 2000)
-                .outputItems(dust, AmmoniumBifluoride, 8)
-                .outputFluids(Ammonia.getFluid(1000))
-                .duration(340).EUt(VA[MV])
-                .save(book.output());
-        book.recipe(MIXER_RECIPES, "ammonium_bifluoride_soluition_output")
-                .inputFluids(Water, 1000)
-                .inputItems(dust, AmmoniumBifluoride, 8)
-                .outputFluids(AmmoniumBifluorideSolution.getFluid(2000))
-                .duration(140).EUt(VA[LV])
-                .save(book.output());
-        book.recipe(CENTRIFUGE_RECIPES, "ammonium_bifluoride_solution")
-                .inputFluids(AmmoniumBifluorideSolution, 2000)
-                .outputFluids(Ammonia.getFluid(1000))
-                .outputFluids(HydrofluoricAcid.getFluid(2000))
-                .outputFluids(Water.getFluid(1000))
-                .duration(260).EUt(VA[MV])
-                .save(book.output());
-        book.recipe(MIXER_RECIPES, "sodium_hydroxide_solution_output")
-                .circuitMeta(2)
-                .inputItems(dust, SodiumHydroxide, 3)
-                .inputFluids(Water, 1000)
-                .outputFluids(SodiumHydroxideSolution.getFluid(1000))
-                .duration(60).EUt(VA[LV])
-                .save(book.output());
+        ReactionRecipes.industrial(book, Group.MINERAL_SEPARATION);
         book.recipe(MIXER_RECIPES, "neutralised_red_mud_output")
                 .inputFluids(RedMud, 1000)
                 .inputFluids(HydrochloricAcid, 4000)
@@ -139,12 +89,6 @@ public final class MineralSeparation {
                 .outputFluids(HydrogenPeroxide.getFluid(1000))
                 .outputFluids(Oxygen.getFluid(2000))
                 .duration(120).EUt(VA[HV])
-                .save(book.output());
-        book.recipe(DISTILLATION_RECIPES, "hydrofluoric_acid_output")
-                .inputFluids(DiluteHydrofluoricAcid, 2000)
-                .outputFluids(Water.getFluid(1000))
-                .outputFluids(HydrofluoricAcid.getFluid(1000))
-                .duration(80).EUt(200)
                 .save(book.output());
         var REACTION_FURNACE_RECIPES = book.machine(ChemicalProcess.REACTION_FURNACE);
         if (REACTION_FURNACE_RECIPES != null) {

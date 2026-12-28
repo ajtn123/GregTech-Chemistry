@@ -2,6 +2,7 @@
 // Adapted for GT8 from GTOCore 4c4e354d (GregTech Odyssey contributors). See NOTICE.md.
 package cc.aoii.chemistry.recipe;
 
+import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
 import cc.aoii.chemistry.fluid.ChemicalPhases;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
@@ -32,6 +33,7 @@ public final class Mixing {
     private Mixing() {}
 
     public static void register(RecipeBook book) {
+        ReactionRecipes.industrial(book, Group.MIXING);
         reactions(book);
         book.recipe(MIXER_RECIPES, "absolute_ethanol")
                 .inputFluids(Ethanol, 1000)
@@ -118,13 +120,6 @@ public final class Mixing {
                 .outputItems(TagPrefix.dust, SilicaAluminaGel)
                 .EUt(120)
                 .duration(60)
-                .save(book.output());
-        book.recipe(MIXER_RECIPES, "sodium_nitrate_solution")
-                .inputItems(TagPrefix.dust, SodiumNitrate, 5)
-                .inputFluids(GTMaterials.Water, 1000)
-                .outputFluids(SodiumNitrateSolution.getFluid(1000))
-                .EUt(120)
-                .duration(80)
                 .save(book.output());
         book.recipe(MIXER_RECIPES, "glucose_iron_solution")
                 .inputItems(TagPrefix.dust, Glucose, 24)
@@ -307,14 +302,6 @@ public final class Mixing {
                 .outputItems(TagPrefix.dust, TiAlChloride)
                 .EUt(120)
                 .duration(400)
-                .save(book.output());
-        book.recipe(MIXER_RECIPES, "aluminium_hydroxide_dust")
-                .inputItems(TagPrefix.dust, SodiumAluminate, 4)
-                .inputFluids(GTMaterials.Water, 3000)
-                .outputItems(TagPrefix.dust, AluminiumHydroxide, 7)
-                .outputFluids(SodiumHydroxideSolution.getFluid(1000))
-                .EUt(30)
-                .duration(120)
                 .save(book.output());
         book.recipe(MIXER_RECIPES, "coolant_liquid")
                 .inputItems(TagPrefix.dust, GTMaterials.Lazurite, 2)

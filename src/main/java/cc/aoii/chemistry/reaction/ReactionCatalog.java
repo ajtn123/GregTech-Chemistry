@@ -2,6 +2,7 @@
 package cc.aoii.chemistry.reaction;
 
 import cc.aoii.chemistry.reaction.OperatingWindow.Cost;
+import cc.aoii.chemistry.reaction.OperatingWindow.Rating;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -13,9 +14,61 @@ import java.util.Objects;
 
 /** Immutable, registry-independent definitions. Rebind to the current GT materials and recipe output on reload. */
 public final class ReactionCatalog {
+    /** The panel selects by a single inlet. Ratings start at LV, in consecutive tier order. */
+    public record Controls(Species.Form inlet, int defaultKelvin, List<Rating> tiers) {
+        public Controls {
+            Objects.requireNonNull(inlet);
+            tiers = List.copyOf(tiers);
+            var initial = new OperatingWindow.Point(defaultKelvin, 100);
+            if (tiers.isEmpty() || tiers.stream().anyMatch(tier -> !tier.accepts(initial))) {
+                throw new IllegalArgumentException("Default setting outside vessel rating");
+            }
+        }
+    }
+
     public enum Equipment {
         REACTOR, LARGE_REACTOR, MIXER, CENTRIFUGE, ELECTROLYZER, DISTILLATION, BLAST_FURNACE,
-        REACTION_FURNACE, GAS_COMPRESSOR, RETORT
+        REACTION_FURNACE, GAS_COMPRESSOR, FILTER_PRESS, VACUUM_FREEZER, DISTILLERY,
+        FLUID_HEATER, DEHYDRATOR, EVAPORATION_PLANT,
+        RETORT(new Controls(Species.Form.DUST, 1300, List.of(new Rating(1350, 300), new Rating(1600, 600)))),
+        EVAPORATOR(new Controls(Species.Form.LIQUID, 390, List.of(
+                new Rating(480, 60, 140), new Rating(620, 40, 160), new Rating(750, 30, 180))));
+
+        private final Controls controls;
+
+        Equipment() {
+            this(null);
+        }
+
+        Equipment(Controls controls) {
+            this.controls = controls;
+        }
+
+        public Controls controls() {
+            return Objects.requireNonNull(controls, "Equipment has no adjustable controls");
+        }
+
+        public boolean controlled() {
+            return controls != null;
+        }
+
+        public boolean compact() {
+            return controlled() || this == FILTER_PRESS;
+        }
+
+        private boolean requiresBook() {
+            return this == REACTION_FURNACE || this == GAS_COMPRESSOR || this == DEHYDRATOR || this == EVAPORATION_PLANT;
+        }
+    }
+
+    /** The recipe pass owns the namespace and pack gates, independently of the machine that runs the route. */
+    public enum Group {
+        BASE, GAS_COMPRESSION, ROASTING, BRINE, MINERAL_SEPARATION, DEHYDRATION, MIXING,
+        HEATING, COOLING, CHEMICAL_REACTIONS, CENTRIFUGATION, DISTILLATION;
+
+        public Route run(Equipment machine, String path, int ticks, int euPerTick) {
+            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, 0, null, this);
+        }
     }
 
     public enum Direction { FORWARD, REVERSE }
@@ -23,36 +76,44 @@ public final class ReactionCatalog {
 
     /** One approved use of an equation. The direction is a property of this program, never inferred at runtime. */
     public record Route(Equipment equipment, String path, Direction direction, Cost cost, int circuit,
-                        int coilKelvin, OperatingWindow window) {
+                        int coilKelvin, OperatingWindow window, Group group) {
         public Route {
             Objects.requireNonNull(equipment);
             Objects.requireNonNull(direction);
             Objects.requireNonNull(cost);
+            Objects.requireNonNull(group);
             if (!path.matches("[a-z0-9_./-]+") || circuit < 0 || circuit > 32 || coilKelvin < 0 ||
-                    (equipment == Equipment.RETORT) != (window != null) ||
+                    equipment.controlled() != (window != null) ||
+                    (equipment.compact() && group != Group.BASE) ||
+                    (equipment.requiresBook() && group == Group.BASE) ||
                     (equipment == Equipment.BLAST_FURNACE || equipment == Equipment.REACTION_FURNACE) != (coilKelvin > 0)) {
                 throw new IllegalArgumentException("Invalid equipment or operating requirements for " + path);
             }
         }
 
         public static Route run(Equipment machine, String path, int ticks, int euPerTick) {
-            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, 0, null);
+            return Group.BASE.run(machine, path, ticks, euPerTick);
         }
 
         public static Route heated(Equipment machine, String path, int ticks, int euPerTick, int kelvin) {
-            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, kelvin, null);
+            var group = machine == Equipment.REACTION_FURNACE ? Group.ROASTING : Group.BASE;
+            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, kelvin, null, group);
         }
 
         public static Route retort(String path, int ticks, int euPerTick, OperatingWindow conditions) {
-            return new Route(Equipment.RETORT, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, 0, conditions);
+            return controlled(Equipment.RETORT, path, ticks, euPerTick, conditions);
+        }
+
+        public static Route controlled(Equipment machine, String path, int ticks, int euPerTick, OperatingWindow window) {
+            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, 0, window, Group.BASE);
         }
 
         public Route reversed() {
-            return new Route(equipment, path, Direction.REVERSE, cost, circuit, coilKelvin, window);
+            return new Route(equipment, path, Direction.REVERSE, cost, circuit, coilKelvin, window, group);
         }
 
         public Route circuit(int number) {
-            return new Route(equipment, path, direction, cost, number, coilKelvin, window);
+            return new Route(equipment, path, direction, cost, number, coilKelvin, window, group);
         }
 
         /** A slower setting lowers the power bill but cannot unlock a higher-tier program. */
@@ -62,8 +123,29 @@ public final class ReactionCatalog {
         }
     }
 
+    /** One native single-block cut normalized to the feed volume of its parent tower. */
+    public record DistilleryCut(int circuit, Species fluid, Equation batch) {}
+
     /** The equation is already oriented for this route. Applying the reverse flag twice would duplicate work. */
-    public record Plan(String reaction, Method method, Equation equation, Route route) {}
+    public record Plan(String reaction, Method method, Equation equation, Route route) {
+        /**
+         * GT8 assigns circuit numbers in fluid output order, keeps the solid, and scales the batch down.
+         * Account for every other fraction here without registering a second set of distillery recipes.
+         */
+        public List<DistilleryCut> distilleryCuts() {
+            if (route.equipment != Equipment.DISTILLATION) return List.of();
+            var fluids = equation.outputs().keySet().stream().filter(s -> s.form() != Species.Form.DUST).toList();
+            var cuts = new ArrayList<DistilleryCut>(fluids.size());
+            for (var selected : fluids) {
+                var batch = equation;
+                for (var other : fluids) {
+                    if (!other.equals(selected)) batch = batch.discard(other, equation.outputs().get(other));
+                }
+                cuts.add(new DistilleryCut(cuts.size() + 1, selected, batch));
+            }
+            return List.copyOf(cuts);
+        }
+    }
 
     public static final class Builder {
         private final Map<String, List<Plan>> definitions = new LinkedHashMap<>();
@@ -74,6 +156,9 @@ public final class ReactionCatalog {
             }
             Objects.requireNonNull(method);
             Objects.requireNonNull(forward);
+            if (method != Method.HANDWRITTEN && !forward.assayNote().isEmpty()) {
+                throw new IllegalArgumentException("Unassayed process must be handwritten " + id);
+            }
             List<Plan> plans = new ArrayList<>();
             for (Route route : routes) {
                 Equation oriented = route.direction == Direction.FORWARD ? forward : forward.reverse();
@@ -89,6 +174,8 @@ public final class ReactionCatalog {
 
     private final Map<Equipment, Map<String, Plan>> routes = new EnumMap<>(Equipment.class);
     private final Map<Equipment, List<Plan>> byEquipment = new EnumMap<>(Equipment.class);
+    private final Map<Group, List<Plan>> byGroup = new EnumMap<>(Group.class);
+
     private record Binding(String materialId, Species.Form form) {
         Binding(Species species) {
             this(species.id(), species.form());
@@ -103,11 +190,12 @@ public final class ReactionCatalog {
         Map<Binding, Species> species = new HashMap<>();
         for (var plan : plans) {
             var route = plan.route;
+            byGroup.computeIfAbsent(route.group, ignored -> new ArrayList<>()).add(plan);
             var machine = routes.computeIfAbsent(route.equipment, ignored -> new LinkedHashMap<>());
             if (machine.putIfAbsent(route.path, plan) != null) {
                 throw new IllegalArgumentException("Duplicate route " + route.equipment + "/" + route.path);
             }
-            for (var side : List.of(plan.equation.inputs(), plan.equation.outputs())) {
+            for (var side : List.of(plan.equation.inputs(), plan.equation.outputs(), plan.equation.losses())) {
                 for (var material : side.keySet()) {
                     var key = new Binding(material);
                     if (!species.computeIfAbsent(key, ignored -> material).equals(material)) {
@@ -127,6 +215,7 @@ public final class ReactionCatalog {
             }
         }
         byInput.replaceAll((key, values) -> List.copyOf(values));
+        byGroup.replaceAll((key, values) -> List.copyOf(values));
     }
 
     public List<Plan> plans() {
@@ -135,6 +224,10 @@ public final class ReactionCatalog {
 
     public List<Plan> routes(Equipment machine) {
         return byEquipment.getOrDefault(machine, List.of());
+    }
+
+    public List<Plan> group(Group group) {
+        return byGroup.getOrDefault(group, List.of());
     }
 
     public Plan find(Equipment machine, String path) {

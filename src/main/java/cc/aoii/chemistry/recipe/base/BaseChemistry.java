@@ -3,7 +3,6 @@
 package cc.aoii.chemistry.recipe.base;
 
 import cc.aoii.chemistry.recipe.ReactionRecipes;
-import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Items;
@@ -46,47 +45,11 @@ public final class BaseChemistry {
     }
 
     private static void commonProcesses(RecipeOutput provider) {
-        FLUID_HEATER_RECIPES.recipeBuilder("ethenone")
-                .circuitMeta(1)
-                .inputFluids(Acetone.getFluid(100))
-                .outputFluids(Ethenone.getFluid(100))
-                .duration(16).EUt(VA[LV]).save(provider);
-
         FLUID_HEATER_RECIPES.recipeBuilder("acetone")
                 .circuitMeta(1)
                 .inputFluids(DissolvedCalciumAcetate.getFluid(200))
                 .outputFluids(Acetone.getFluid(200))
                 .duration(16).EUt(VA[LV]).save(provider);
-
-        VACUUM_RECIPES.recipeBuilder("ice")
-                .inputFluids(Water.getFluid(1000))
-                .outputFluids(Ice.getFluid(1000))
-                .duration(50).EUt(VA[LV]).save(provider);
-
-        VACUUM_RECIPES.recipeBuilder("liquid_air")
-                .inputFluids(Air.getFluid(4000))
-                .outputFluids(LiquidAir.getFluid(4000))
-                .duration(80).EUt(VA[HV]).save(provider);
-
-        VACUUM_RECIPES.recipeBuilder("liquid_nether_air")
-                .inputFluids(NetherAir.getFluid(4000))
-                .outputFluids(LiquidNetherAir.getFluid(4000))
-                .duration(80).EUt(VA[EV]).save(provider);
-
-        VACUUM_RECIPES.recipeBuilder("liquid_ender_air")
-                .inputFluids(EnderAir.getFluid(4000))
-                .outputFluids(LiquidEnderAir.getFluid(4000))
-                .duration(80).EUt(VA[IV]).save(provider);
-
-        VACUUM_RECIPES.recipeBuilder("liquid_oxygen")
-                .inputFluids(Oxygen.getFluid(1000))
-                .outputFluids(Oxygen.getFluid(FluidStorageKeys.LIQUID, 1000))
-                .duration(240).EUt(VA[EV]).save(provider);
-
-        VACUUM_RECIPES.recipeBuilder("liquid_helium")
-                .inputFluids(Helium.getFluid(1000))
-                .outputFluids(Helium.getFluid(FluidStorageKeys.LIQUID, 1000))
-                .duration(240).EUt(VA[EV]).save(provider);
 
         BLAST_RECIPES.recipeBuilder("nickel_zinc_ferrite")
                 .inputItems(dust, FerriteMixture)

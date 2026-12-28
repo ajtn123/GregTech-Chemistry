@@ -2,6 +2,7 @@
 // Adapted for GT8 from GTOCore 4c4e354d (GregTech Odyssey contributors). See NOTICE.md.
 package cc.aoii.chemistry.recipe;
 
+import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
@@ -27,18 +28,12 @@ public final class Centrifugation {
     private Centrifugation() {}
 
     public static void register(RecipeBook book) {
+        ReactionRecipes.industrial(book, Group.CENTRIFUGATION);
         reactions(book);
         book.recipe(CENTRIFUGE_RECIPES, "superheavyradox")
                 .inputFluids(SuperHeavyRadox, 1000)
                 .outputFluids(HeavyRadox.getFluid(2000))
                 .EUt(1966080)
-                .duration(200)
-                .save(book.output());
-        book.recipe(CENTRIFUGE_RECIPES, "iodine_dust")
-                .inputFluids(IodineContainingSlurry, 1000)
-                .outputItems(dust, GTMaterials.Iodine)
-                .outputItems(dust, GTMaterials.RockSalt, 2)
-                .EUt(120)
                 .duration(200)
                 .save(book.output());
         book.recipe(CENTRIFUGE_RECIPES, "actinium_radium_nitrate_solution")

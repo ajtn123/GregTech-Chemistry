@@ -5,9 +5,11 @@ import cc.aoii.chemistry.reaction.OperatingWindow.Point;
 import cc.aoii.chemistry.reaction.OperatingWindow.Rating;
 import org.junit.jupiter.api.Test;
 
-import static cc.aoii.chemistry.reaction.InorganicReactions.CATALOG;
+import java.util.List;
+
+import static cc.aoii.chemistry.reaction.Reactions.CATALOG;
 import static cc.aoii.chemistry.reaction.OperatingWindow.Limit.*;
-import static cc.aoii.chemistry.reaction.ReactionCatalog.Equipment.RETORT;
+import static cc.aoii.chemistry.reaction.ReactionCatalog.Equipment.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class OperatingWindowTest {
@@ -25,7 +27,7 @@ class OperatingWindowTest {
         assertEquals(HOT, reverse.window().limit(RATING, hot));
         assertEquals(HIGH_PRESSURE, forward.window().limit(RATING, new Point(1255, 201)));
         assertEquals(LOW_PRESSURE, reverse.window().limit(RATING, new Point(500, 199)));
-        assertEquals(VESSEL, forward.window().limit(new Rating(1200, 300), hot));
+        assertEquals(INCOMPATIBLE, forward.window().limit(new Rating(1200, 300), hot));
         assertThrows(IllegalArgumentException.class, () -> forward.window().cost(RATING, cold, forward.cost()));
     }
 
@@ -50,6 +52,66 @@ class OperatingWindowTest {
         assertEquals(60, soda.window().cost(RATING, slow, soda.cost()).euPerTick());
         assertEquals(VOLTAGE, soda.limit(64, RATING, slow));
         assertEquals(NONE, soda.limit(128, RATING, slow));
+    }
+
+    @Test
+    void everyCompactProgramHasAnUnambiguousInletAndFitsItsMachine() {
+        for (var plan : CATALOG.plans()) {
+            var route = plan.route();
+            var machine = route.equipment();
+            if (!machine.compact()) continue;
+            assertEquals(ReactionCatalog.Group.BASE, route.group());
+            var inputs = plan.equation().inputs();
+            var outputs = plan.equation().outputs();
+            assertTrue(inputs.keySet().stream().filter(s -> s.form() == Species.Form.DUST).count()
+                    <= (machine == RETORT ? 1 : 0));
+            assertTrue(inputs.keySet().stream().filter(s -> s.form() != Species.Form.DUST).count() <= 1);
+            assertTrue(outputs.keySet().stream().filter(s -> s.form() == Species.Form.DUST).count() <= 1);
+            assertTrue(outputs.keySet().stream().filter(s -> s.form() != Species.Form.DUST).count()
+                    <= (machine == FILTER_PRESS ? 1 : 2));
+            var form = machine.controlled() ? machine.controls().inlet() : Species.Form.LIQUID;
+            var inlet = inputs.keySet().stream().filter(s -> s.form() == form).findFirst().orElseThrow();
+            assertEquals(List.of(plan), CATALOG.candidates(inlet.id(), form).stream()
+                    .filter(p -> p.route().equipment() == machine).toList());
+            int tier = route.cost().euPerTick() <= 32 ? 0 : route.cost().euPerTick() <= 128 ? 1 : 2;
+            int capacity = 8000 + 4000 * tier;
+            for (var side : List.of(inputs, outputs)) {
+                side.forEach((s, amount) -> assertTrue(amount <= (s.form() == Species.Form.DUST ? 64 : capacity)));
+            }
+            if (!machine.controlled()) {
+                assertTrue(tier <= 1);
+                continue;
+            }
+            var limits = machine.controls().tiers().get(tier);
+            var w = route.window();
+            var point = new Point(w.minKelvin(), Math.max(w.minKpa(), limits.minKpa()));
+            assertEquals(NONE, route.limit(32L << (2 * tier), limits, point), route.path());
+            assertTrue(w.cost(limits, point, route.cost()).euPerTick() <= route.cost().euPerTick());
+        }
+    }
+
+    @Test
+    void reducedPressureSpeedsEvaporationButDoesNotUnlockHotterRoutes() {
+        var controls = EVAPORATOR.controls();
+        var lv = controls.tiers().getFirst();
+        var salt = CATALOG.find(EVAPORATOR, "salt_crystals").route();
+        assertEquals(NONE, salt.limit(32, lv, new Point(controls.defaultKelvin(), 100)));
+        assertEquals(INCOMPATIBLE, salt.limit(32, lv, new Point(390, 59)));
+        var fastest = salt.window().cost(lv, new Point(450, 60), salt.cost());
+        var slow = salt.window().cost(lv, new Point(450, 140), salt.cost());
+        assertEquals(salt.cost(), fastest);
+        assertTrue(slow.ticks() > fastest.ticks() && slow.euPerTick() < fastest.euPerTick());
+        var boron = CATALOG.find(EVAPORATOR, "boron_trioxide").route();
+        var mv = controls.tiers().get(1);
+        var minimum = new Point(570, 100);
+        assertEquals(VOLTAGE, boron.limit(128, mv, minimum));
+        assertEquals(HIGH_PRESSURE, boron.limit(512, controls.tiers().getLast(), new Point(570, 101)));
+        assertEquals(NONE, boron.limit(512, controls.tiers().getLast(), minimum));
+        assertThrows(IllegalArgumentException.class, () -> new Rating(620, 0, 160));
+        assertThrows(IllegalArgumentException.class, () -> new Rating(620, 110, 160));
+        assertThrows(IllegalArgumentException.class, () -> ReactionCatalog.Route.run(DEHYDRATOR, "dry", 1, 1));
+        assertThrows(IllegalArgumentException.class,
+                () -> ReactionCatalog.Group.BRINE.run(FILTER_PRESS, "press", 1, 1));
     }
 
     @Test

@@ -67,6 +67,70 @@ class EquationTest {
     }
 
     @Test
+    void fractionalBucketsAreExactButDustNeedsWholeFormulaUnits() {
+        var small = new Equation(Map.of(WATER, 5), Map.of(DISTILLED_WATER, 5));
+        assertEquals(balance(of(WATER), of(DISTILLED_WATER)), small.times(200));
+        assertThrows(IllegalArgumentException.class, () -> new Equation(Map.of(WATER, 5), Map.of(DISTILLED_WATER, 6)));
+        assertThrows(IllegalArgumentException.class, () -> new Equation(
+                Map.of(SALT, 1, WATER, 500), Map.of(SALT_WATER, 500)));
+        var dense = WATER.grade("test:condensed", LIQUID, 125);
+        var vapor = WATER.grade("test:vapor", GAS, 2000);
+        var cooling = new Equation(Map.of(vapor, 16), Map.of(dense, 1));
+        assertEquals(balance(of(vapor), of(dense)), cooling.times(125));
+        assertThrows(IllegalArgumentException.class, () -> new Equation(Map.of(vapor, 15), Map.of(dense, 1)));
+    }
+
+    @Test
+    void lossesAreBalancedAndCanNeverBeReversedOrRecoveredByCancellation() {
+        var fresh = balance(of(WATER), of(DISTILLED_WATER));
+        var partial = fresh.discard(DISTILLED_WATER, 10).discard(DISTILLED_WATER, 15);
+        assertEquals(Map.of(DISTILLED_WATER, 975), partial.outputs());
+        assertEquals(Map.of(DISTILLED_WATER, 50), partial.times(2).losses());
+        assertThrows(UnsupportedOperationException.class, partial.losses()::clear);
+        assertThrows(IllegalArgumentException.class, partial::reverse);
+        assertThrows(IllegalArgumentException.class, () -> Equation.combine(partial, fresh));
+        assertThrows(IllegalArgumentException.class, () -> partial.discard(DISTILLED_WATER, 976));
+        assertThrows(IllegalArgumentException.class, () -> partial.discard(WATER, 1));
+        assertThrows(IllegalArgumentException.class, () -> partial.discard(DISTILLED_WATER, 0));
+        assertThrows(IllegalArgumentException.class, () -> new Equation(
+                fresh.inputs(), partial.outputs(), Map.of(DISTILLED_WATER, 26), ""));
+        assertThrows(IllegalArgumentException.class, () -> Species.amounts(WATER.amount(1), WATER.amount(2)));
+    }
+
+    @Test
+    void unassayedStreamsRequireAnExplicitOneWayHandwrittenSplit() {
+        var feed = Species.stream("test:brine", LIQUID);
+        var input = Map.of(feed, 2000);
+        var product = Map.of(SALT, 2, WATER, 1000);
+        var split = Equation.declared("variable salt content", input, product);
+        assertEquals(input, split.inputs());
+        assertEquals("variable salt content", split.times(2).assayNote());
+        assertThrows(IllegalArgumentException.class, () -> new Equation(input, product));
+        assertThrows(IllegalArgumentException.class, () -> Equation.declared(" ", input, product));
+        assertThrows(IllegalArgumentException.class, () -> Equation.declared("skip", Map.of(WATER, 1000), product));
+        assertThrows(IllegalArgumentException.class, () -> new Equation(Map.of(WATER, 5), Map.of(DISTILLED_WATER, 5),
+                Map.of(), " "));
+        assertThrows(IllegalArgumentException.class, () -> new Equation(
+                Map.of(WATER, 1000), Map.of(DISTILLED_WATER, 900), Map.of(feed, 100), ""));
+        assertThrows(IllegalArgumentException.class, () -> balance(of(feed), of(WATER)));
+        assertThrows(IllegalArgumentException.class, () -> Species.solution("test:unknown", 1000, feed, WATER));
+        assertThrows(IllegalArgumentException.class, () -> feed.grade("test:pure", LIQUID, 1000));
+        assertThrows(IllegalArgumentException.class, () -> split.discard(WATER, 100));
+        assertThrows(IllegalArgumentException.class, split::reverse);
+        assertThrows(IllegalArgumentException.class, () -> Equation.combine(split));
+        var catalog = new ReactionCatalog.Builder();
+        var route = ReactionCatalog.Route.run(ReactionCatalog.Equipment.CENTRIFUGE, "brine", 40, 16);
+        assertThrows(IllegalArgumentException.class,
+                () -> catalog.add("brine", ReactionCatalog.Method.RULE, split, route));
+        assertThrows(IllegalArgumentException.class,
+                () -> catalog.add("brine", ReactionCatalog.Method.PARAMETERIZED, split, route));
+        assertThrows(IllegalArgumentException.class,
+                () -> catalog.add("brine", ReactionCatalog.Method.HANDWRITTEN, split, route.reversed()));
+        catalog.add("brine", ReactionCatalog.Method.HANDWRITTEN, split, route);
+        assertEquals(split, catalog.build().plans().getFirst().equation());
+    }
+
+    @Test
     void explicitEquationsAreImmutableAndCannotOverflowOrLoseHatches() {
         var materials = new LinkedHashMap<Species, Integer>();
         materials.put(SALT, 2);

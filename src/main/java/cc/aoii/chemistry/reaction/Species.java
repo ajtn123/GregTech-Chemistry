@@ -10,10 +10,14 @@ import java.util.regex.Pattern;
  * Each binding maps one formula unit to GT quantities. NaCl and NH4Cl each use two dust per unit,
  * while CO2 uses 1,000 mB. The material ID and form keep grades and crystal structures separate.
  */
-public record Species(String id, Form form, int units, Map<String, Integer> atoms, int charge) {
+public record Species(String id, Form form, int units, Map<String, Integer> atoms, int charge, boolean unassayed) {
     public enum Form { DUST, LIQUID, GAS }
 
     private static final Pattern ELEMENT = Pattern.compile("([A-Z][a-z]?)([1-9][0-9]*)?");
+
+    public Species(String id, Form form, int units, Map<String, Integer> atoms, int charge) {
+        this(id, form, units, atoms, charge, false);
+    }
 
     public Species {
         if (!id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+") || units < 1) {
@@ -21,12 +25,19 @@ public record Species(String id, Form form, int units, Map<String, Integer> atom
         }
         Objects.requireNonNull(form);
         atoms = Map.copyOf(atoms);
-        if (atoms.isEmpty()) throw new IllegalArgumentException("Missing composition of " + id);
+        if (unassayed ? !atoms.isEmpty() || charge != 0 || units != 1 : atoms.isEmpty()) {
+            throw new IllegalArgumentException("Invalid assay for " + id);
+        }
         atoms.forEach((element, count) -> {
             if (!element.matches("[A-Z][a-z]?") || count < 1) {
                 throw new IllegalArgumentException("Invalid composition of " + id);
             }
         });
+    }
+
+    /** Ore residues and industrial streams with an unspecified assay need a declared, one-way split. */
+    public static Species stream(String id, Form form) {
+        return new Species(id, form, 1, Map.of(), 0, true);
     }
 
     /** Flat formulas only. Combine repeated atoms in expressions such as NaHCO3 and CH3COOH. */
@@ -50,6 +61,7 @@ public record Species(String id, Form form, int units, Map<String, Integer> atom
         var atoms = new LinkedHashMap<String, Integer>();
         int charge = 0;
         for (var component : components) {
+            if (component.unassayed) throw new IllegalArgumentException("Unknown solute " + component.id);
             component.atoms.forEach((atom, count) -> atoms.merge(atom, count, Math::addExact));
             charge = Math.addExact(charge, component.charge);
         }
@@ -58,10 +70,28 @@ public record Species(String id, Form form, int units, Map<String, Integer> atom
     }
 
     public Species grade(String material, Form state, int amount) {
+        if (unassayed) throw new IllegalArgumentException("No formula for " + id);
         return new Species(material, state, amount, atoms, charge);
     }
 
     public Species ion(int charge) {
         return new Species(id, form, units, atoms, charge);
+    }
+
+    public Portion amount(int amount) {
+        return new Portion(this, amount);
+    }
+
+    public record Portion(Species species, int amount) {}
+
+    /** Keep GT slot order stable, including the numbered cuts of a distillation tower. */
+    public static Map<Species, Integer> amounts(Portion... portions) {
+        var amounts = new LinkedHashMap<Species, Integer>();
+        for (var portion : portions) {
+            if (amounts.putIfAbsent(portion.species, portion.amount) != null) {
+                throw new IllegalArgumentException("Duplicate stream " + portion.species.id);
+            }
+        }
+        return amounts;
     }
 }

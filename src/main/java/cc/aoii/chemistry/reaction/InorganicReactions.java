@@ -18,13 +18,10 @@ import static cc.aoii.chemistry.reaction.ReactionCatalog.Route.*;
 import static java.util.List.of;
 
 /** Explicitly approved relationships. No automatic expansion across unrelated minerals or purity grades. */
-public final class InorganicReactions {
-    public static final ReactionCatalog CATALOG = create();
-
+final class InorganicReactions {
     private InorganicReactions() {}
 
-    static ReactionCatalog create() {
-        var catalog = new Builder();
+    static void register(Builder catalog) {
         var lime = carbonate(catalog, CALCITE, QUICKLIME, 200, 1, 1050);
         carbonate(catalog, MAGNESITE, MAGNESIA, 240, 0, 1255,
                 heated(REACTION_FURNACE, "carbon_dioxide", 240, 30, 1255));
@@ -32,7 +29,6 @@ public final class InorganicReactions {
         salts(catalog);
         acids(catalog);
         compression(catalog);
-        return catalog.build();
     }
 
     private static Equation carbonate(Builder catalog, Species carbonate, Species oxide, int ticks, int circuit,
@@ -150,7 +146,7 @@ public final class InorganicReactions {
     private static void compression(Builder catalog) {
         compress(catalog, NITROGEN, 600, 30, 1000, 1);
         compress(catalog, HYDROGEN, 400, 480, 1000, 1);
-        for (var gas : of(gas("helium", "He"), gas("neon", "Ne"), gas("argon", "Ar"), gas("krypton", "Kr"))) {
+        for (var gas : of(HELIUM, gas("neon", "Ne"), gas("argon", "Ar"), gas("krypton", "Kr"))) {
             compress(catalog, gas, 600, 222, 1000, 1);
         }
         compress(catalog, OXYGEN, 400, 120, 1000, 1);
@@ -159,9 +155,13 @@ public final class InorganicReactions {
 
     private static void compress(Builder catalog, Species gas, int ticks, int power, int volume, int batches) {
         String path = "high_pressure_" + name(gas);
-        var compressed = gas.grade("gregtech_chemistry:" + path, Species.Form.GAS, volume);
+        var compressed = pressureGrade(gas, volume);
         catalog.add("compression/" + name(gas), PARAMETERIZED, balance(of(gas), of(compressed)).times(batches),
-                run(GAS_COMPRESSOR, path, ticks, power));
+                ReactionCatalog.Group.GAS_COMPRESSION.run(GAS_COMPRESSOR, path, ticks, power));
+    }
+
+    static Species pressureGrade(Species gas, int volume) {
+        return gas.grade("gregtech_chemistry:high_pressure_" + name(gas), Species.Form.GAS, volume);
     }
 
     private static String name(Species species) {

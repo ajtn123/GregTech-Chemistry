@@ -1,0 +1,6 @@
+{
+  "parent": "gregtech_chemistry:block/machine/lv_evaporator",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/lv/side"
+  }
+}

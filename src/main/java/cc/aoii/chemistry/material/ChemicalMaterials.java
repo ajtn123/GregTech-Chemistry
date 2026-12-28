@@ -46,6 +46,7 @@ public final class ChemicalMaterials {
         InorganicCompounds.register();
         OrganicCompounds.register();
         Polymers.register();
+        ProcessSlurries.register();
         RareEarths.register();
         Refining.register();
         Solutions.register();

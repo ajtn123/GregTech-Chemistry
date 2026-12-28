@@ -11,7 +11,8 @@ Install the same build on the client and server. The mod ID is `gregtech_chemist
   restores that recipe pass automatically. Existing worlds have no migration path.
 - **GT8 with Chemistry** loads the reaction catalog, 19 base recipe groups and common processes.
   A process plant, heated reactor and electrochemical cell provide 19 processing modes.
-  Chemistry registers the casings, glass, components and four catalyst and membrane hatches.
+  Chemistry also registers Retorts, Compact Evaporators, Filter Presses, casings, glass, components
+  and four catalyst and membrane hatches.
 - **With [GTOCEuM Core](https://github.com/ajtn123/GTOCEuM)**, the pack selects specialized controllers
   in place of those three machines. Chemistry defines the layouts, process choices and port rules for
   50 plants. Core supplies its machine IDs, external structure files, UI, research, ingredients and
@@ -34,6 +35,7 @@ the same direction even if another feed arrives. Each direction consumes power.
 | Feed | Output | Temperature | Absolute pressure | First tier |
 | --- | --- | --- | --- | --- |
 | 5 calcite dust | 2 quicklime dust + 1,000 mB CO₂ | 1,050–1,600 K | 100–200 kPa | LV |
+| 5 calcium carbonate dust | 2 quicklime dust + 1,000 mB CO₂ | 1,050–1,600 K | 100–200 kPa | LV |
 | 5 magnesite dust | 2 magnesia dust + 1,000 mB CO₂ | 1,255–1,600 K | 100–200 kPa | LV |
 | 2 quicklime dust + 1,000 mB CO₂ | 5 calcite dust | 350–650 K | 200–600 kPa | LV |
 | 2 magnesia dust + 1,000 mB CO₂ | 5 magnesite dust | 350–650 K | 200–600 kPa | LV |
@@ -48,6 +50,68 @@ Changes apply to the next batch. Adding cold feed or accumulating gas in an outp
 the settings alone. There is no equilibrium simulation. The original reactor and electrolyzer
 options remain available while the new routes are being tested.
 
+## Recovering water and crystals
+
+Build an **LV Compact Evaporator** and an **LV Filter Press**. Leave room for two separate
+fluid outputs on the Evaporator. Its starting settings of **390 K and 100 kPa** work for salt.
+
+1. Feed the Evaporator 2,000 mB of salt water. Collect 1,000 mB of distilled water and pipe
+   the other 1,000 mB, the salt crystal slurry, into the press.
+2. Take two salt dust from the press. Pipe its 1,000 mB of salt water back to the Evaporator.
+3. Supply 1,000 mB of fresh salt water for each subsequent batch. The returned liquid already
+   contains the rest of the salt and water needed to start again.
+
+Sodium nitrate works the same way with an MV Evaporator and an LV press. Each cycle gives five
+sodium nitrate dust. The other Evaporator programs deliver dry solids and distilled water directly.
+The existing Dehydrator can dry salt water, caustic solution, boric acid and phthalic acid faster
+at the cost of losing the water.
+
+| Evaporator feed in mB | First tier | Temperature | Absolute pressure | Product | Distilled water |
+| --- | --- | --- | --- | --- | ---: |
+| 2,000 salt water | LV | 365–450 K | 60–140 kPa | 1,000 mB salt crystal slurry | 1,000 mB |
+| 1,000 sodium hydroxide solution | LV | 385–475 K | 60–140 kPa | 3 sodium hydroxide dust | 1,000 mB |
+| 2,000 sodium nitrate solution | MV | 360–430 K | 60–140 kPa | 1,000 mB sodium nitrate crystal slurry | 1,000 mB |
+| 2,000 ammonium bifluoride solution | MV | 340–410 K | 40–100 kPa | 8 ammonium bifluoride dust | 1,000 mB |
+| 2,000 boric acid | HV | 570–730 K | 30–100 kPa | 5 boron trioxide dust | 3,000 mB |
+| 1,000 phthalic acid | HV | 480–650 K | 30–100 kPa | 15 phthalic anhydride dust | 1,000 mB |
+
+Higher temperatures and lower pressures speed up evaporation and increase EU/t. Each temperature
+dial goes down to 293 K. LV reaches 480 K at 60–140 kPa, MV reaches 620 K at
+40–160 kPa and HV reaches 750 K at 30–180 kPa. The condenser is built in. Changing a setting
+affects the next batch. Both machines stop when their outputs are full.
+
+Use a hull, two cables and a circuit of the matching tier for either machine. Add a pump,
+heating coil, normal pipe and two glass blocks for the Evaporator. The press uses a piston
+and two iron bars. LV and MV presses share the same recipes. The Evaporator uses GT8's
+distillery artwork and the press uses the extractor artwork.
+
+## Precipitation and filtration
+
+Set a Mixer to **circuit 8**. Combine six soda ash dust and 2,000 mB of water with one
+of the calcium sources below. Feed the resulting 2,000 mB of slurry to a Filter Press.
+
+| Calcium source | Mixer tier | Solid | Returned liquid |
+| --- | --- | --- | --- |
+| 3 calcium chloride dust | LV | 5 calcium carbonate dust | 2,000 mB salt water |
+| 3 calcium hydroxide dust | MV | 5 calcium carbonate dust | 2,000 mB sodium hydroxide solution |
+
+The solid is ordinary industrial calcium carbonate. Heat it in the Retort to recover quicklime
+and CO₂. Hydrate the quicklime in a Chemical Reactor to recycle the calcium in the second line.
+The press can also separate 3,000 mB of dirty hexafluorosilicic acid into 12 stone residue dust
+and 3,000 mB of dilute acid. The centrifuge remains available for the same separation.
+
+## Cooling and distillation
+
+Compress hydrogen, nitrogen and oxygen before liquefying them in a Vacuum Freezer. Use the
+Process Plant's gas compressor mode with Chemistry alone or the pack's Gas Compressor with Core.
+Helium still takes the ordinary gas. Each of these routes returns 1,000 mB of liquid for 1,000 mB
+of feed. Ammonia takes 8,000 mB of gas per 1,000 mB of liquid.
+
+The Distillation Tower collects all listed fractions. A Distillery's circuit picks one fluid
+in the tower's output order and keeps eligible solids. The other fractions are lost. For example,
+the calcium acetate tower recovers quicklime, acetone, CO₂ and water. Circuits 1, 2 and 3 on the
+Distillery recover acetone, CO₂ or water respectively alongside a proportional share of quicklime.
+
 ## Working on Chemistry
 
 | Change | Source |
@@ -58,7 +122,8 @@ options remain available while the new routes are being tested.
 | GT8 base chemistry | [recipe/base](src/main/java/cc/aoii/chemistry/recipe/base) |
 | Formula units, named solutions, balances, equipment options and operating ranges | [reaction](src/main/java/cc/aoii/chemistry/reaction) |
 | GT recipe output for the catalog | [ReactionRecipes](src/main/java/cc/aoii/chemistry/recipe/ReactionRecipes.java) |
-| Retort registration, controls and batch admission | [Retort](src/main/java/cc/aoii/chemistry/machine/Retort.java), [RetortPanel](src/main/java/cc/aoii/chemistry/machine/RetortPanel.java) and [RetortMachine](src/main/java/cc/aoii/chemistry/machine/RetortMachine.java) |
+| Compact equipment, controls and batch admission | [ProcessMachines](src/main/java/cc/aoii/chemistry/machine/ProcessMachines.java), [VesselPanel](src/main/java/cc/aoii/chemistry/machine/VesselPanel.java) and [VesselMachine](src/main/java/cc/aoii/chemistry/machine/VesselMachine.java) |
+| Slurry materials and formulas | [ProcessSlurries](src/main/java/cc/aoii/chemistry/material/ProcessSlurries.java) |
 | Processing limits, shared reactions, fuels and machine selection | [recipe](src/main/java/cc/aoii/chemistry/recipe) |
 | Casings, glass, parts, water treatment, wear and cracking | [machine](src/main/java/cc/aoii/chemistry/machine) |
 | Multiblock layouts, extensions and port rules | [machine/structure](src/main/java/cc/aoii/chemistry/machine/structure) |
@@ -73,25 +138,27 @@ The generator pass supplies current fuel values for oxidation recipes on each re
 
 ### Adding a reaction
 
-1. Define a binding in [InorganicSpecies](src/main/java/cc/aoii/chemistry/reaction/InorganicSpecies.java).
-   Give its GT material ID, form, quantity per formula unit and flat composition. GT8 uses 1,000 mB
-   per atom for elemental gases. Ammonia takes 3,000 mB of hydrogen and 1,000 mB of nitrogen per
-   1,000 mB of product. Formula equality alone never makes grades interchangeable.
-2. Declare the allowed feeds and products in [InorganicReactions](src/main/java/cc/aoii/chemistry/reaction/InorganicReactions.java).
-   Use `Equation.balance` for a unique positive ratio. Write the split explicitly for a special yield
-   such as trona. Both paths validate every atom and charge. `Equation.combine` cancels identical
-   intermediates in an explicitly selected chain such as the integrated Solvay furnace route.
-3. Assign the permitted equipment, direction, costs, selector and heat or control requirements.
-   A reverse route needs its own approval and settings. GT8 copies reactor recipes to large reactors
-   and creates distillery cuts from tower recipes. Give competing feeds distinct circuit settings.
-4. Run the [reaction tests](src/test/java/cc/aoii/chemistry/reaction). In the pack, update the
-   converter's ownership list when replacing a Core builder. The `chemistry_reactions` GameTest
-   checks the resulting recipe IDs, the carbonate cycle and the MV gate.
+1. Start with the families in [Reactions](src/main/java/cc/aoii/chemistry/reaction/Reactions.java).
+   Give each [species](src/main/java/cc/aoii/chemistry/reaction/Species.java) a GT material ID,
+   phase, quantity per formula unit and composition. Different grades stay distinct. GT8 uses
+   1,000 mB per atom for elemental gases. Ammonia takes 3,000 mB of hydrogen and 1,000 mB of
+   nitrogen per 1,000 mB of gas.
+2. Use `Equation.balance` for a unique positive ratio. For a known special yield, specify the
+   split explicitly. Both paths validate atoms and charge down to individual mB. Move any known
+   loss to `discard` so the machine cannot export it. For variable-grade feeds, use a named
+   `Species.stream`, an `Equation.declared` reason and a handwritten program. Losses and
+   unassayed streams cannot be reversed or cancelled through `Equation.combine`.
+3. Choose a registration group independently of the equipment. Set costs, selector, heat
+   requirements and operating range. Each reverse direction needs its own program. GT8 copies
+   reactor recipes to large reactors and derives distillery cuts from tower recipes.
+4. Run the [reaction tests](src/test/java/cc/aoii/chemistry/reaction). In the pack, update
+   the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
+   GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The first catalog covers carbonates, brine, alkalis, acids, the Solvay process, water, nitrogen
-chemistry and gas compression. Reactor circuit 3 neutralizes sodium or potassium hydroxide with
-hydrochloric acid. Mixer circuit 7 dilutes hydrochloric or sulfuric acid with water. The tower
-recovers the acid and solvent. Other recipe groups still use their existing builders.
+The catalog covers 110 transformations on 124 routes before native GT8 copies. Reactor circuit 3
+neutralizes sodium or potassium hydroxide with hydrochloric acid. Mixer circuit 7 dilutes hydrochloric,
+sulfuric or hydrofluoric acid with water. The tower recovers the acid and solvent. Other recipe groups
+still use their existing builders.
 
 ## Optional integrations
 

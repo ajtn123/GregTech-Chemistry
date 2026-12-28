@@ -2,6 +2,7 @@
 // Adapted for GT8 from GTOCore 4c4e354d (GregTech Odyssey contributors). See NOTICE.md.
 package cc.aoii.chemistry.recipe;
 
+import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 
@@ -19,6 +20,7 @@ public final class Distillation {
     private Distillation() {}
 
     public static void register(RecipeBook book) {
+        ReactionRecipes.industrial(book, Group.DISTILLATION);
         book.recipe(DISTILLERY_RECIPES, "kerosene")
                 .inputItems(TagPrefix.dust, GTMaterials.Coke)
                 .inputFluids(GTMaterials.CoalTar, 200)
@@ -46,12 +48,6 @@ public final class Distillation {
                 .outputFluids(FluoroBenzene.getFluid(1000))
                 .EUt(122880)
                 .duration(100)
-                .save(book.output());
-        book.recipe(DISTILLERY_RECIPES, "enriched_potassium_iodide_slurry")
-                .inputFluids(KelpSlurry, 1000)
-                .outputFluids(EnrichedPotassiumIodideSlurry.getFluid(100))
-                .EUt(30)
-                .duration(200)
                 .save(book.output());
         book.recipe(DISTILLERY_RECIPES, "poly_aluminium_chloride")
                 .outputItems(TagPrefix.dustTiny, GTMaterials.DarkAsh)

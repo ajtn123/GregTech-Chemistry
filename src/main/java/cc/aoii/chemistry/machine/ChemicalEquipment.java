@@ -36,7 +36,7 @@ public final class ChemicalEquipment {
         Glass.values();
         Component.values();
         ChemicalHatches.register();
-        Retort.register();
+        ProcessMachines.register();
         if (standalone) StandaloneProcessing.register();
         OWNER.resetCreativeModeTab();
     }

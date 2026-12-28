@@ -2,9 +2,10 @@
 package cc.aoii.chemistry.recipe;
 
 import cc.aoii.chemistry.Chemistry;
-import cc.aoii.chemistry.machine.Retort;
-import cc.aoii.chemistry.machine.RetortCondition;
+import cc.aoii.chemistry.machine.ProcessMachines;
+import cc.aoii.chemistry.machine.VesselCondition;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Equipment;
+import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Plan;
 import cc.aoii.chemistry.reaction.Species;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
@@ -18,8 +19,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.Locale;
 
-import static cc.aoii.chemistry.reaction.InorganicReactions.CATALOG;
-import static cc.aoii.chemistry.reaction.ReactionCatalog.Equipment.*;
+import static cc.aoii.chemistry.reaction.Reactions.CATALOG;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.dust;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
 
@@ -28,32 +28,46 @@ public final class ReactionRecipes {
     private ReactionRecipes() {}
 
     public static void base(RecipeOutput output) {
-        // Do not emit a second large reactor copy. CHEMICAL_RECIPES already does that on save.
-        nativeRecipes(output, REACTOR, CHEMICAL_RECIPES);
-        nativeRecipes(output, LARGE_REACTOR, LARGE_CHEMICAL_RECIPES);
-        nativeRecipes(output, MIXER, MIXER_RECIPES);
-        nativeRecipes(output, CENTRIFUGE, CENTRIFUGE_RECIPES);
-        nativeRecipes(output, ELECTROLYZER, ELECTROLYZER_RECIPES);
-        nativeRecipes(output, DISTILLATION, DISTILLATION_RECIPES);
-        nativeRecipes(output, BLAST_FURNACE, BLAST_RECIPES);
-        for (var plan : CATALOG.routes(RETORT)) {
-            var recipe = Retort.RECIPES.recipeBuilder(Chemistry.id(plan.route().path()));
-            recipe.addCondition(new RetortCondition(plan.route().path()));
+        for (var plan : CATALOG.group(Group.BASE)) {
+            var route = plan.route();
+            var type = machine(route.equipment(), null);
+            var recipe = route.equipment().compact() ? type.recipeBuilder(Chemistry.id(route.path()))
+                    : type.recipeBuilder(route.path());
+            if (route.equipment().controlled()) recipe.addCondition(new VesselCondition(route));
             write(plan, recipe, output);
         }
-        Retort.crafting(output);
+        ProcessMachines.crafting(output);
     }
 
-    private static void nativeRecipes(RecipeOutput output, Equipment equipment, GTRecipeTypeEntry type) {
-        for (var plan : CATALOG.routes(equipment)) {
-            write(plan, type.recipeBuilder(plan.route().path()), output);
+    static void industrial(RecipeBook book, Group group) {
+        if (group == Group.BASE) throw new IllegalArgumentException("Use the native pass for base recipes");
+        for (var plan : CATALOG.group(group)) {
+            var type = machine(plan.route().equipment(), book);
+            if (type != null) write(plan, book.recipe(type, plan.route().path()), book.output());
         }
     }
 
-    static void industrial(RecipeBook book, Equipment equipment, GTRecipeTypeEntry type) {
-        for (var plan : CATALOG.routes(equipment)) {
-            write(plan, book.recipe(type, plan.route().path()), book.output());
-        }
+    /** The group picks the namespace. GT8 automatically copies reactor routes into large reactors. */
+    private static GTRecipeTypeEntry machine(Equipment equipment, RecipeBook book) {
+        return switch (equipment) {
+            case REACTOR -> CHEMICAL_RECIPES;
+            case LARGE_REACTOR -> LARGE_CHEMICAL_RECIPES;
+            case MIXER -> MIXER_RECIPES;
+            case CENTRIFUGE -> CENTRIFUGE_RECIPES;
+            case ELECTROLYZER -> ELECTROLYZER_RECIPES;
+            case DISTILLATION -> DISTILLATION_RECIPES;
+            case DISTILLERY -> DISTILLERY_RECIPES;
+            case VACUUM_FREEZER -> VACUUM_RECIPES;
+            case FLUID_HEATER -> FLUID_HEATER_RECIPES;
+            case BLAST_FURNACE -> BLAST_RECIPES;
+            case GAS_COMPRESSOR -> book.machine(ChemicalProcess.GAS_COMPRESSOR);
+            case REACTION_FURNACE -> book.machine(ChemicalProcess.REACTION_FURNACE);
+            case DEHYDRATOR -> book.machine(ChemicalProcess.DEHYDRATOR);
+            case EVAPORATION_PLANT -> book.machine(ChemicalProcess.EVAPORATION);
+            case RETORT -> ProcessMachines.RETORT;
+            case EVAPORATOR -> ProcessMachines.EVAPORATOR;
+            case FILTER_PRESS -> ProcessMachines.FILTER_PRESS;
+        };
     }
 
     private static void write(Plan plan, GTRecipeBuilder recipe, RecipeOutput output) {

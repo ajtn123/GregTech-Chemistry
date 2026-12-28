@@ -9,7 +9,6 @@ import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
 import static com.gregtechceu.gtceu.common.data.GTItems.FERTILIZER;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.DISTILLATION_RECIPES;
-import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.DISTILLERY_RECIPES;
 
 final class DistillationRecipes {
 
@@ -55,31 +54,6 @@ final class DistillationRecipes {
                 .outputFluids(CarbonMonoxide.getFluid(340))
                 .outputFluids(Hydrogen.getFluid(20))
                 .duration(40).EUt(256).save(provider);
-
-        DISTILLATION_RECIPES.recipeBuilder("distill_water_large")
-                .inputFluids(Water.getFluid(576))
-                .outputFluids(DistilledWater.getFluid(520))
-                .duration(160).EUt(VA[MV]).save(provider);
-
-        DISTILLERY_RECIPES.recipeBuilder("distill_water_small")
-                .inputFluids(Water.getFluid(5))
-                .circuitMeta(5)
-                .outputFluids(DistilledWater.getFluid(5))
-                .duration(16).EUt(10).save(provider);
-
-        DISTILLATION_RECIPES.recipeBuilder("distill_acetone")
-                .inputFluids(Acetone.getFluid(1000))
-                .outputFluids(Ethenone.getFluid(1000))
-                .outputFluids(Methane.getFluid(1000))
-                .duration(80).EUt(640).save(provider);
-
-        DISTILLATION_RECIPES.recipeBuilder("distill_dissolved_calcium_acetate")
-                .inputFluids(DissolvedCalciumAcetate.getFluid(1000))
-                .outputItems(dust, Quicklime, 2)
-                .outputFluids(Acetone.getFluid(1000))
-                .outputFluids(CarbonDioxide.getFluid(1000))
-                .outputFluids(Water.getFluid(1000))
-                .duration(80).EUt(VA[MV]).save(provider);
 
         DISTILLATION_RECIPES.recipeBuilder("distill_seed_oil")
                 .inputFluids(SeedOil.getFluid(24))

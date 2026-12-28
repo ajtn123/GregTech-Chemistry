@@ -157,27 +157,6 @@ final class ReactorRecipes {
                 .outputFluids(DilutedSulfuricAcid.getFluid(1000))
                 .duration(160).EUt(VA[MV]).save(provider);
 
-        CHEMICAL_RECIPES.recipeBuilder("dissolved_calcium_acetate_from_calcite")
-                .inputItems(dust, Calcite, 5)
-                .inputFluids(AceticAcid.getFluid(2000))
-                .outputFluids(DissolvedCalciumAcetate.getFluid(1000))
-                .outputFluids(CarbonDioxide.getFluid(1000))
-                .duration(200).EUt(VA[MV]).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("dissolved_calcium_acetate_from_quicklime")
-                .inputItems(dust, Quicklime, 2)
-                .inputFluids(AceticAcid.getFluid(2000))
-                .circuitMeta(1)
-                .outputFluids(DissolvedCalciumAcetate.getFluid(1000))
-                .duration(400).EUt(380).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("dissolved_calcium_acetate_from_calcium")
-                .inputItems(dust, Calcium)
-                .inputFluids(AceticAcid.getFluid(2000))
-                .inputFluids(Oxygen.getFluid(1000))
-                .outputFluids(DissolvedCalciumAcetate.getFluid(1000))
-                .duration(400).EUt(380).save(provider);
-
         CHEMICAL_RECIPES.recipeBuilder("methyl_acetate")
                 .inputFluids(Methanol.getFluid(1000))
                 .inputFluids(AceticAcid.getFluid(1000))

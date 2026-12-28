@@ -2,6 +2,7 @@
 // Adapted for GT8 from GTOCore 4c4e354d (GregTech Odyssey contributors). See NOTICE.md.
 package cc.aoii.chemistry.recipe;
 
+import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
@@ -24,14 +25,9 @@ public final class Dehydration {
     private Dehydration() {}
 
     public static void register(RecipeBook book) {
+        ReactionRecipes.industrial(book, Group.DEHYDRATION);
         var DEHYDRATOR_RECIPES = book.machine(ChemicalProcess.DEHYDRATOR);
         if (DEHYDRATOR_RECIPES != null) {
-            book.recipe(DEHYDRATOR_RECIPES, "sodiumhydroxidesolution")
-                    .outputItems(TagPrefix.dust, GTMaterials.SodiumHydroxide, 3)
-                    .inputFluids(SodiumHydroxideSolution, 1000)
-                    .EUt(30)
-                    .duration(140)
-                    .save(book.output());
             book.recipe(DEHYDRATOR_RECIPES, "er_lu_oxides_solution")
                     .inputFluids(ErLuOxidesSolution, 4000)
                     .chancedOutput(TagPrefix.dust, ErbiumOxide, 5, 4300)
@@ -57,12 +53,6 @@ public final class Dehydration {
                     .EUt(480)
                     .duration(130)
                     .cleanroom(CleanroomType.CLEANROOM)
-                    .save(book.output());
-            book.recipe(DEHYDRATOR_RECIPES, "boron_trioxide_dust")
-                    .inputFluids(BoricAcid, 2000)
-                    .outputItems(TagPrefix.dust, BoronTrioxide, 5)
-                    .EUt(480)
-                    .duration(400)
                     .save(book.output());
             book.recipe(DEHYDRATOR_RECIPES, "residual_triniite_solution")
                     .inputFluids(ResidualTriniiteSolution, 2000)
@@ -131,18 +121,6 @@ public final class Dehydration {
                     .chancedOutput(TagPrefix.dust, GadoliniumOxide, 5, 4300)
                     .EUt(480)
                     .duration(220)
-                    .save(book.output());
-            book.recipe(DEHYDRATOR_RECIPES, "salt_dust")
-                    .inputFluids(GTMaterials.SaltWater, 1000)
-                    .outputItems(TagPrefix.dust, GTMaterials.Salt, 2)
-                    .EUt(30)
-                    .duration(160)
-                    .save(book.output());
-            book.recipe(DEHYDRATOR_RECIPES, "phthalic_anhydride_dust")
-                    .inputFluids(GTMaterials.PhthalicAcid, 1000)
-                    .outputItems(TagPrefix.dust, PhthalicAnhydride, 15)
-                    .EUt(480)
-                    .duration(400)
                     .save(book.output());
             book.recipe(DEHYDRATOR_RECIPES, "diethyl_ether")
                     .circuitMeta(1)

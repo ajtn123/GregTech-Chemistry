@@ -2,6 +2,11 @@
   "values": [
     "gregtech_chemistry:lv_retort",
     "gregtech_chemistry:mv_retort",
+    "gregtech_chemistry:lv_evaporator",
+    "gregtech_chemistry:mv_evaporator",
+    "gregtech_chemistry:hv_evaporator",
+    "gregtech_chemistry:lv_filter_press",
+    "gregtech_chemistry:mv_filter_press",
     {
       "id": "gregtech_chemistry:process_plant",
       "required": false

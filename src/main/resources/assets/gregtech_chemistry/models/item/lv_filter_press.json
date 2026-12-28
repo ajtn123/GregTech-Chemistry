@@ -1,0 +1,6 @@
+{
+  "parent": "gregtech_chemistry:block/machine/lv_filter_press",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/lv/side"
+  }
+}

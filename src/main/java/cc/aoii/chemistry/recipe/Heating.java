@@ -3,8 +3,8 @@
 package cc.aoii.chemistry.recipe;
 
 import cc.aoii.chemistry.material.ChemicalMaterials;
+import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
-import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
@@ -24,12 +24,7 @@ public final class Heating {
     private Heating() {}
 
     public static void register(RecipeBook book) {
-        book.recipe(FLUID_HEATER_RECIPES, "supercritical_carbon_dioxide")
-                .inputFluids(GTMaterials.CarbonDioxide, 1000)
-                .outputFluids(SupercriticalCarbonDioxide.getFluid(1000))
-                .EUt(480)
-                .duration(40000)
-                .save(book.output());
+        ReactionRecipes.industrial(book, Group.HEATING);
         book.recipe(FLUID_HEATER_RECIPES, "azafullerene")
                 .notConsumable(TagPrefix.dustTiny, GTMaterials.Rhenium, 36)
                 .inputFluids(AminatedFullerene, 100)
@@ -44,12 +39,6 @@ public final class Heating {
                 .EUt(480)
                 .duration(400)
                 .cleanroom(CleanroomType.STERILE_CLEANROOM)
-                .save(book.output());
-        book.recipe(FLUID_HEATER_RECIPES, "heater_germanium_tetrachloride_solution")
-                .inputFluids(GermaniumTetrachlorideSolution, 1000)
-                .outputFluids(GermaniumTetrachlorideSolution.getFluid(FluidStorageKeys.GAS, 1000))
-                .EUt(30)
-                .duration(20)
                 .save(book.output());
         book.recipe(FLUID_HEATER_RECIPES, "fire_water")
                 .inputItems(TagPrefix.dustTiny, GTMaterials.Blaze)

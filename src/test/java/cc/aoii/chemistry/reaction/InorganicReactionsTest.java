@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static cc.aoii.chemistry.reaction.InorganicReactions.CATALOG;
+import static cc.aoii.chemistry.reaction.Reactions.CATALOG;
 import static cc.aoii.chemistry.reaction.InorganicSpecies.*;
 import static cc.aoii.chemistry.reaction.ReactionCatalog.Direction.*;
 import static cc.aoii.chemistry.reaction.ReactionCatalog.Equipment.*;
@@ -142,7 +142,7 @@ class InorganicReactionsTest {
         var candidates = CATALOG.candidates(MAGNESITE.id(), MAGNESITE.form());
         assertEquals(Set.of(REACTOR, REACTION_FURNACE, RETORT),
                 candidates.stream().map(p -> p.route().equipment()).collect(Collectors.toSet()));
-        assertEquals(CATALOG.plans(), InorganicReactions.create().plans());
+        assertEquals(CATALOG.plans(), Reactions.create().plans());
         assertThrows(UnsupportedOperationException.class, candidates::clear);
         var builder = new Builder();
         var eq = plan(REACTOR, "magnesia_from_magnesite").equation();

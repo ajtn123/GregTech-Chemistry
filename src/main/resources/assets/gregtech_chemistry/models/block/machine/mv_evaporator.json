@@ -1,0 +1,19 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "gtceu:machine",
+  "machine": "gregtech_chemistry:mv_evaporator",
+  "variants": {
+    "recipe_logic_status=idle": {
+      "model": "gtceu:block/machine/mv_distillery/part_0"
+    },
+    "recipe_logic_status=suspend": {
+      "model": "gtceu:block/machine/mv_distillery/part_3"
+    },
+    "recipe_logic_status=waiting": {
+      "model": "gtceu:block/machine/mv_distillery/part_2"
+    },
+    "recipe_logic_status=working": {
+      "model": "gtceu:block/machine/mv_distillery/part_1"
+    }
+  }
+}

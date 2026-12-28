@@ -58,6 +58,7 @@ public record RecipeBook(RecipeOutput output, String namespace, Function<Chemica
         Autoclaving.register(book);
         Fermentation.register(book);
         Heating.register(book);
+        Cooling.register(book);
         Mixing.register(book);
         NaquadahProcessing.register(book);
         MineralSeparation.register(book);

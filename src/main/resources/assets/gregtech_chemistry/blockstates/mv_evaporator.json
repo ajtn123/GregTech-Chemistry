@@ -1,0 +1,23 @@
+{
+  "variants": {
+    "facing=north": {
+      "type": "gtceu:model",
+      "model": "gregtech_chemistry:block/machine/mv_evaporator"
+    },
+    "facing=east": {
+      "type": "gtceu:model",
+      "model": "gregtech_chemistry:block/machine/mv_evaporator",
+      "y": 90
+    },
+    "facing=south": {
+      "type": "gtceu:model",
+      "model": "gregtech_chemistry:block/machine/mv_evaporator",
+      "y": 180
+    },
+    "facing=west": {
+      "type": "gtceu:model",
+      "model": "gregtech_chemistry:block/machine/mv_evaporator",
+      "y": 270
+    }
+  }
+}
