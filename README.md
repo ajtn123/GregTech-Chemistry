@@ -182,6 +182,32 @@ Chemistry supplies 18 electrodes on its own. Core enables emerald plating, gold 
 on carbon nanotubes and supercritical carbon dioxide production. The last one uses two
 batches of a Core carbon fiber treatment per batch of activated carbon.
 
+## Processing titanium
+
+One ilmenite batch now supplies the rutile for **one hot titanium ingot**. Keep the
+carbon monoxide outlet free at both the furnace and the reactor.
+
+| Step | Inputs | Outputs | Requirements |
+| --- | --- | --- | --- |
+| Reduce ilmenite | 5 ilmenite dust, 1 carbon dust | 1 wrought iron ingot, 3 rutile dust, 1,000 mB CO | Electric Blast Furnace, 1,700 K, 480 EU/t for 1,600 ticks |
+| Chlorinate rutile | 3 rutile dust, 2 carbon dust, 4,000 mB chlorine | 1,000 mB titanium tetrachloride, 2,000 mB CO | Chemical Reactor, 480 EU/t for 400 ticks |
+| Reduce the chloride | 1,000 mB titanium tetrachloride, 2 magnesium dust | 1 hot titanium ingot, 6 magnesium chloride dust | Electric Blast Furnace, 480 EU/t for 800 ticks |
+
+The final step needs 200 K above the material's registered blast temperature, normally 2,141 K
+in total. A hot ingot still needs cooling. GT8 alone retains its original CO₂ outlet and
+one-dust chlorination cost.
+
+To recover both reagents, start with four sodium dust and 4,000 mB of water in addition to
+the inputs above. React the six magnesium chloride dust with the sodium in two batches to
+recover the two magnesium dust and eight salt dust. Mix the salt with water, electrolyze the
+brine and then electrolyze the sodium hydroxide. This returns the chlorine and sodium and
+leaves 8,000 mB of hydrogen and 4,000 mB of oxygen. The [acidic electrode pair](#pairing-electrodes)
+can recover the water. Each machine still consumes power and needs its own setup.
+
+The alternate red slurry route keeps its original yield. Its titanium content is unspecified.
+The following titanyl sulfate reaction returns sulfuric acid alongside the tetrachloride.
+One bucket of water per batch goes to waste.
+
 ## Working on Chemistry
 
 | Change | Source |
@@ -214,20 +240,23 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    Give each [species](src/main/java/cc/aoii/chemistry/reaction/Species.java) a GT material ID,
    phase, quantity per formula unit and composition. Different grades stay distinct. GT8 uses
    1,000 mB per atom for elemental gases. Ammonia takes 3,000 mB of hydrogen and 1,000 mB of
-   nitrogen per 1,000 mB of gas.
+   nitrogen per 1,000 mB of gas. Dust, ingots and hot ingots have distinct bindings. A material
+   can appear in several forms without making them interchangeable.
 2. Use `Equation.balance` for a unique positive ratio. For a known special yield, specify the
    split explicitly. Both paths validate atoms and charge down to individual mB. Move any known
    loss to `discard` so the machine cannot export it. For variable-grade feeds, use a named
    `Species.stream`, an `Equation.declared` reason and a handwritten program. Losses and
    unassayed streams cannot be reversed or cancelled through `Equation.combine`.
 3. Choose a registration group independently of the equipment. Set costs, selector, heat
-   requirements and operating range. Each reverse direction needs its own program. GT8 copies
+   requirements and operating range. Use `Route.heated` for a fixed minimum or `Route.blast`
+   for a margin above a hot product's blast temperature. The latter resolves on each reload.
+   Each reverse direction needs its own program. GT8 copies
    reactor recipes to large reactors and derives distillery cuts from tower recipes.
 4. Run the [reaction tests](src/test/java/cc/aoii/chemistry/reaction). In the pack, update
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The full catalog covers 146 transformations on 167 complete routes before native GT8 copies.
+The full catalog covers 153 transformations on 174 complete routes before native GT8 copies.
 Five of those routes use custom items or a chance roll. An additional 21 electrode templates
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two
 known formulas it also checks the complete equation, including any unrecovered products.

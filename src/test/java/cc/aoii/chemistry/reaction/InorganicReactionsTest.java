@@ -34,7 +34,7 @@ class InorganicReactionsTest {
         var soda = plan(ELECTROLYZER, "soda_ash_from_bicarbonate");
         var recovery = plan(REACTOR, "calcium_chloride_from_quicklime");
         var shortcut = plan(BLAST_FURNACE, "soda_ash_from_calcite");
-        assertEquals(1500, shortcut.route().coilKelvin());
+        assertEquals(1500, shortcut.route().coil().resolve(s -> fail(s.id())));
         var net = Equation.combine(lime.equation(), bicarbonate.equation().times(2), soda.equation(), recovery.equation());
         assertEquals(Map.of(CALCITE, 5, SALT, 4), net.inputs());
         assertEquals(Map.of(SODA_ASH, 6, CALCIUM_CHLORIDE, 3), net.outputs());
@@ -65,7 +65,7 @@ class InorganicReactionsTest {
             }
         }
         var furnace = plan(REACTION_FURNACE, "carbon_dioxide");
-        assertEquals(1255, furnace.route().coilKelvin());
+        assertEquals(1255, furnace.route().coil().resolve(s -> fail(s.id())));
         assertEquals(plan(REACTOR, "magnesia_from_magnesite").equation(), furnace.equation());
         assertNull(CATALOG.find(REACTION_FURNACE, "magnesite_from_magnesia"));
         assertEquals(1, plan(REACTOR, "calcite_from_quicklime").route().circuit());

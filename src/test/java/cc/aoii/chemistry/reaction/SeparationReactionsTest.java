@@ -126,7 +126,7 @@ class SeparationReactionsTest {
         int cuts = 0;
         for (var tower : CATALOG.routes(DISTILLATION)) {
             var whole = tower.equation();
-            var fluids = whole.outputs().keySet().stream().filter(s -> s.form() != DUST).toList();
+            var fluids = whole.outputs().keySet().stream().filter(s -> !s.form().solid()).toList();
             var options = tower.distilleryCuts();
             assertEquals(fluids.size(), options.size());
             for (var cut : options) {
@@ -134,7 +134,7 @@ class SeparationReactionsTest {
                 assertEquals(fluids.get(cut.circuit() - 1), cut.fluid());
                 assertEquals(whole.inputs(), cut.batch().inputs());
                 whole.outputs().forEach((stream, amount) -> {
-                    boolean kept = stream.equals(cut.fluid()) || stream.form() == DUST;
+                    boolean kept = stream.equals(cut.fluid()) || stream.form().solid();
                     int lost = whole.losses().getOrDefault(stream, 0) + (kept ? 0 : amount);
                     assertEquals(kept ? amount : 0, cut.batch().outputs().getOrDefault(stream, 0));
                     assertEquals(lost, cut.batch().losses().getOrDefault(stream, 0));

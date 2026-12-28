@@ -417,14 +417,6 @@ public final class ChemicalReactions {
                 .EUt(120)
                 .duration(150)
                 .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "titanium_tetrafluoride")
-                .inputFluids(GTMaterials.TitaniumTetrachloride, 1000)
-                .inputFluids(GTMaterials.Fluorine, 4000)
-                .outputFluids(GTMaterials.Chlorine.getFluid(4000))
-                .outputFluids(TitaniumTetrafluoride.getFluid(1000))
-                .EUt(1920)
-                .duration(800)
-                .save(book.output());
         book.recipe(CHEMICAL_RECIPES, "isochloropropane")
                 .inputFluids(GTMaterials.Propane, 1000)
                 .inputFluids(GTMaterials.Chlorine, 2000)
@@ -1022,14 +1014,6 @@ public final class ChemicalReactions {
                 .outputFluids(GTMaterials.Water.getFluid(2000))
                 .EUt(120)
                 .duration(200)
-                .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "titanium_tetrachloride_1")
-                .inputItems(TagPrefix.dust, GTMaterials.Titanium)
-                .inputFluids(GTMaterials.HydrochloricAcid, 4000)
-                .outputFluids(GTMaterials.Hydrogen.getFluid(4000))
-                .outputFluids(GTMaterials.TitaniumTetrachloride.getFluid(1000))
-                .EUt(480)
-                .duration(400)
                 .save(book.output());
         book.recipe(CHEMICAL_RECIPES, "sodium_ethylxanthate_dust")
                 .inputItems(TagPrefix.dust, SodiumEthylate, 9)

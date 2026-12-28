@@ -10,9 +10,11 @@ import cc.aoii.chemistry.reaction.ReactionCatalog.Plan;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Route;
 import cc.aoii.chemistry.reaction.Species;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
+import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.TagPrefixEntry;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
@@ -22,7 +24,6 @@ import java.util.Locale;
 import java.util.Map;
 
 import static cc.aoii.chemistry.reaction.Reactions.CATALOG;
-import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.dust;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
 
 /** Bind the same validated plans to the native recipe pass and the pack's reload-scoped recipe book. */
@@ -85,14 +86,15 @@ public final class ReactionRecipes {
         recipe.addData("chemistry_direction", route.direction().name().toLowerCase(Locale.ROOT));
         if (route.equipment().controlled()) recipe.addCondition(new VesselCondition(route));
         if (route.circuit() > 0) recipe.circuitMeta(route.circuit());
-        if (route.coilKelvin() > 0) recipe.blastFurnaceTemp(route.coilKelvin());
+        int coil = route.coil().resolve(s -> material(s).getBlastTemperature());
+        if (coil > 0) recipe.blastFurnaceTemp(coil);
         recipe.duration(route.cost().ticks()).EUt(route.cost().euPerTick());
     }
 
     static void inputs(GTRecipeBuilder recipe, Map<Species, Integer> inputs) {
         inputs.forEach((species, amount) -> {
             var material = material(species);
-            if (species.form() == Species.Form.DUST) recipe.inputItems(dust, material, amount);
+            if (species.form().solid()) recipe.inputItems(itemPrefix(species.form()), material, amount);
             else recipe.inputFluids(fluid(material, species, amount));
         });
     }
@@ -100,16 +102,25 @@ public final class ReactionRecipes {
     public static void outputs(GTRecipeBuilder recipe, Map<Species, Integer> outputs) {
         outputs.forEach((species, amount) -> {
             var material = material(species);
-            if (species.form() == Species.Form.DUST) recipe.outputItems(dust, material, amount);
+            if (species.form().solid()) recipe.outputItems(itemPrefix(species.form()), material, amount);
             else recipe.outputFluids(fluid(material, species, amount));
         });
+    }
+
+    public static TagPrefixEntry itemPrefix(Species.Form form) {
+        return switch (form) {
+            case DUST -> TagPrefix.dust;
+            case INGOT -> TagPrefix.ingot;
+            case HOT_INGOT -> TagPrefix.ingotHot;
+            case LIQUID, GAS -> throw new IllegalArgumentException("Expected a solid, got " + form);
+        };
     }
 
     private static FluidStack fluid(Material material, Species species, int amount) {
         var phase = switch (species.form()) {
             case GAS -> FluidStorageKeys.GAS;
             case LIQUID -> FluidStorageKeys.LIQUID;
-            case DUST -> throw new IllegalArgumentException("Expected a fluid for " + species.id());
+            case DUST, INGOT, HOT_INGOT -> throw new IllegalArgumentException("Expected a fluid for " + species.id());
         };
         var fluid = material.getFluid(phase, amount);
         if (fluid.isEmpty()) throw new IllegalStateException("Missing " + species.form() + " for " + species.id());

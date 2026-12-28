@@ -14,6 +14,7 @@ public final class Reactions {
         SeparationReactions.register(catalog);
         BrineReactions.register(catalog);
         ElectrolysisReactions.register(catalog);
+        MetallurgyReactions.register(catalog);
         for (var program : SpecialProgram.values()) catalog.special(program);
         ElectrodeReactions.register(catalog);
         return catalog.build();

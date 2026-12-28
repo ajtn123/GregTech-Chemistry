@@ -14,6 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.ToIntFunction;
 
 /** Immutable, registry-independent definitions. Rebind to the current GT materials and recipe output on reload. */
 public final class ReactionCatalog {
@@ -71,26 +72,49 @@ public final class ReactionCatalog {
         ELECTROLYSIS, NAQUADAH, RARE_EARTH;
 
         public Route run(Equipment machine, String path, int ticks, int euPerTick) {
-            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, 0, null, this, 1);
+            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, Coil.NONE, null, this, 1);
         }
     }
 
     public enum Direction { FORWARD, REVERSE }
     public enum Method { RULE, PARAMETERIZED, HANDWRITTEN }
 
+    /** A fixed minimum, or a margin above the output material's current GT blast temperature. */
+    public record Coil(int kelvin, Species above) {
+        private static final Coil NONE = new Coil(0, null);
+
+        public Coil {
+            if (kelvin < 0 || above != null && above.form() != Species.Form.HOT_INGOT) {
+                throw new IllegalArgumentException("Expected a nonnegative margin and a hot ingot");
+            }
+        }
+
+        boolean required() {
+            return above != null || kelvin > 0;
+        }
+
+        public int resolve(ToIntFunction<Species> blastTemperature) {
+            if (above == null) return kelvin;
+            int base = blastTemperature.applyAsInt(above);
+            if (base <= 0) throw new IllegalArgumentException("Missing blast temperature for " + above.id());
+            return Math.addExact(base, kelvin);
+        }
+    }
+
     /** One approved use of an equation. The direction is a property of this program, never inferred at runtime. */
     public record Route(Equipment equipment, String path, Direction direction, Cost cost, int circuit,
-                        int coilKelvin, OperatingWindow window, Group group, int batchDivisor) {
+                        Coil coil, OperatingWindow window, Group group, int batchDivisor) {
         public Route {
             Objects.requireNonNull(equipment);
             Objects.requireNonNull(direction);
             Objects.requireNonNull(cost);
             Objects.requireNonNull(group);
-            if (!path.matches("[a-z0-9_./-]+") || circuit < 0 || circuit > 32 || coilKelvin < 0 || batchDivisor < 1 ||
+            Objects.requireNonNull(coil);
+            if (!path.matches("[a-z0-9_./-]+") || circuit < 0 || circuit > 32 || batchDivisor < 1 ||
                     equipment.controlled() != (window != null) ||
                     (equipment.compact() && group != Group.BASE) ||
                     (equipment.requiresBook() && group == Group.BASE) ||
-                    (equipment == Equipment.BLAST_FURNACE || equipment == Equipment.REACTION_FURNACE) != (coilKelvin > 0)) {
+                    (equipment == Equipment.BLAST_FURNACE || equipment == Equipment.REACTION_FURNACE) != coil.required()) {
                 throw new IllegalArgumentException("Invalid equipment or operating requirements for " + path);
             }
         }
@@ -101,7 +125,13 @@ public final class ReactionCatalog {
 
         public static Route heated(Equipment machine, String path, int ticks, int euPerTick, int kelvin) {
             var group = machine == Equipment.REACTION_FURNACE ? Group.ROASTING : Group.BASE;
-            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, kelvin, null, group, 1);
+            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0,
+                    new Coil(kelvin, null), null, group, 1);
+        }
+
+        public static Route blast(String path, int ticks, int euPerTick, Species product, int marginKelvin) {
+            return new Route(Equipment.BLAST_FURNACE, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0,
+                    new Coil(marginKelvin, Objects.requireNonNull(product)), null, Group.BASE, 1);
         }
 
         public static Route retort(String path, int ticks, int euPerTick, OperatingWindow conditions) {
@@ -109,20 +139,20 @@ public final class ReactionCatalog {
         }
 
         public static Route controlled(Equipment machine, String path, int ticks, int euPerTick, OperatingWindow window) {
-            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, 0, window, Group.BASE, 1);
+            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, Coil.NONE, window, Group.BASE, 1);
         }
 
         public Route reversed() {
-            return new Route(equipment, path, Direction.REVERSE, cost, circuit, coilKelvin, window, group, batchDivisor);
+            return new Route(equipment, path, Direction.REVERSE, cost, circuit, coil, window, group, batchDivisor);
         }
 
         public Route circuit(int number) {
-            return new Route(equipment, path, direction, cost, number, coilKelvin, window, group, batchDivisor);
+            return new Route(equipment, path, direction, cost, number, coil, window, group, batchDivisor);
         }
 
         /** Scale the feed and products. The route already quotes time and power per smaller batch. */
         public Route portion(int divisor) {
-            return new Route(equipment, path, direction, cost, circuit, coilKelvin, window, group, divisor);
+            return new Route(equipment, path, direction, cost, circuit, coil, window, group, divisor);
         }
 
         /** A slower setting lowers the power bill but cannot unlock a higher-tier program. */
@@ -143,7 +173,7 @@ public final class ReactionCatalog {
          */
         public List<DistilleryCut> distilleryCuts() {
             if (route.equipment != Equipment.DISTILLATION) return List.of();
-            var fluids = equation.outputs().keySet().stream().filter(s -> s.form() != Species.Form.DUST).toList();
+            var fluids = equation.outputs().keySet().stream().filter(s -> !s.form().solid()).toList();
             var cuts = new ArrayList<DistilleryCut>(fluids.size());
             for (var selected : fluids) {
                 var batch = equation;
@@ -183,6 +213,9 @@ public final class ReactionCatalog {
             List<Plan> plans = new ArrayList<>();
             for (Route route : routes) {
                 Equation oriented = route.direction == Direction.FORWARD ? forward : forward.reverse();
+                if (route.coil.above != null && !oriented.outputs().containsKey(route.coil.above)) {
+                    throw new IllegalArgumentException("Coil reference must be a product of " + route.path);
+                }
                 plans.add(new Plan(id, method, oriented.portion(route.batchDivisor), route));
             }
             definitions.put(id, List.copyOf(plans));

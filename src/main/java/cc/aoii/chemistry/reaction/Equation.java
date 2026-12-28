@@ -35,10 +35,10 @@ public record Equation(Map<Species, Integer> inputs, Map<Species, Integer> outpu
             if (!assayNote.isEmpty() || losses.keySet().stream().anyMatch(Species::unassayed)) {
                 throw new IllegalArgumentException("All losses of an assayed process must be accounted for");
             }
-            // A partial recovery can split a whole dust batch between output and loss.
+            // A partial recovery can split a whole solid batch between output and loss.
             var formed = new LinkedHashMap<>(outputs);
             losses.forEach((species, amount) -> formed.merge(species, amount, Math::addExact));
-            checkDust(formed);
+            checkSolids(formed);
             verify(inputs, outputs, losses);
         }
     }
@@ -63,14 +63,14 @@ public record Equation(Map<Species, Integer> inputs, Map<Species, Integer> outpu
 
     static Map<Species, Integer> side(Map<Species, Integer> amounts) {
         var result = streams(amounts);
-        checkDust(result);
+        checkSolids(result);
         return result;
     }
 
-    private static void checkDust(Map<Species, Integer> amounts) {
+    private static void checkSolids(Map<Species, Integer> amounts) {
         amounts.forEach((species, quantity) -> {
-            if (species.form() == Species.Form.DUST && quantity % species.units() != 0) {
-                throw new IllegalArgumentException("Incomplete dust batch for " + species.id());
+            if (species.form().solid() && quantity % species.units() != 0) {
+                throw new IllegalArgumentException("Incomplete solid batch for " + species.id());
             }
         });
     }

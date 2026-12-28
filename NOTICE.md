@@ -25,6 +25,7 @@ The source paths below are relative to `com.gtocore`. The new packages are under
 | `reaction/PhaseChanges` | `data/recipe/classified/Vacuum` and `FluidHeater` | Express cooling and heating as explicit phase and pressure grades. |
 | `reaction/BrineReactions` | `data/recipe/processing/BrineRecipes` and `data/recipe/classified/` loaders `Distillery`, `ChemicaRreactor` and `Centrifuge` | Preserve brine and iodide yields and identify the streams with unspecified composition. |
 | `reaction/SeparationReactions` and `reaction/SolutionReactions` | `data/recipe/processing/StoneDustProcess`, `data/recipe/classified/Mixer` and `Dehydrator` | Retain the mineral, dissolution and drying quantities and add filtration and solvent recovery alternatives. |
+| `reaction/MetallurgyReactions` | `data/recipe/processing/StoneDustProcess` and `data/recipe/classified/ChemicaRreactor` | Express red slurry, sulfate exchange and titanium halides as catalog routes with an explicit water loss. |
 | `reaction/ElectrolysisReactions`, `reaction/SpecialProgram` and `recipe/Electrolysis` | `data/recipe/classified/Electrolyzer` and `data/recipe/processing/` loaders `NaquadahProcess`, `StoneDustProcess` and `Lanthanidetreatment` | Express separations in GT8 formula units and preserve pack-specific workpieces. |
 | `reaction/ElectrodeReactions`, `recipe/Electroplating` and `electrochemistry/` | `data/recipe/classified/ElectroPlating` and `api/electrochemistry/` | Separate ion transfers from GT8 data, normalize gas and dust quantities, validate membrane transport and add a molten-salt chlorine electrode. |
 | `assets/gregtech_chemistry/lang/` | Material name literals in the above Java declarations | English and Simplified Chinese names under the new material and form keys, with additional labels by Chemistry contributors. |
@@ -39,7 +40,9 @@ and native route parameters in [the reaction catalog](src/main/java/cc/aoii/chem
 also draw on these recipes. Chemistry derives the amounts from balanced equations and adds
 explicit equipment options for heating, cooling and separation. The electrolyzer programs also
 adapt `SeparationRecipes`, `NuclearRecipes` and `PlatGroupMetalsRecipes` from that revision,
-including the vanilla feed items and probabilistic gallium output.
+including the vanilla feed items and probabilistic gallium output. The furnace and chloride steps
+in [MetallurgyReactions](src/main/java/cc/aoii/chemistry/reaction/MetallurgyReactions.java)
+adapt `TitaniumRecipes` from that revision, correcting the off-gas and rutile amount.
 
 [ReactorCrafts](src/main/java/cc/aoii/chemistry/recipe/ReactorCrafts.java) uses the GregTech CEu
 team's tiered component assignments from [MetaTileEntityLoader and GTCraftingComponents](https://github.com/ajtn123/GregTech-Modern/tree/f013911b33680b6b3c1fe3462c74bfc2d659634d/src/main/java/com/gregtechceu/gtceu/data/recipe)

@@ -39,20 +39,6 @@ public final class MineralSeparation {
                 .outputFluids(Hydrogen.getFluid(4000))
                 .duration(100).EUt(VA[MV])
                 .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "titanyl_sulfate_output")
-                .inputFluids(SulfuricAcid, 1000)
-                .inputFluids(RedSlurry, 2000)
-                .outputFluids(TitanylSulfate.getFluid(1000))
-                .outputFluids(Water.getFluid(2000))
-                .duration(160).EUt(VA[MV])
-                .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "titanyl_sulfate")
-                .inputFluids(HydrochloricAcid, 4000)
-                .inputFluids(TitanylSulfate, 1000)
-                .outputFluids(TitaniumTetrachloride.getFluid(1000))
-                .outputFluids(SulfuricAcid.getFluid(1000))
-                .duration(160).EUt(960)
-                .save(book.output());
         book.recipe(CENTRIFUGE_RECIPES, "ferric_ree_chloride")
                 .inputFluids(FerricReeChloride, 2000)
                 .outputFluids(RareEarthChlorides.getFluid(1000))

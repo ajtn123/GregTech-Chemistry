@@ -63,12 +63,12 @@ class OperatingWindowTest {
             assertEquals(ReactionCatalog.Group.BASE, route.group());
             var inputs = plan.equation().inputs();
             var outputs = plan.equation().outputs();
-            assertTrue(inputs.keySet().stream().filter(s -> s.form() == Species.Form.DUST).count()
+            assertTrue(inputs.keySet().stream().filter(s -> s.form().solid()).count()
                     <= (machine == RETORT ? 1 : 0));
-            assertTrue(inputs.keySet().stream().filter(s -> s.form() != Species.Form.DUST).count() <= 1);
-            assertTrue(outputs.keySet().stream().filter(s -> s.form() == Species.Form.DUST).count()
+            assertTrue(inputs.keySet().stream().filter(s -> !s.form().solid()).count() <= 1);
+            assertTrue(outputs.keySet().stream().filter(s -> s.form().solid()).count()
                     <= (machine == COMPACT_GAS_COMPRESSOR ? 0 : 1));
-            assertTrue(outputs.keySet().stream().filter(s -> s.form() != Species.Form.DUST).count()
+            assertTrue(outputs.keySet().stream().filter(s -> !s.form().solid()).count()
                     <= (machine.controlled() ? 2 : 1));
             var form = switch (machine) {
                 case FILTER_PRESS -> Species.Form.LIQUID;
@@ -81,7 +81,7 @@ class OperatingWindowTest {
             int tier = route.cost().euPerTick() <= 32 ? 0 : route.cost().euPerTick() <= 128 ? 1 : 2;
             int capacity = 8000 + 4000 * tier;
             for (var side : List.of(inputs, outputs)) {
-                side.forEach((s, amount) -> assertTrue(amount <= (s.form() == Species.Form.DUST ? 64 : capacity)));
+                side.forEach((s, amount) -> assertTrue(amount <= (s.form().solid() ? 64 : capacity)));
             }
             if (!machine.controlled()) {
                 assertTrue(route.cost().euPerTick() <= (machine == FILTER_PRESS ? 128 : 512));

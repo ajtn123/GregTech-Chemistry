@@ -12,9 +12,8 @@ import brachy.modularui.widgets.TextWidget;
 import brachy.modularui.widgets.textfield.TextFieldWidget;
 import cc.aoii.chemistry.reaction.OperatingWindow;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Route;
-import cc.aoii.chemistry.reaction.Species;
+import cc.aoii.chemistry.recipe.ReactionRecipes;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
-import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanelBuilder;
 import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeTypeMachineWidget;
@@ -69,11 +68,11 @@ final class VesselPanel {
         }
         String material;
         var form = vessel.equipment().controls().inlet();
-        if (form == Species.Form.DUST) {
+        if (form.solid()) {
             var stack = vessel.importItems.getStackInSlot(0);
             if (stack.isEmpty()) return -1;
             var entry = ChemicalHelper.getMaterialEntry(stack.getItem());
-            if (entry == null || entry.tagPrefix() != TagPrefix.dust.value()) return -1;
+            if (entry == null || entry.tagPrefix() != ReactionRecipes.itemPrefix(form).value()) return -1;
             material = entry.material().getResourceLocation().toString();
         } else {
             var stack = vessel.importFluids.getFluidInTank(0);

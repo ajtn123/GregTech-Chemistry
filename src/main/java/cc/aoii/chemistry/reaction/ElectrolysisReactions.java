@@ -19,7 +19,6 @@ import static java.util.List.of;
 
 /** Ordinary electrolyzer programs do not require a second electrode or a membrane. */
 final class ElectrolysisReactions {
-    private static final Species FLUORINE = gas("fluorine", "F");
     private static final Species XENON = gas("xenon", "Xe");
 
     private ElectrolysisReactions() {}
@@ -121,10 +120,9 @@ final class ElectrolysisReactions {
                 split(BASE, "sugar_electrolysis", 64, 30));
 
         var bauxite = Species.stream("gtceu:bauxite", DUST);
-        var rutile = dust("rutile", 3, "TiO2");
         catalog.add("electrolysis/bauxite", HANDWRITTEN, Equation.declared(
                         "The ore contains a variable rutile fraction in addition to alumina.", amounts(bauxite.amount(15)),
-                        amounts(dust("aluminium", 1, "Al").amount(6), rutile.amount(1), OXYGEN.amount(9000))),
+                        amounts(dust("aluminium", 1, "Al").amount(6), RUTILE.amount(1), OXYGEN.amount(9000))),
                 split(BASE, "bauxite_electrolysis", 270, 60));
         var clay = dust("bentonite", 30, "NaMg6Si12H16O41");
         var silicon = dust("silicon", 1, "Si");

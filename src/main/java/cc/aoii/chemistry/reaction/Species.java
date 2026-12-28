@@ -11,7 +11,16 @@ import java.util.regex.Pattern;
  * while CO2 uses 1,000 mB. The material ID and form keep grades and crystal structures separate.
  */
 public record Species(String id, Form form, int units, Map<String, Integer> atoms, int charge, boolean unassayed) {
-    public enum Form { DUST, LIQUID, GAS }
+    public enum Form {
+        DUST, INGOT, HOT_INGOT, LIQUID, GAS;
+
+        public boolean solid() {
+            return switch (this) {
+                case DUST, INGOT, HOT_INGOT -> true;
+                case LIQUID, GAS -> false;
+            };
+        }
+    }
 
     private static final Pattern ELEMENT = Pattern.compile("([A-Z][a-z]?)([1-9][0-9]*)?");
 

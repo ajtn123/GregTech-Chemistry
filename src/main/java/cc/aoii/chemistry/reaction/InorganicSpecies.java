@@ -10,6 +10,7 @@ final class InorganicSpecies {
     static final Species HYDROGEN = gas("hydrogen", "H");
     static final Species OXYGEN = gas("oxygen", "O");
     static final Species CHLORINE = gas("chlorine", "Cl");
+    static final Species FLUORINE = gas("fluorine", "F");
     static final Species NITROGEN = gas("nitrogen", "N");
     static final Species HELIUM = gas("helium", "He");
     static final Species SULFUR = dust("sulfur", 1, "S");
@@ -21,6 +22,7 @@ final class InorganicSpecies {
     static final Species WATER = liquid("water", "H2O");
     static final Species DISTILLED_WATER = WATER.grade("gtceu:distilled_water", LIQUID, 1000);
     static final Species STEAM = WATER.grade("gtceu:steam", GAS, 1000);
+    static final Species CARBON_MONOXIDE = gas("carbon_monoxide", "CO");
     static final Species CARBON_DIOXIDE = gas("carbon_dioxide", "CO2");
     static final Species AMMONIA = gas("ammonia", "NH3");
     static final Species HYDROGEN_SULFIDE = gas("hydrogen_sulfide", "H2S");
@@ -45,6 +47,15 @@ final class InorganicSpecies {
     static final Species AMMONIUM_CHLORIDE = dust("ammonium_chloride", 2, "NH4Cl");
     static final Species CALCIUM_CHLORIDE = dust("calcium_chloride", 3, "CaCl2");
     static final Species MAGNESIUM_CHLORIDE = dust("magnesium_chloride", 3, "MgCl2");
+    static final Species ILMENITE = dust("ilmenite", 5, "FeTiO3");
+    static final Species RUTILE = dust("rutile", 3, "TiO2");
+    static final Species WROUGHT_IRON = Species.of("gtceu:wrought_iron", INGOT, 1, "Fe");
+    static final Species TITANIUM = dust("titanium", 1, "Ti");
+    static final Species HOT_TITANIUM = TITANIUM.grade(TITANIUM.id(), HOT_INGOT, 1);
+    static final Species TITANIUM_TETRACHLORIDE = liquid("titanium_tetrachloride", "TiCl4");
+    static final Species TITANIUM_TETRAFLUORIDE =
+            Species.of("gregtech_chemistry:titanium_tetrafluoride", LIQUID, 1000, "TiF4");
+    static final Species TITANYL_SULFATE = Species.of("gregtech_chemistry:titanyl_sulfate", LIQUID, 1000, "TiOSO4");
 
     static final Species HYDROCHLORIC_ACID = liquid("hydrochloric_acid", "HCl");
     static final Species SULFURIC_ACID = liquid("sulfuric_acid", "H2SO4");
