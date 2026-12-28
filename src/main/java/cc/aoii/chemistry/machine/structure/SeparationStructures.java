@@ -6,6 +6,7 @@ import cc.aoii.chemistry.machine.ChemicalEquipment;
 import cc.aoii.chemistry.machine.structure.PlantParts.Ability;
 import cc.aoii.chemistry.machine.structure.PlantParts.Alloy;
 import cc.aoii.chemistry.machine.structure.PlantParts.Casing;
+import cc.aoii.chemistry.machine.structure.PlantParts.Hatch;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.common.data.GCYMBlocks;
@@ -100,21 +101,6 @@ final class SeparationStructures {
                 .where(' ', air());
     }
 
-    static PlantLayout digestionTank(MultiblockMachineDefinition definition, PlantParts parts) {
-        return new PlantLayout(template("digestion_tank"))
-                .where('S', controller(definition))
-                .where('X', blocks(GTBlocks.CASING_STAINLESS_CLEAN.get()))
-                .where('K', blocks(GTBlocks.CASING_INVAR_HEATPROOF.get()))
-                .where('Y', blocks(GTBlocks.CASING_TUNGSTENSTEEL_ROBUST.get()))
-                .where('M', heatingCoils())
-                .where('O', blocks(GTBlocks.CASING_TUNGSTENSTEEL_ROBUST.get())
-                        .or(autoAbilities(definition.getRecipeTypes()))
-                        .or(abilities(PARALLEL_HATCH).setMaxGlobalLimited(1))
-                        .or(abilities(MAINTENANCE).setExactLimit(1)))
-                .where('A', parts.track(air()))
-                .where('#', any());
-    }
-
     static PlantLayout megaBathTank(MultiblockMachineDefinition definition, PlantParts parts) {
         return new PlantLayout(template("mega_bath_tank"))
                 .where('A', blocks(ChemicalEquipment.Casing.REINFORCED_STERILE_WATER_PLANT_CASING.entry.get()))
@@ -180,15 +166,25 @@ final class SeparationStructures {
     }
 
     static PlantLayout dissolvingTank(MultiblockMachineDefinition definition, PlantParts parts) {
+        // The plain tank can be fitted in place. A complete ring of matching coils heats the lined vessel.
         return new PlantLayout(start(LEFT, UP, FRONT)
-                    .aisle("X###X", "OOOOO", "XGGGX", "XGGGX", "#XXX#")
-                    .aisle("#####", "OKKKO", "GrrrG", "GrrrG", "XXXXX")
-                    .aisle("#####", "OKKKO", "GrrrG", "GrrrG", "XXXXX")
-                    .aisle("#####", "OKKKO", "GrrrG", "GrrrG", "XXXXX")
-                    .aisle("X###X", "OOSOO", "XGGGX", "XGGGX", "#XXX#"))
+                    .aisle("X###X", "OOOOO", "VGGGV", "XTTTX", "#XXX#")
+                    .aisle("#####", "OJJJO", "GrrrG", "GrrrG", "XXXXX")
+                    .aisle("#####", "OJKJO", "GrrrG", "GrrrG", "XXLXX")
+                    .aisle("#####", "OJJJO", "GrrrG", "GrrrG", "XXXXX")
+                    .aisle("X###X", "OOSOO", "VGGGV", "XGMGX", "#XXX#"))
                 .where('S', controller(definition))
                 .where('X', blocks(GTBlocks.CASING_STAINLESS_CLEAN.get()))
                 .where('K', blocks(GTBlocks.CASING_INVAR_HEATPROOF.get()))
+                .where('J', blocks(GTBlocks.CASING_INVAR_HEATPROOF.get()).or(heatingCoils()))
+                .where('V', blocks(GTBlocks.CASING_STAINLESS_CLEAN.get())
+                        .or(blocks(GTBlocks.CASING_TUNGSTENSTEEL_ROBUST.get())))
+                .where('L', blocks(GTBlocks.CASING_STAINLESS_CLEAN.get()).or(machines(parts.hatch(Hatch.DIGESTION_LID))))
+                .where('M', blocks(GTBlocks.CASING_TEMPERED_GLASS.get()).or(machines(parts.hatch(Hatch.LEACHING_MANIFOLD))))
+                .where('T', blocks(GTBlocks.CASING_TEMPERED_GLASS.get())
+                        .or(abilities(parts.ability(Ability.THREAD_HATCH)).setMaxGlobalLimited(1, 0))
+                        .or(abilities(INPUT_LASER).setMaxGlobalLimited(2, 0))
+                        .or(abilities(parts.ability(Ability.OVERCLOCK_HATCH)).setMaxGlobalLimited(1, 0)))
                 .where('O', blocks(GTBlocks.CASING_STAINLESS_CLEAN.get())
                         .or(autoAbilities(definition.getRecipeTypes()))
                         .or(autoAbilities(true, false, true)))
@@ -303,32 +299,5 @@ final class SeparationStructures {
                 .where('M', blocks(parts.casing(Casing.HASTELLOY_N_75_PIPE)))
                 .where('N', blocks(ChemicalEquipment.Casing.FLOTATION_CELL.entry.get()))
                 .where('O', blocks(parts.casing(Casing.AMPROSIUM_PIPE_CASING)));
-    }
-
-    static PlantLayout dissolutionCore(MultiblockMachineDefinition definition, PlantParts parts) {
-        return new PlantLayout(template("dissolution_core"))
-                .where('A', blocks(parts.casing(Casing.BORON_CARBIDE_CERAMIC_RADIATION_RESISTANT_MECHANICAL_CUBE)))
-                .where('B', blocks(GCYMBlocks.ELECTROLYTIC_CELL.get()))
-                .where('C', blocks(ChemicalEquipment.Casing.STABILIZED_NAQUADAH_WATER_PLANT_CASING.entry.get()))
-                .where('D', blocks(parts.casing(Casing.AMPROSIUM_PIPE_CASING)))
-                .where('E', blocks(parts.casing(Casing.NEUTRONIUM_STABLE_CASING)))
-                .where('F', blocks(parts.casing(Casing.HYPER_MECHANICAL_CASING)))
-                .where('G', parts.frame(GTMaterials.BlackSteel))
-                .where('H', blocks(parts.casing(Casing.TITANIUM_NITRIDE_CERAMIC_IMPACT_RESISTANT_MECHANICAL_BLOCK)))
-                .where('I', blocks(GTBlocks.CASING_PTFE_INERT.get()))
-                .where('J', blocks(GTBlocks.FUSION_GLASS.get()))
-                .where('K', blocks(ChemicalEquipment.Casing.NAQUADAH_REINFORCED_PLANT_CASING.entry.get()))
-                .where('L', parts.frame(GTMaterials.Polytetrafluoroethylene))
-                .where('M', blocks(ChemicalEquipment.Casing.PLASMA_HEATER_CASING.entry.get()))
-                .where('N', blocks(parts.casing(Casing.HYPER_MECHANICAL_CASING))
-                        .or(parts.autoThreadLaserAbilities(definition))
-                        .or(abilities(MAINTENANCE).setExactLimit(1)))
-                .where('O', blocks(ChemicalEquipment.Casing.PPS_CORROSION_RESISTANT_MECHANICAL_HOUSING.entry.get()))
-                .where('P', blocks(ChemicalEquipment.Casing.CALCIUM_OXIDE_CERAMIC_ANTI_METAL_CORROSION_MECHANICAL_BLOCK.entry.get()))
-                .where('Q', blocks(GTBlocks.CASING_POLYTETRAFLUOROETHYLENE_PIPE.get()))
-                .where('R', heatingCoils())
-                .where('S', blocks(ChemicalEquipment.Casing.PI_HIGH_TEMPERATURE_INSULATION_MECHANICAL_HOUSING.entry.get()))
-                .where('T', blocks(parts.casing(Casing.AMPROSIUM_ACTIVE_CASING)))
-                .where('U', controller(definition));
     }
 }

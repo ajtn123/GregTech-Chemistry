@@ -34,6 +34,7 @@ public final class Reactions {
         MineralProcessing.mixedMetal(catalog, keys);
         new PackMinerals(catalog, keys).register();
         IndustrialCentrifuges.pack(catalog, keys);
+        Leaching.pack(catalog, keys);
         return catalog.build();
     }
 
@@ -45,6 +46,7 @@ public final class Reactions {
         new BulkSeparation(catalog).register();
         new Extraction(catalog).register();
         IndustrialCentrifuges.register(catalog);
+        Leaching.register(catalog);
         MineralProcessing.register(catalog);
         GemSlurries.register(catalog);
         BrineReactions.register(catalog);

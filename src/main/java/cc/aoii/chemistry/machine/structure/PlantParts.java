@@ -96,6 +96,8 @@ public interface PlantParts {
     enum Hatch {
         CATALYSIS_DATA_HOLDER,
         DEGASSING_CONTROL_HATCH,
+        DIGESTION_LID,
+        LEACHING_MANIFOLD,
         ENERGY_DATA_HOLDER,
         HEAT_HATCH,
         HEAT_SENSOR,

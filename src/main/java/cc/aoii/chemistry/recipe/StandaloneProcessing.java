@@ -4,7 +4,6 @@ package cc.aoii.chemistry.recipe;
 import cc.aoii.chemistry.Chemistry;
 import cc.aoii.chemistry.machine.CrackerController;
 import cc.aoii.chemistry.machine.ElectrochemicalCell;
-import cc.aoii.chemistry.machine.ProcessTanks;
 import cc.aoii.chemistry.machine.Refinery;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
@@ -56,10 +55,6 @@ public final class StandaloneProcessing {
                 if (recipe.recipeType == TYPES.get(HEAT_EXCHANGER).get()) {
                     var logic = ((WorkableElectricMultiblockMachine) machine).getRecipeLogic();
                     return source -> Refinery.exchange(source, logic.getTotalContinuousRunningTime());
-                }
-                if (recipe.recipeType == TYPES.get(DISSOLUTION_TREATMENT).get()) {
-                    var tank = (WorkableElectricMultiblockMachine) machine;
-                    return source -> ProcessTanks.dissolve(tank, source, false);
                 }
                 return OC_NON_PERFECT_SUBTICK.getModifier(machine, recipe);
             }, BATCH_MODE)

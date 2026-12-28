@@ -18,16 +18,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ProcessingTest {
     @Test
-    void dissolutionRatioIsExactEvenForVeryLargeInputBanks() {
-        assertTrue(ProcessLimits.balanced(60_000, 5_000, 30_000, 2_500));
-        assertFalse(ProcessLimits.balanced(60_000, 5_001, 30_000, 2_500));
-        assertFalse(ProcessLimits.balanced(0, 0, 30_000, 2_500));
-        assertFalse(ProcessLimits.balanced(5, 5, 0, 0));
-        assertTrue(ProcessLimits.balanced(Long.MAX_VALUE, Long.MAX_VALUE, 120_000, 120_000));
-        assertFalse(ProcessLimits.balanced(Long.MAX_VALUE - 1, Long.MAX_VALUE, 120_000, 120_000));
-    }
-
-    @Test
     void exchangerChoosesOnePressureGradeAndFitsIntegerTanks() {
         assertFalse(ProcessLimits.highPressure(0));
         assertFalse(ProcessLimits.highPressure(600));

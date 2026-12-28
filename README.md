@@ -18,7 +18,7 @@ Install the same build on the client and server. The mod ID is `gregtech_chemist
   casings, glass, components and four catalyst and membrane hatches.
 - **With [GTOCEuM Core](https://github.com/ajtn123/GTOCEuM)**, the pack selects specialized controllers
   in place of those three machines. Chemistry defines the layouts, process choices and port rules for
-  50 plants. Core supplies its machine IDs, external structure files, UI, research, ingredients and
+  48 plants. Core supplies its machine IDs, external structure files, UI, research, ingredients and
   progression conditions. Both setups use the same equipment and reaction code.
 - **[Mineralogy](https://github.com/ajtn123/GregTech-Mineralogy)** selects natural deposits,
   reservoirs, lakes and atmospheric collection sites independently of Chemistry. GT8 supplies its
@@ -494,6 +494,32 @@ dusts in a reactor with 650 K contact heat. Bauxite uses the 700 K furnace route
 * The Extractor gives 10 mB of seed oil per wheat or beetroot seed, 8 for torchflower, 6 for
   pumpkin and 3 for melon. One quartzite dust gives 72 mB of molten glass.
 
+## Fitting the Leaching Tank
+
+With Core, start with the five-by-five tank in JEI. Leave the eight outer floor blocks
+of the three-by-three basin as Invar for ordinary dissolution. Feed each of the two fluids
+through separate tanks. For example, the rhenium recipe draws 30,000 mB of molybdenum flue
+gas and 2,500 mB of water. If you supply 2,501 mB of water, you get 30,000 mB of solution
+and keep 1 mB of water. The same rule applies to the standalone Process Plant.
+
+| Upgrade | Where to put it | What it does |
+| --- | --- | --- |
+| Digestion Lid | Center of the roof | Select digestion mode after adding the lining and coils. The block above the vent gets hot during digestion. |
+| Pressure lining | Replace the four stainless corner posts in the lower row of windows with robust tungstensteel casings | Seals the lower vessel for digestion. |
+| Heating coils | Replace the eight Invar blocks around the center of the floor with matching coils | Sets the digestion temperature. Leave the central Invar block in place. |
+| Leaching Manifold | Two blocks above the controller, replacing the upper middle window | Supports programmable input groups and the advanced ports. With all eight coils it adds 100 K per voltage tier above MV and enables coil parallels. |
+| Advanced ports | Three upper windows on the back wall | Fit up to one thread hatch, two laser inputs and one overclock hatch within the three available slots. They require the manifold. |
+| Extension | Optional structure behind the tank | Doubles the parallel limit for either mode. |
+
+The controller reports the fitted coils and lining, lid status, available digestion heat and
+parallel capacity. With a manifold it also shows the number of independent jobs.
+
+The manifold uses the original laser reaction adjuster research and plasma requirements.
+A thread hatch lets separate input groups run distinct recipes with shared outputs. With a
+heated manifold, the greater of hatch parallels and coil parallels applies. The latter doubles
+for every 900 K. Removing required equipment pauses paid work. Restore the parts and heat
+to resume without another charge.
+
 ## Separating mineral fractions
 
 Mix two crushed or washed ruby, sapphire or green sapphire ores with 3,000 mB of aqua regia.
@@ -707,11 +733,11 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The pack catalog covers 985 transformations on 1,030 complete routes before native GT8 copies.
-These include 486 equation routes, 108 formulations, 431 recoveries and five isotope selections.
+The pack catalog covers 990 transformations on 1,035 complete routes before native GT8 copies.
+These include 486 equation routes, 108 formulations, 436 recoveries and five isotope selections.
 The [recipe book](src/main/java/cc/aoii/chemistry/recipe/RecipeBook.java) selects the standalone
-catalog by default. Core adds 33 routes to the 997 common entries through `Reactions.withPackMaterials`
-using 35 registered material and item keys. The shared entries, including
+catalog by default. Core adds 35 routes to the 1,000 common entries through `Reactions.withPackMaterials`
+using 38 registered material and item keys. The shared entries, including
 sand, bone meal and sphalerite, retain the same quantities in both catalogs. The 17 resin
 carriers have separate engraving recipes for each installation. Another 21 electrode templates
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two
