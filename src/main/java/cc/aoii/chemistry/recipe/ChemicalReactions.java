@@ -60,32 +60,6 @@ public final class ChemicalReactions {
                 .EUt(480)
                 .duration(240)
                 .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "phenolic_board")
-                .inputItems(TagPrefix.plate, TreatedWood)
-                .inputItems(TagPrefix.foil, GTMaterials.Lead, 4)
-                .outputItems(GTItems.PHENOLIC_BOARD)
-                .inputFluids(PhenolicResin, 144)
-                .inputFluids(GTMaterials.SulfuricAcid, 250)
-                .EUt(30)
-                .duration(300)
-                .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "coated_board")
-                .inputItems(TagPrefix.plate, GTMaterials.Wood)
-                .inputItems(GTItems.STICKY_RESIN, 2)
-                .outputItems(GTItems.COATED_BOARD)
-                .inputFluids(GTMaterials.Oxygen, 100)
-                .EUt(7)
-                .duration(160)
-                .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "phenolic_resin")
-                .notConsumable(TagPrefix.dust, GTMaterials.SodiumHydroxide)
-                .inputFluids(GTMaterials.Phenol, 1000)
-                .inputFluids(GTMaterials.Formaldehyde, 1000)
-                .inputFluids(GTMaterials.Oxygen, 1000)
-                .outputFluids(PhenolicResin.getFluid(1000))
-                .EUt(30)
-                .duration(240)
-                .save(book.output());
         book.recipe(CHEMICAL_RECIPES, "gold_cyanide")
                 .inputItems(TagPrefix.dust, GTMaterials.Sodium)
                 .inputFluids(GoldCyanide, 1000)
@@ -452,22 +426,6 @@ public final class ChemicalReactions {
                 .EUt(120)
                 .duration(200)
                 .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "sodium_ethylxanthate_dust")
-                .inputItems(TagPrefix.dust, SodiumEthylate, 9)
-                .inputFluids(GTMaterials.Ethanol, 1000)
-                .inputFluids(CarbonDisulfide, 1000)
-                .outputItems(TagPrefix.dust, SodiumEthylxanthate, 12)
-                .outputFluids(GTMaterials.Water.getFluid(1000))
-                .EUt(480)
-                .duration(40)
-                .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "sodium_hydride_dust")
-                .inputItems(TagPrefix.dust, GTMaterials.Sodium)
-                .inputFluids(GTMaterials.Hydrogen, 1000)
-                .outputItems(TagPrefix.dust, SodiumHydride, 2)
-                .EUt(30)
-                .duration(140)
-                .save(book.output());
         book.recipe(CHEMICAL_RECIPES, "boron_francium_carbide_dust")
                 .inputItems(TagPrefix.dust, FranciumCarbide, 8)
                 .inputItems(TagPrefix.dust, BoronCarbide, 7)
@@ -522,13 +480,6 @@ public final class ChemicalReactions {
                 .outputFluids(SodiumThiocyanate.getFluid(1000))
                 .EUt(120)
                 .duration(100)
-                .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "germanium_tetrachloride_solution")
-                .inputItems(TagPrefix.dust, GermaniumAsh, 2)
-                .inputFluids(GTMaterials.HydrochloricAcid, 4000)
-                .outputFluids(GermaniumTetrachlorideSolution.getFluid(1000))
-                .EUt(120)
-                .duration(200)
                 .save(book.output());
         book.recipe(CHEMICAL_RECIPES, "krypton_difluoride")
                 .notConsumable(GTItems.BLACKLIGHT.asItem())
@@ -830,13 +781,6 @@ public final class ChemicalReactions {
                 .EUt(480)
                 .duration(210)
                 .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "potassium_ethylxanthate_dust")
-                .inputItems(TagPrefix.dust, PotassiumEthylate, 3)
-                .inputFluids(CarbonDisulfide, 1000)
-                .outputItems(TagPrefix.dust, PotassiumEthylxanthate, 12)
-                .EUt(480)
-                .duration(40)
-                .save(book.output());
         book.recipe(CHEMICAL_RECIPES, "tricotylphosphine")
                 .inputItems(TagPrefix.dust, GTMaterials.Phosphorus)
                 .inputFluids(GTMaterials.Octane, 3000)
@@ -879,17 +823,6 @@ public final class ChemicalReactions {
                 .outputFluids(Ferrocene.getFluid(1000))
                 .EUt(30720)
                 .duration(200)
-                .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "sodium_borohydride_dust")
-                .inputItems(TagPrefix.dust, SodiumHydride, 8)
-                .notConsumableFluid(GTMaterials.SulfuricAcid.getFluid(1000))
-                .inputFluids(GTMaterials.Ethanol, 3000)
-                .inputFluids(BoricAcid, 1000)
-                .outputItems(TagPrefix.dust, SodiumBorohydride, 6)
-                .outputItems(TagPrefix.dust, SodiumEthylate, 27)
-                .outputFluids(GTMaterials.Water.getFluid(3000))
-                .EUt(480)
-                .duration(120)
                 .save(book.output());
         book.recipe(CHEMICAL_RECIPES, "francium_carbide_dust")
                 .inputItems(TagPrefix.dust, GTMaterials.Francium, 2)
@@ -1354,15 +1287,6 @@ public final class ChemicalReactions {
                 .duration(200)
                 .cleanroom(CleanroomType.CLEANROOM)
                 .save(book.output());
-        book.recipe(LARGE_CHEMICAL_RECIPES, "bismuth_nitrate_solution")
-                .inputItems(TagPrefix.dust, GTMaterials.Bismuth)
-                .inputFluids(GTMaterials.NitricAcid, 6000)
-                .outputFluids(BismuthNitrateSolution.getFluid(1000))
-                .outputFluids(GTMaterials.NitrogenDioxide.getFluid(3000))
-                .outputFluids(GTMaterials.Water.getFluid(2000))
-                .EUt(30)
-                .duration(350)
-                .save(book.output());
         book.recipe(LARGE_CHEMICAL_RECIPES, "methylbenzophenanthrene_dust")
                 .inputItems(ChemicalForms.CATALYST, GTMaterials.Iodine)
                 .inputFluids(GTMaterials.Naphthalene, 1000)
@@ -1402,17 +1326,6 @@ public final class ChemicalReactions {
                 .outputFluids(GTMaterials.HydrochloricAcid.getFluid(2000))
                 .EUt(7680)
                 .duration(780)
-                .save(book.output());
-        book.recipe(LARGE_CHEMICAL_RECIPES, "potassium_ethylate_dust")
-                .circuitMeta(2)
-                .inputItems(TagPrefix.dust, GTMaterials.Potash, 3)
-                .inputItems(TagPrefix.dust, GTMaterials.Quicklime, 5)
-                .inputFluids(GTMaterials.CarbonDioxide, 1000)
-                .inputFluids(GTMaterials.Water, 5000)
-                .outputItems(TagPrefix.dust, PotassiumEthylate, 6)
-                .outputItems(TagPrefix.dust, HighPurityCalciumCarbonate, 5)
-                .EUt(120)
-                .duration(100)
                 .save(book.output());
         book.recipe(LARGE_CHEMICAL_RECIPES, "photopolymer")
                 .inputItems(TagPrefix.dust, CyclopentadienylTitaniumTrichloride, 69)
@@ -1491,24 +1404,6 @@ public final class ChemicalReactions {
                 .EUt(1966080)
                 .duration(20)
                 .cleanroom(CleanroomType.CLEANROOM)
-                .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "titanium_dioxide_dust")
-                .circuitMeta(5)
-                .inputFluids(GTMaterials.TitaniumTetrachloride, 1000)
-                .inputFluids(GTMaterials.Water, 2000)
-                .outputItems(TagPrefix.dust, TitaniumDioxide, 3)
-                .outputFluids(GTMaterials.HydrochloricAcid.getFluid(4000))
-                .EUt(240)
-                .duration(100)
-                .save(book.output());
-        book.recipe(LARGE_CHEMICAL_RECIPES, "undried_hydroxyapatite_dust")
-                .inputItems(TagPrefix.dust, GTMaterials.Apatite, 4)
-                .inputItems(TagPrefix.dust, HighPurityCalciumCarbonate)
-                .circuitMeta(5)
-                .inputFluids(GTMaterials.Steam, 10000)
-                .outputItems(TagPrefix.dust, UndriedHydroxyapatite)
-                .EUt(480)
-                .duration(100)
                 .save(book.output());
         book.recipe(LARGE_CHEMICAL_RECIPES, "well_mixed_ybcoxides")
                 .inputItems(TagPrefix.dust, CopperNitrate, 27)
@@ -1654,23 +1549,6 @@ public final class ChemicalReactions {
                 .EUt(122)
                 .duration(100)
                 .save(book.output());
-        book.recipe(LARGE_CHEMICAL_RECIPES, "phosphoric_acid_chromium_phosphate_cement")
-                .inputItems(TagPrefix.dust, GTMaterials.ChromiumTrioxide, 4)
-                .inputFluids(GTMaterials.PhosphoricAcid, 864)
-                .outputFluids(PhosphoricAcidChromiumPhosphateCement.getFluid(576))
-                .outputFluids(GTMaterials.Water.getFluid(720))
-                .outputFluids(GTMaterials.Oxygen.getFluid(432))
-                .EUt(8100)
-                .duration(100)
-                .save(book.output());
-        book.recipe(LARGE_CHEMICAL_RECIPES, "phosphoric_acid_magnesium_phosphate_cement")
-                .inputItems(TagPrefix.dust, GTMaterials.Magnesia)
-                .inputFluids(GTMaterials.PhosphoricAcid, 144)
-                .outputFluids(PhosphoricAcidMagnesiumPhosphateCement.getFluid(144))
-                .outputFluids(GTMaterials.Water.getFluid(144))
-                .EUt(8100)
-                .duration(100)
-                .save(book.output());
         book.recipe(LARGE_CHEMICAL_RECIPES, "emulsified_dye_carrier_resin")
                 .inputFluids(GTMaterials.Styrene, 5000)
                 .inputFluids(AcrylicAcid, 2000)
@@ -1797,21 +1675,15 @@ public final class ChemicalReactions {
         MaterialRegistryEntry aluminumOxynitrideGlassCeramic();
         MaterialRegistryEntry attunedTengam();
         MaterialRegistryEntry b27Supplement();
-        MaterialRegistryEntry bariumTitanateCeramic();
-        Item biowareCircuitBoard();
-        Item biowarePrintedCircuitBoard();
         MaterialRegistryEntry chargedCaesiumCeriumCobaltIndium();
-        MaterialRegistryEntry cobaltOxideCeramic();
         MaterialRegistryEntry cosmicComputingMixture();
         MaterialRegistryEntry cosmicSuperconductor();
         MaterialRegistryEntry etrium();
-        TagPrefixEntry flakes();
         MaterialRegistryEntry freeAlphaGas();
         MaterialRegistryEntry gluons();
         MaterialRegistryEntry heavyLeptonMixture();
         MaterialRegistryEntry heavyQuarks();
         Item highlyReflectiveMirror();
-        MaterialRegistryEntry hydroxyapatiteCeramic();
         MaterialRegistryEntry infuscolium();
         MaterialRegistryEntry interfaceSupramolecularSelfAssemblyMFPC();
         MaterialRegistryEntry lightQuarks();
@@ -1827,12 +1699,8 @@ public final class ChemicalReactions {
         Item photonCarryingWafer();
         MaterialRegistryEntry prasiolite();
         MaterialRegistryEntry quantanium();
-        MaterialRegistryEntry silicaCeramic();
         MaterialRegistryEntry solGelQDInterfaceModifiedMFPC();
-        MaterialRegistryEntry strontiumCarbonateCeramic();
         MaterialRegistryEntry sunnarium();
-        MaterialRegistryEntry tellurateCeramics();
-        MaterialRegistryEntry tungstenTetraborideCeramics();
         MaterialRegistryEntry vibranium();
     }
 
@@ -1924,124 +1792,6 @@ public final class ChemicalReactions {
                 .EUt(1966080)
                 .duration(400)
                 .cleanroom(CleanroomType.CLEANROOM)
-                .save(book.output());
-        book.recipe(LARGE_CHEMICAL_RECIPES, "barium_titanate_ceramic_dust")
-                .inputItems(TagPrefix.dust, TitaniumDioxide, 3)
-                .inputItems(TagPrefix.dust, BariumHydroxide, 5)
-                .circuitMeta(5)
-                .outputItems(TagPrefix.dust, inputs.bariumTitanateCeramic())
-                .outputFluids(GTMaterials.Water.getFluid(1000))
-                .EUt(240)
-                .duration(100)
-                .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "cobalt_oxide_ceramic_dust")
-                .inputItems(TagPrefix.dust, GTMaterials.Cobalt)
-                .circuitMeta(5)
-                .inputFluids(GTMaterials.Oxygen, 1000)
-                .outputItems(TagPrefix.dust, inputs.cobaltOxideCeramic())
-                .EUt(480)
-                .duration(100)
-                .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "strontium_carbonate_ceramic_dust")
-                .inputItems(TagPrefix.dust, StrontiumSulfate, 6)
-                .inputItems(ChemicalForms.CATALYST, GTMaterials.Hafnium)
-                .inputFluids(GTMaterials.CarbonDioxide, 1000)
-                .inputFluids(GTMaterials.Water, 1000)
-                .outputItems(TagPrefix.dust, inputs.strontiumCarbonateCeramic())
-                .outputFluids(GTMaterials.DilutedSulfuricAcid.getFluid(1000))
-                .EUt(120)
-                .duration(260)
-                .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "silica_ceramic_dust")
-                .inputItems(TagPrefix.dust, GTMaterials.Naquadah)
-                .inputItems(TagPrefix.dustTiny, GTMaterials.NaquadahEnriched)
-                .inputFluids(GTMaterials.HydrogenPeroxide, 2000)
-                .outputItems(TagPrefix.dust, inputs.silicaCeramic())
-                .outputFluids(GTMaterials.Water.getFluid(2000))
-                .EUt(120)
-                .duration(260)
-                .save(book.output());
-        book.recipe(LARGE_CHEMICAL_RECIPES, "advanced_circuit_board_persulfate").duration(900).EUt(VA[LV])
-                .inputItems(GTItems.EPOXY_BOARD)
-                .inputItems(inputs.flakes(), inputs.bariumTitanateCeramic(), 3)
-                .inputItems(foil, Electrum, 8)
-                .inputFluids(SodiumPersulfate, 1000)
-                .outputItems(GTItems.ADVANCED_CIRCUIT_BOARD)
-                .save(book.output());
-        book.recipe(LARGE_CHEMICAL_RECIPES, "advanced_circuit_board_iron3").duration(900).EUt(VA[LV])
-                .inputItems(GTItems.EPOXY_BOARD)
-                .inputItems(inputs.flakes(), inputs.bariumTitanateCeramic(), 3)
-                .inputItems(foil, Electrum, 8)
-                .inputFluids(Iron3Chloride, 500)
-                .outputItems(GTItems.ADVANCED_CIRCUIT_BOARD)
-                .save(book.output());
-        book.recipe(LARGE_CHEMICAL_RECIPES, "extreme_circuit_board_persulfate").duration(1200).EUt(VA[LV])
-                .inputItems(GTItems.FIBER_BOARD)
-                .inputItems(inputs.flakes(), inputs.tungstenTetraborideCeramics(), 4)
-                .inputItems(foil, AnnealedCopper, 12)
-                .inputFluids(SodiumPersulfate, 2000)
-                .outputItems(GTItems.EXTREME_CIRCUIT_BOARD)
-                .cleanroom(CleanroomType.CLEANROOM)
-                .save(book.output());
-        book.recipe(LARGE_CHEMICAL_RECIPES, "extreme_circuit_board_iron3").duration(1200).EUt(VA[LV])
-                .inputItems(GTItems.FIBER_BOARD)
-                .inputItems(inputs.flakes(), inputs.tungstenTetraborideCeramics(), 4)
-                .inputItems(foil, AnnealedCopper, 12)
-                .inputFluids(Iron3Chloride, 1000)
-                .outputItems(GTItems.EXTREME_CIRCUIT_BOARD)
-                .cleanroom(CleanroomType.CLEANROOM)
-                .save(book.output());
-        book.recipe(LARGE_CHEMICAL_RECIPES, "elite_circuit_board_persulfate").duration(1500).EUt(VA[MV])
-                .inputItems(GTItems.MULTILAYER_FIBER_BOARD)
-                .inputItems(inputs.flakes(), inputs.silicaCeramic(), 4)
-                .inputItems(foil, Platinum, 8)
-                .inputFluids(SodiumPersulfate, 4000)
-                .outputItems(GTItems.ELITE_CIRCUIT_BOARD)
-                .cleanroom(CleanroomType.CLEANROOM)
-                .save(book.output());
-        book.recipe(LARGE_CHEMICAL_RECIPES, "elite_circuit_board_iron3").duration(1500).EUt(VA[MV])
-                .inputItems(GTItems.MULTILAYER_FIBER_BOARD)
-                .inputItems(inputs.flakes(), inputs.silicaCeramic(), 4)
-                .inputItems(foil, Platinum, 8)
-                .inputFluids(Iron3Chloride, 2000)
-                .outputItems(GTItems.ELITE_CIRCUIT_BOARD)
-                .cleanroom(CleanroomType.CLEANROOM)
-                .save(book.output());
-        book.recipe(LARGE_CHEMICAL_RECIPES, "wetware_circuit_board_persulfate").duration(1800).EUt(VA[HV])
-                .inputItems(GTItems.WETWARE_BOARD)
-                .inputItems(inputs.flakes(), inputs.hydroxyapatiteCeramic(), 4)
-                .inputItems(foil, NiobiumTitanium, 32)
-                .inputFluids(SodiumPersulfate, 10000)
-                .outputItems(GTItems.WETWARE_CIRCUIT_BOARD)
-                .cleanroom(CleanroomType.CLEANROOM)
-                .save(book.output());
-        book.recipe(LARGE_CHEMICAL_RECIPES, "wetware_circuit_board_iron3").duration(1800).EUt(VA[HV])
-                .inputItems(GTItems.WETWARE_BOARD)
-                .inputItems(inputs.flakes(), inputs.hydroxyapatiteCeramic(), 4)
-                .inputItems(foil, NiobiumTitanium, 32)
-                .inputFluids(Iron3Chloride, 5000)
-                .outputItems(GTItems.WETWARE_CIRCUIT_BOARD)
-                .cleanroom(CleanroomType.CLEANROOM)
-                .save(book.output());
-        book.recipe(LARGE_CHEMICAL_RECIPES, "bioware_printed_circuit_board")
-                .inputItems(inputs.biowareCircuitBoard())
-                .inputItems(inputs.flakes(), inputs.tellurateCeramics(), 4)
-                .inputItems(TagPrefix.foil, GTMaterials.VanadiumGallium, 32)
-                .inputFluids(GTMaterials.Iron3Chloride, 10000)
-                .outputItems(inputs.biowarePrintedCircuitBoard())
-                .EUt(1920)
-                .duration(2100)
-                .cleanroom(CleanroomType.STERILE_CLEANROOM)
-                .save(book.output());
-        book.recipe(LARGE_CHEMICAL_RECIPES, "bioware_printed_circuit_board1")
-                .inputItems(inputs.biowareCircuitBoard())
-                .inputItems(inputs.flakes(), inputs.tellurateCeramics(), 4)
-                .inputItems(TagPrefix.foil, GTMaterials.VanadiumGallium, 32)
-                .inputFluids(GTMaterials.SodiumPersulfate, 20000)
-                .outputItems(inputs.biowarePrintedCircuitBoard())
-                .EUt(1920)
-                .duration(2100)
-                .cleanroom(CleanroomType.STERILE_CLEANROOM)
                 .save(book.output());
         book.recipe(LARGE_CHEMICAL_RECIPES, "b27supplement")
                 .inputFluids(Catalase, 1000)

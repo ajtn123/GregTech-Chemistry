@@ -89,14 +89,6 @@ public final class Mixing {
                 .EUt(30)
                 .duration(80)
                 .save(book.output());
-        book.recipe(MIXER_RECIPES, "sodium_ethylate_dust")
-                .inputItems(TagPrefix.dust, GTMaterials.Sodium)
-                .inputFluids(GTMaterials.Ethanol, 1000)
-                .outputItems(TagPrefix.dust, SodiumEthylate, 9)
-                .outputFluids(GTMaterials.Hydrogen.getFluid(1000))
-                .EUt(120)
-                .duration(100)
-                .save(book.output());
         book.recipe(MIXER_RECIPES, "gamma_rays_photoresist")
                 .inputItems(TagPrefix.dust, Borocarbide, 29)
                 .inputItems(TagPrefix.dust, LanthanumEmbeddedFullerene, 4)
@@ -237,7 +229,6 @@ public final class Mixing {
         Item saturatedFullereneSievingMatrix();
         Item scrap();
         MaterialRegistryEntry triniumCompoundFront();
-        MaterialRegistryEntry tungstenBoronMixture();
     }
 
     public static void register(RecipeBook book, Inputs inputs) {
@@ -281,14 +272,6 @@ public final class Mixing {
                 .outputFluids(ActiniumRadiumHydroxideSolution.getFluid(2000))
                 .EUt(245760)
                 .duration(210)
-                .save(book.output());
-        book.recipe(MIXER_RECIPES, "tungsten_boron_mixture_dust")
-                .inputItems(TagPrefix.dust, GTMaterials.Tungsten)
-                .inputItems(TagPrefix.dust, GTMaterials.Boron, 4)
-                .circuitMeta(2)
-                .outputItems(TagPrefix.dust, inputs.tungstenBoronMixture())
-                .EUt(480)
-                .duration(100)
                 .save(book.output());
         book.recipe(MIXER_RECIPES, "bacterial_growth_medium")
                 .inputFluids(GTMaterials.DistilledWater, 1000)

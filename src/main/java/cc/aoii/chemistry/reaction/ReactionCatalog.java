@@ -126,16 +126,23 @@ public final class ReactionCatalog {
         }
     }
 
+    public enum Room { NONE, CLEAN, STERILE }
+
     /** A direction can require its own tool, thermal contact, cleanroom and Chemical Plant operating range. */
-    public record Conditions(int contactKelvin, boolean cleanroom, List<Species.Portion> catalysts,
+    public record Conditions(int contactKelvin, Room room, List<Species.Portion> catalysts,
                              OperatingWindow chamber, boolean towerOnly, boolean steel) {
-        private static final Conditions NONE = new Conditions(0, false, List.of(), null, false, false);
+        private static final Conditions NONE = new Conditions(0, Room.NONE, List.of(), null, false, false);
 
         public Conditions {
+            Objects.requireNonNull(room);
             catalysts = List.copyOf(catalysts);
             if (contactKelvin < 0 || chamber != null && chamber.minKelvin() < contactKelvin) {
                 throw new IllegalArgumentException("Invalid contact temperature for this chamber");
             }
+        }
+
+        public boolean cleanroom() {
+            return room != Room.NONE;
         }
     }
 
@@ -220,12 +227,19 @@ public final class ReactionCatalog {
 
         public Route contact(int kelvin) {
             if (kelvin <= 0) throw new IllegalArgumentException("A heat contact needs a positive temperature");
-            return with(new Conditions(kelvin, conditions.cleanroom, conditions.catalysts, conditions.chamber,
+            return with(new Conditions(kelvin, conditions.room, conditions.catalysts, conditions.chamber,
                     conditions.towerOnly, conditions.steel));
         }
 
         public Route inCleanroom() {
-            return with(new Conditions(conditions.contactKelvin, true, conditions.catalysts, conditions.chamber,
+            return inRoom(Room.CLEAN);
+        }
+
+        public Route inRoom(Room room) {
+            if (conditions.cleanroom() && room != conditions.room) {
+                throw new IllegalArgumentException("Conflicting cleanroom requirements for " + path);
+            }
+            return with(new Conditions(conditions.contactKelvin, room, conditions.catalysts, conditions.chamber,
                     conditions.towerOnly, conditions.steel));
         }
 
@@ -233,25 +247,25 @@ public final class ReactionCatalog {
             if (!conditions.catalysts.isEmpty() || catalysts.length == 0) {
                 throw new IllegalArgumentException("Specify all reusable charges once for " + path);
             }
-            return with(new Conditions(conditions.contactKelvin, conditions.cleanroom, List.of(catalysts),
+            return with(new Conditions(conditions.contactKelvin, conditions.room, List.of(catalysts),
                     conditions.chamber, conditions.towerOnly, conditions.steel));
         }
 
         /** Ordinary reactors and the plant use the same standard window before overclocking. */
         public Route inChamber(OperatingWindow range) {
-            return with(new Conditions(conditions.contactKelvin, conditions.cleanroom, conditions.catalysts,
+            return with(new Conditions(conditions.contactKelvin, conditions.room, conditions.catalysts,
                     Objects.requireNonNull(range), conditions.towerOnly, conditions.steel));
         }
 
         /** Opt the ordinary recipe's large copy into a steel vessel. Dedicated large routes need PTFE. */
         public Route inSteel() {
-            return with(new Conditions(conditions.contactKelvin, conditions.cleanroom, conditions.catalysts,
+            return with(new Conditions(conditions.contactKelvin, conditions.room, conditions.catalysts,
                     conditions.chamber, conditions.towerOnly, true));
         }
 
         /** Some feeds require the complete tower and must never create a small still alternative. */
         public Route towerOnly() {
-            return with(new Conditions(conditions.contactKelvin, conditions.cleanroom, conditions.catalysts,
+            return with(new Conditions(conditions.contactKelvin, conditions.room, conditions.catalysts,
                     conditions.chamber, true, conditions.steel));
         }
 

@@ -4,7 +4,6 @@ package cc.aoii.chemistry.recipe;
 
 import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
-import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import net.minecraft.world.item.Item;
 
@@ -43,31 +42,11 @@ public final class Dehydration {
                     .EUt(240)
                     .duration(240)
                     .save(book.output());
-            book.recipe(DEHYDRATOR_RECIPES, "zeolite_sieving_pellets_dust")
-                    .inputItems(TagPrefix.dust, WetZeoliteSievingPellets)
-                    .outputItems(TagPrefix.dust, ZeoliteSievingPellets)
-                    .EUt(120)
-                    .duration(50)
-                    .save(book.output());
             book.recipe(DEHYDRATOR_RECIPES, "polyimide")
                     .inputFluids(Paa, 144)
                     .outputFluids(Polyimide.getFluid(144))
                     .EUt(30)
                     .duration(270)
-                    .save(book.output());
-            book.recipe(DEHYDRATOR_RECIPES, "germanium_dioxide_dust")
-                    .inputFluids(GermaniumTetrachlorideSolution, 1000)
-                    .inputFluids(GTMaterials.Hydrogen, 4000)
-                    .outputItems(TagPrefix.dust, GermaniumDioxide, 3)
-                    .outputFluids(GTMaterials.HydrochloricAcid.getFluid(4000))
-                    .EUt(30)
-                    .duration(800)
-                    .save(book.output());
-            book.recipe(DEHYDRATOR_RECIPES, "tungsten_trioxide_dust")
-                    .inputItems(TagPrefix.dust, GTMaterials.TungsticAcid, 7)
-                    .outputItems(TagPrefix.dust, TungstenTrioxide, 4)
-                    .EUt(120)
-                    .duration(150)
                     .save(book.output());
             book.recipe(DEHYDRATOR_RECIPES, "stearic_acid")
                     .inputFluids(DeglyceratedSoap, 1000)
@@ -88,9 +67,7 @@ public final class Dehydration {
     }
 
     public interface Inputs {
-        MaterialRegistryEntry calciumOxideCeramic();
         Item grapheneIronPlate();
-        MaterialRegistryEntry hydroxyapatiteCeramic();
     }
 
     public static void register(RecipeBook book, Inputs inputs) {
@@ -105,19 +82,6 @@ public final class Dehydration {
                     .outputItems(TagPrefix.gem, GTMaterials.Salt, 6)
                     .EUt(120)
                     .duration(40)
-                    .save(book.output());
-            book.recipe(DEHYDRATOR_RECIPES, "hydroxyapatite_ceramic_dust")
-                    .inputItems(TagPrefix.dust, UndriedHydroxyapatite)
-                    .outputItems(TagPrefix.dust, inputs.hydroxyapatiteCeramic())
-                    .outputFluids(GTMaterials.Water.getFluid(1000))
-                    .EUt(120)
-                    .duration(10)
-                    .save(book.output());
-            book.recipe(DEHYDRATOR_RECIPES, "calcium_oxide_ceramic_dust")
-                    .inputItems(TagPrefix.dust, GTMaterials.Quicklime, 2)
-                    .outputItems(TagPrefix.dust, inputs.calciumOxideCeramic())
-                    .EUt(1920)
-                    .duration(200)
                     .save(book.output());
         }
     }

@@ -532,6 +532,33 @@ charges on circuit 2. Each bulk run costs 30 EU/t for 800 ticks before overclock
   uses 4,000 mB sulfuric acid and returns 6,000 mB dilute acid. Keep the zinc dust for
   amination. The specialist polymerization route requires a cleanroom.
 
+## Making ceramic circuit boards
+
+In the pack, use a Large Chemical Reactor with a PTFE lining. Load one matching blank,
+the ceramic flakes, the foil and **one** etchant. Both baths produce one printed board.
+Use the chloride column for iron(III) chloride and the persulfate column for sodium persulfate.
+
+| Board | Flakes | Foil | Chloride (mB) | Persulfate (mB) | Room |
+| --- | --- | --- | ---: | ---: | --- |
+| Advanced | 3 barium titanate | 8 electrum | 500 | 1,000 | Any |
+| Extreme | 4 tungsten tetraboride | 12 annealed copper | 1,000 | 2,000 | Clean |
+| Elite | 4 naquadah oxide (`silica_ceramic`) | 8 platinum | 2,000 | 4,000 | Clean |
+| Wetware | 4 hydroxyapatite | 32 niobium titanium | 5,000 | 10,000 | Clean |
+| Bioware | 4 tellurate | 32 vanadium gallium | 10,000 | 20,000 | Sterile |
+
+For advanced boards, hydrolyze titanium tetrachloride on circuit 5. Mix three titanium
+dioxide dust and five barium hydroxide dust in the large reactor, also on circuit 5.
+For extreme boards, mix one tungsten and four boron dust on circuit 2, then fire the
+mixture at 3,475 K. The elite ceramic uses naquadah, one tiny enriched naquadah dust
+and 2,000 mB peroxide. Leave space for both water and oxygen.
+
+For wetware, use large reactor circuit 2 with three potash, two quicklime, 2,000 mB
+ethanol and 1,000 mB carbon dioxide. The 18 potassium ethylate dust supply two
+flotation reagent batches. Keep the five high-purity calcium carbonate dust for
+circuit 5 with 18 apatite dust and 3,000 mB steam. Collect calcium chloride, carbon
+dioxide and two wet cakes. Dry each cake to recover a ceramic and 1,000 mB water.
+Bioware requires tellurate fired at 8,600 K on circuit 3.
+
 ## Pairing electrodes
 
 An Electrolyzer takes a complete recipe and needs no membrane. In deposition mode an Electrochemical
@@ -824,7 +851,8 @@ The generator pass supplies current fuel values for oxidation recipes on each re
 3. Choose a registration group independently of the equipment. Set costs, selector, heat
    requirements and operating range. Use `Route.heated` for a fixed minimum or `Route.blast`
    for a margin above a hot product's blast temperature. The latter resolves on each reload.
-   A pack heat contact uses `contact`. Require a GT cleanroom with `inCleanroom`.
+   A pack heat contact uses `contact`. Use `inCleanroom()` for an ordinary cleanroom
+   or `inRoom(Room.STERILE)` for a sterile cleanroom.
    Use `inChamber` for a plant setpoint range. Each reverse direction needs its own program.
    The catalog counts circuits, reusable items and retained tanks against machine capacity. GT8 copies
    reactor recipes to large reactors and derives distillery cuts from tower recipes.
@@ -834,11 +862,11 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The pack catalog covers 1,068 transformations on 1,115 complete routes before native GT8 copies.
-These include 532 equation routes, 131 formulations, 447 recoveries and five isotope selections.
+The pack catalog covers 1,113 transformations on 1,160 complete routes before native GT8 copies.
+These include 558 equation routes, 148 formulations, 449 recoveries and five isotope selections.
 The [recipe book](src/main/java/cc/aoii/chemistry/recipe/RecipeBook.java) selects the standalone
-catalog by default. Core adds 38 routes to the 1,077 common entries through `Reactions.withPackMaterials`
-using 41 registered material and item keys. The shared entries, including
+catalog by default. Core adds 62 routes to the 1,098 common entries through `Reactions.withPackMaterials`
+using 57 registered material and item keys. The shared entries, including
 sand, bone meal and sphalerite, retain the same quantities in both catalogs. The 17 resin
 carriers have separate engraving recipes for each installation. Another 21 electrode templates
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two

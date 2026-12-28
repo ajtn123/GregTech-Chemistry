@@ -27,6 +27,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Function;
 
 import static cc.aoii.chemistry.reaction.Reactions.CATALOG;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
@@ -41,7 +42,7 @@ public final class ReactionRecipes {
             var type = machine(route.equipment(), null);
             var recipe = route.equipment().compact() ? type.recipeBuilder(Chemistry.id(route.path()))
                     : type.recipeBuilder(route.path());
-            write(plan, recipe, output);
+            write(plan, recipe, output, ReactionRecipes::itemPrefix);
         }
         ProcessMachines.crafting(output);
     }
@@ -50,7 +51,7 @@ public final class ReactionRecipes {
         if (group == Group.BASE) throw new IllegalArgumentException("Use the native pass for base recipes");
         for (var plan : book.catalog().group(group)) {
             var type = machine(plan.route().equipment(), book);
-            if (type != null) write(plan, book.recipe(type, plan.route()), book.output());
+            if (type != null) write(plan, book.recipe(type, plan.route()), book.output(), book.prefixes());
         }
     }
 
@@ -94,24 +95,25 @@ public final class ReactionRecipes {
         };
     }
 
-    private static void write(Plan plan, GTRecipeBuilder recipe, RecipeOutput output) {
+    private static void write(Plan plan, GTRecipeBuilder recipe, RecipeOutput output,
+                              Function<Species.Form, TagPrefixEntry> prefixes) {
         prepare(recipe, plan.reaction(), plan.route());
         for (var charge : plan.catalysts()) {
             var catalyst = charge.species();
             if (catalyst.form() == Species.Form.ITEM) {
                 recipe.notConsumable(item(catalyst, charge.amount()));
             } else if (catalyst.form().solid()) {
-                recipe.notConsumable(itemPrefix(catalyst.form()).value(), material(catalyst), charge.amount());
+                recipe.notConsumable(prefixes.apply(catalyst.form()).value(), material(catalyst), charge.amount());
             } else {
                 recipe.notConsumableFluid(fluid(material(catalyst), catalyst, charge.amount()));
             }
         }
-        inputs(recipe, plan.batch().inputs());
-        outputs(recipe, plan.batch().outputs());
+        inputs(recipe, plan.batch().inputs(), prefixes);
+        outputs(recipe, plan.batch().outputs(), prefixes);
         for (var roll : plan.batch().rolls()) {
             var product = roll.product();
             var stack = product.form() == Species.Form.ITEM ? item(product, roll.count()) :
-                    ChemicalHelper.get(itemPrefix(product.form()), material(product), roll.count());
+                    ChemicalHelper.get(prefixes.apply(product.form()), material(product), roll.count());
             if (roll.maxChance() == 10_000) {
                 recipe.chancedOutput(stack, roll.chance());
             } else {
@@ -126,7 +128,11 @@ public final class ReactionRecipes {
         recipe.addData("chemistry_direction", route.direction().name().toLowerCase(Locale.ROOT));
         if (route.conditions().steel()) recipe.addData("chemistry_steel", true);
         if (route.equipment().controlled()) recipe.addCondition(new VesselCondition(route));
-        if (route.conditions().cleanroom()) recipe.cleanroom(CleanroomType.CLEANROOM);
+        switch (route.conditions().room()) {
+            case NONE -> {}
+            case CLEAN -> recipe.cleanroom(CleanroomType.CLEANROOM);
+            case STERILE -> recipe.cleanroom(CleanroomType.STERILE_CLEANROOM);
+        }
         if (route.conditions().towerOnly()) recipe.disableDistilleryRecipes(true);
         if (route.circuit() > 0) recipe.circuitMeta(route.circuit());
         int coil = route.coil().resolve(s -> material(s).getBlastTemperature());
@@ -135,25 +141,35 @@ public final class ReactionRecipes {
     }
 
     static void inputs(GTRecipeBuilder recipe, Map<Species, Integer> inputs) {
+        inputs(recipe, inputs, ReactionRecipes::itemPrefix);
+    }
+
+    private static void inputs(GTRecipeBuilder recipe, Map<Species, Integer> inputs,
+                               Function<Species.Form, TagPrefixEntry> prefixes) {
         inputs.forEach((species, amount) -> {
             if (species.form() == Species.Form.ITEM) {
                 recipe.inputItems(item(species, amount));
                 return;
             }
             var material = material(species);
-            if (species.form().solid()) recipe.inputItems(itemPrefix(species.form()), material, amount);
+            if (species.form().solid()) recipe.inputItems(prefixes.apply(species.form()), material, amount);
             else recipe.inputFluids(fluid(material, species, amount));
         });
     }
 
     public static void outputs(GTRecipeBuilder recipe, Map<Species, Integer> outputs) {
+        outputs(recipe, outputs, ReactionRecipes::itemPrefix);
+    }
+
+    private static void outputs(GTRecipeBuilder recipe, Map<Species, Integer> outputs,
+                                Function<Species.Form, TagPrefixEntry> prefixes) {
         outputs.forEach((species, amount) -> {
             if (species.form() == Species.Form.ITEM) {
                 recipe.outputItems(item(species, amount));
                 return;
             }
             var material = material(species);
-            if (species.form().solid()) recipe.outputItems(itemPrefix(species.form()), material, amount);
+            if (species.form().solid()) recipe.outputItems(prefixes.apply(species.form()), material, amount);
             else recipe.outputFluids(fluid(material, species, amount));
         });
     }
@@ -172,6 +188,9 @@ public final class ReactionRecipes {
             case INGOT -> TagPrefix.ingot;
             case NUGGET -> TagPrefix.nugget;
             case HOT_INGOT -> TagPrefix.ingotHot;
+            case PLATE -> TagPrefix.plate;
+            case FOIL -> TagPrefix.foil;
+            case FLAKE -> throw new IllegalStateException("The pack must supply its ceramic flake prefix");
             case LIQUID, GAS, PLASMA, ITEM -> throw new IllegalArgumentException("Expected a material prefix, got " + form);
         };
     }

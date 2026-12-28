@@ -4,7 +4,9 @@ package cc.aoii.chemistry.recipe;
 import cc.aoii.chemistry.reaction.ReactionCatalog;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Route;
 import cc.aoii.chemistry.reaction.Reactions;
+import cc.aoii.chemistry.reaction.Species;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.TagPrefixEntry;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
@@ -16,14 +18,16 @@ import java.util.function.Function;
  * A missing machine omits only the routes that require it.
  */
 public record RecipeBook(RecipeOutput output, String namespace, Function<ChemicalProcess, GTRecipeTypeEntry> machines,
-                         Requirements requirements, ReactionCatalog catalog) {
+                         Requirements requirements, ReactionCatalog catalog,
+                         Function<Species.Form, TagPrefixEntry> prefixes) {
     @FunctionalInterface
     public interface Requirements {
         void apply(GTRecipeTypeEntry machine, String id, GTRecipeBuilder recipe, int contactKelvin);
     }
 
     public RecipeBook(RecipeOutput output, String namespace, Function<ChemicalProcess, GTRecipeTypeEntry> machines) {
-        this(output, namespace, machines, (machine, id, recipe, contactKelvin) -> {}, Reactions.standalone());
+        this(output, namespace, machines, (machine, id, recipe, contactKelvin) -> {}, Reactions.standalone(),
+                ReactionRecipes::itemPrefix);
     }
 
     public GTRecipeTypeEntry machine(ChemicalProcess machine) {
