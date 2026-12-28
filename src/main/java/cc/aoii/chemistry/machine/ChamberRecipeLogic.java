@@ -59,7 +59,7 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
     private final Component[] details = new Component[SIZE];
     private int installed;
     private long power;
-    private Rating rating = ChamberProgram.rating(293);
+    private Rating rating = ChamberProgram.plantRating(293);
     private IRecipeCapabilityHolder selected;
     private int parallelLimit = 1;
     private long voltageLimit = Long.MAX_VALUE;
@@ -83,7 +83,7 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
         for (var entry : plant().getPatternState(name).getCache().values()) {
             if (entry.getBlockState().is(pipe) && installed < SIZE) installed++;
         }
-        rating = ChamberProgram.rating(plant().getCoilType().getCoilTemperature());
+        rating = ChamberProgram.plantRating(plant().getCoilType().getCoilTemperature());
         var source = plant().getEnergyContainer();
         power = LongMath.saturatedMultiply(source.getInputVoltage(), source.getInputAmperage());
         ports.attach(plant());
@@ -127,8 +127,10 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
 
     public IRecipeCapabilityHolder scopedHandlers() { return selected; }
     public long parallelLimit() { return parallelLimit; }
-    void limitPressure(int kpa, int availableNitrogen) {
-        parallelLimit = Math.min(parallelLimit, ChamberPressure.limit(kpa, availableNitrogen));
+    void limitPressure(int kpa, int availableNitrogen, int availableVacuum) {
+        int pressureLimit = ChamberPressure.belowAtmosphere(kpa)
+                ? ChamberPressure.vacuumLimit(kpa, availableVacuum) : ChamberPressure.limit(kpa, availableNitrogen);
+        parallelLimit = Math.min(parallelLimit, pressureLimit);
     }
     public long voltageLimit() { return voltageLimit; }
     long hostVoltage() { return plant().getMaxVoltage(); }
@@ -144,6 +146,24 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
     public int requiredNitrogen(int slot) {
         return demands[slot] == null || finished(slot) ? 0 : demands[slot].nitrogen();
     }
+    public int vacuum() { return schedule.vacuum(); }
+    public int reservedVacuum() { return isSuspend() ? 0 : schedule.reservedVacuum(); }
+    public int requiredVacuum(int slot) {
+        return demands[slot] == null || finished(slot) ? 0 : demands[slot].vacuum();
+    }
+
+    /** Only query adjacent pumps for an explicit vacuum order or an unfinished paid batch. */
+    private int vacuumSupply() {
+        for (int slot = 0; slot < installed; slot++) {
+            if (!enabled(slot) || !ChamberPressure.belowAtmosphere(kpa[slot]) && requiredVacuum(slot) == 0) continue;
+            if (plant() instanceof ChamberPressure.VacuumSource source) {
+                return ChamberPressure.vacuumCapacity(source.vacuumTier());
+            }
+            break;
+        }
+        return 0;
+    }
+
     public int heatLimit() { return rating.maxKelvin(); }
     public DyeColor color(int slot) { return ChamberPorts.color(slot); }
     public State state(int slot) { return slot < installed ? schedule.state(slot) : State.MISSING; }
@@ -224,7 +244,7 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
 
     public void setKpa(int slot, int value) {
         if (isRemote()) return;
-        kpa[slot] = ChamberProgram.pressureTarget(value);
+        kpa[slot] = ChamberProgram.plantPressureTarget(value);
         changed(false);
     }
 
@@ -307,7 +327,7 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
             clearFailureReason();
         }
         try {
-            var capacity = new Capacity(installed, totalParallels(), power, ports.nitrogen(plant()));
+            var capacity = new Capacity(installed, totalParallels(), power, ports.nitrogen(plant()), vacuumSupply());
             schedule.visit(this, capacity, enabled, tick, search);
             nextChamber = schedule.firstWaiting();
             nextPaid = schedule.firstPaid();
@@ -355,14 +375,16 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
         return jobs[slot] != null && elapsed[slot] >= jobs[slot].duration;
     }
 
-    @Override public Demand prepare(int slot, int availableParallels, long availablePower, int availableNitrogen) {
+    @Override public Demand prepare(int slot, int availableParallels, long availablePower, int availableNitrogen,
+                                    int availableVacuum) {
         blocked = State.IDLE;
         if (suspendAfterFinish || (explicit != null && admitted >= 0)) return null;
         selected = ports.view(slot);
         parallelLimit = Math.min(requested[slot], availableParallels);
         voltageLimit = availablePower;
         try {
-            offer = orders.prepare(lock(slot), explicit, rating, kelvin[slot], kpa[slot], availablePower, availableNitrogen);
+            offer = orders.prepare(lock(slot), explicit, rating, kelvin[slot], kpa[slot], availablePower,
+                    availableNitrogen, availableVacuum);
             if (explicit == null || orders.origin != null) previews[slot] = orders.origin;
             limits[slot] = orders.limit;
             details[slot] = orders.detail;

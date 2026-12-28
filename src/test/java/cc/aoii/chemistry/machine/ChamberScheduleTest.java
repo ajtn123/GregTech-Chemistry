@@ -27,6 +27,7 @@ class ChamberScheduleTest {
         final int[] deliveries = new int[SIZE];
         final int[] lastDelivery = new int[SIZE];
         final int[] availableNitrogen = new int[SIZE];
+        final int[] availableVacuum = new int[SIZE];
         int feed = 100;
         int charges;
         int requests;
@@ -63,9 +64,10 @@ class ChamberScheduleTest {
         }
 
         @Override
-        public Demand prepare(int slot, int parallels, long power, int nitrogen) {
+        public Demand prepare(int slot, int parallels, long power, int nitrogen, int vacuum) {
             assertNull(paid[slot]);
             availableNitrogen[slot] = nitrogen;
+            availableVacuum[slot] = vacuum;
             requests++;
             return feed <= 0 || blocked[slot] != null ? null : offers[slot];
         }
@@ -261,7 +263,7 @@ class ChamberScheduleTest {
         assertEquals(16, ChamberPressure.limit(200, 3000));
         assertThrows(IllegalArgumentException.class, () -> ChamberPressure.limit(600, -1));
         assertThrows(IllegalArgumentException.class, () -> ChamberPressure.required(601, 1));
-        assertThrows(IllegalArgumentException.class, () -> ChamberPressure.required(50, 2));
+        assertThrows(IllegalArgumentException.class, () -> ChamberPressure.required(19, 2));
         assertThrows(IllegalArgumentException.class, () -> ChamberPressure.required(300, 0));
         assertThrows(ArithmeticException.class, () -> ChamberPressure.required(600, Integer.MAX_VALUE));
     }
@@ -389,12 +391,97 @@ class ChamberScheduleTest {
     }
 
     @Test
+    void everyEvacuatedParallelNeedsPumpCapacityAndNoNitrogen() {
+        assertEquals(0, ChamberPressure.vacuumRequired(0, 4));
+        assertEquals(0, ChamberPressure.vacuumRequired(100, 4));
+        assertEquals(Integer.MAX_VALUE, ChamberPressure.vacuumLimit(600, 0));
+        assertEquals(0, ChamberPressure.vacuumLimit(80, 19));
+        assertEquals(2, ChamberPressure.vacuumLimit(80, ChamberPressure.vacuumCapacity(2)));
+        assertEquals(4, ChamberPressure.vacuumLimit(90, ChamberPressure.vacuumCapacity(2)));
+        for (int kpa = 20; kpa < 100; kpa++) {
+            for (int count : new int[]{1, 3, 65536}) {
+                int drop = ChamberPressure.vacuumRequired(kpa, count);
+                assertEquals((100 - kpa) * count, drop);
+                assertEquals(count, ChamberPressure.vacuumLimit(kpa, drop));
+                assertEquals(count - 1, ChamberPressure.vacuumLimit(kpa, drop - 1));
+                assertEquals(0, ChamberPressure.required(kpa, count));
+            }
+        }
+        assertThrows(IllegalArgumentException.class, () -> ChamberPressure.vacuumRequired(19, 1));
+        assertThrows(IllegalArgumentException.class, () -> ChamberPressure.vacuumCapacity(-1));
+        assertThrows(IllegalArgumentException.class, () -> ChamberPressure.vacuumLimit(20, -1));
+        assertThrows(ArithmeticException.class, () -> ChamberPressure.vacuumRequired(20, Integer.MAX_VALUE));
+    }
+
+    @Test
+    void pumpAndReservoirAreIndependentAcrossPauseRestoreAndOutputBacklog() {
+        var plant = new Plant();
+        var full = new Capacity(4, 16, 240, 1000, 40);
+        plant.offers[0] = Demand.atPressure(2, 60, 80);
+        plant.offers[1] = Demand.atPressure(1, 30, 60);
+        plant.offers[2] = Demand.atPressure(2, 60, 600);
+        plant.duration[0] = 2;
+        plant.pass(full, false, true);
+        assertArrayEquals(new int[]{40, 0, 0, 0}, plant.availableVacuum);
+        assertEquals(VACUUM, plant.bank.state(1));
+        assertEquals(40, plant.bank.reservedVacuum());
+        assertEquals(1000, plant.bank.reservedNitrogen());
+        assertEquals(2, plant.charges);
+        plant.offers[0] = null;
+        plant.stopped = 1;
+        plant.pass(full, true, true);
+        assertEquals(PAUSED, plant.bank.state(0));
+        assertEquals(3, plant.charges);
+        plant.stopped = 0;
+        plant.bank.restore(plant.bank.firstWaiting(), plant.bank.firstPaid());
+        var low = new Capacity(4, 16, 240, 1000, 39);
+        plant.pass(low, true, true);
+        assertEquals(VACUUM, plant.bank.state(0));
+        assertEquals(VACUUM, plant.bank.state(1));
+        assertEquals(2, plant.remaining[0]);
+        assertEquals(60, plant.bank.drawn());
+        assertEquals(0, plant.bank.reservedVacuum());
+        plant.fullOutputs = 1;
+        for (int i = 0; i < 5; i++) plant.pass(full, true, true);
+        assertEquals(OUTPUT, plant.bank.state(0));
+        assertTrue(plant.remaining[1] < 40);
+        assertEquals(40, plant.bank.reservedVacuum());
+        plant.fullOutputs = 0;
+        plant.pass(low, true, false);
+        assertEquals(1, plant.lastDelivery[0]);
+        assertEquals(1, plant.deliveries[0]);
+        assertEquals(3, plant.charges);
+        assertEquals(60, plant.bank.drawn());
+    }
+
+    @Test
+    void failedPaymentAndFailedTicksReleaseVacuumInTheSamePass() {
+        var plant = new Plant();
+        var capacity = new Capacity(3, 8, 90, 0, 20);
+        plant.failCommit = 0;
+        Arrays.fill(plant.offers, Demand.atPressure(1, 30, 80));
+        plant.pass(capacity, false, true);
+        assertEquals(20, plant.availableVacuum[1]);
+        assertEquals(RUNNING, plant.bank.state(1));
+        assertEquals(VACUUM, plant.bank.state(2));
+        plant.waits = 1 << 1;
+        plant.pass(capacity, true, true);
+        assertEquals(CONDITIONS, plant.bank.state(1));
+        assertEquals(RUNNING, plant.bank.state(2));
+        assertEquals(2, plant.charges);
+        assertEquals(20, plant.bank.reservedVacuum());
+    }
+
+    @Test
     void invalidCostsAndOverflowCannotReserveExtraResources() {
         assertThrows(IllegalArgumentException.class, () -> new Demand(0, 1));
         assertThrows(IllegalArgumentException.class, () -> new Demand(1, 0));
         assertThrows(IllegalArgumentException.class, () -> new Capacity(5, 0, 0));
         assertThrows(IllegalArgumentException.class, () -> new Capacity(4, 1, 30, -1));
-        assertThrows(IllegalArgumentException.class, () -> new Demand(1, 30, -1));
+        assertThrows(IllegalArgumentException.class, () -> new Capacity(4, 1, 30, 0, -1));
+        assertThrows(IllegalArgumentException.class, () -> new Demand(1, 30, -1, 0));
+        assertThrows(IllegalArgumentException.class, () -> new Demand(1, 30, 0, -1));
+        assertThrows(IllegalArgumentException.class, () -> new Demand(1, 30, 10, 10));
         var plant = new Plant();
         plant.offers[0] = new Demand(Integer.MAX_VALUE, 10);
         plant.offers[1] = new Demand(1, Long.MAX_VALUE - 1);

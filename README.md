@@ -87,7 +87,7 @@ The first press during production locks the current batch. **Auto** clears the l
 is a separate recipe. A missing lock target waits until the recipe returns or you clear it.
 
 In the pack, hover **Reactor settings** on either reactor recipe in JEI to see its operating range
-and fastest setting with full coils. In a chamber, check the **Next** lines for the direction,
+and automatic settings with full coils. In a chamber, check the **Next** lines for the direction,
 actual targets, guaranteed output and cost of one batch before discounts, overclocking and parallel
 work. The preview uses the installed coils. A locked program keeps its preview even when paused
 or empty. **Auto temperature and pressure** resets both targets while keeping the lock.
@@ -119,7 +119,7 @@ GT applies the coil discount and overclocks before each job reserves its final E
 | Dinitrogen tetroxide from nitrogen dioxide | 293–340 K | 250–600 kPa | **Low temperature** and high pressure |
 | Nitrogen dioxide from dinitrogen tetroxide | 360–510 K | 100–200 kPa | Low pressure |
 
-Enter **0** on either control for the fastest available setting on that axis. The installed coils
+Enter **0** on either control for its fastest setting without a vacuum pump. The installed coils
 limit temperature. Dinitrogen tetroxide forms fastest at 293 K. All other adjustable programs
 favor the warm end of their range. Faster batches draw more EU per tick. Other recipes
 use their own fixed conditions. Changes apply at the next start. Feeding cold material or filling a
@@ -131,7 +131,7 @@ preserves the job in the same slot. Restore the pipe to resume. Keep the control
 
 ### Supplying pressure
 
-One batch per chamber runs on the built-in regulator at any supported pressure. To run more
+One batch per chamber runs on the built-in regulator at 100 kPa or higher. To run more
 at once, paint a standard GT fluid input hatch **cyan** and fill it with high-pressure nitrogen
 from a [compressor](#compressing-gases). A hatch with multiple tanks works. The hatch must
 belong only to this plant. A network hatch, an infinite source or ordinary nitrogen gives no
@@ -147,6 +147,26 @@ The controller shows the amount reserved and the total supply. When a new batch 
 plant reduces parallel count to fit the available gas and keeps the selected pressure. Draining
 the reservoir can pause a paid job. Restore the gas to resume with its original settings.
 A paused or finished job releases its reservation, including while waiting for output space.
+
+### Using a vacuum pump
+
+Place a working steam or electric vacuum pump horizontally adjacent to the Chemical Plant
+controller. Enter **20–99 kPa** on a supported chamber. Auto stays at 100 kPa for these
+directions, so the pump is optional. Ordinary reactors keep the pressure ranges in the table.
+
+Vacuum speeds up five reactions that release gas and favor low pressure. The two carbonates
+release carbon dioxide. The other three recover ammonia, reform methane with steam or split
+dinitrogen tetroxide. JEI marks these directions under **Reactor settings**.
+
+Each tier of the strongest connected pump supplies a 20 kPa pressure drop. Each simultaneous
+batch, including the first, reserves the difference between 100 kPa and its target. A tier 2
+pump supports one batch at 60 kPa, two at 80 kPa or four at 90 kPa across the whole plant.
+Multiple pumps provide redundancy. Their tiers do not add together.
+
+At 80 kPa a batch takes 5% less time than at 100 kPa, rounded up to whole ticks. The maximum
+saving is 20% at 20 kPa. The reactor draws the same EU/t and the pump uses its own supply.
+When capacity runs low, a new order can start fewer batches. A paid order waits for its
+original pressure, even across a reload. Finished and paused orders free the pump.
 
 ## Selecting a reaction direction
 

@@ -9,7 +9,9 @@ import cc.aoii.chemistry.reaction.ReactionCatalog.Equipment;
 import cc.aoii.chemistry.reaction.Reactions;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -158,6 +160,51 @@ class ChamberProgramTest {
         assertEquals(Limit.COLD, hot.window().limit(vessel, condensed));
         assertEquals(Limit.NONE, cold.window().limit(vessel, condensed));
         assertEquals(Limit.NONE, hot.window().limit(vessel, split));
+    }
+
+    @Test void onlyLowPressureGasProducingDirectionsCanUseThePlantPump() {
+        var routes = new HashSet<String>();
+        var plant = ChamberProgram.plantRating(1600);
+        var ordinary = ChamberProgram.rating(1600);
+        for (var plan : Reactions.CATALOG.plans()) {
+            var route = plan.route();
+            if (route.conditions().chamber() == null) continue;
+            var program = ChamberProgram.find(plan.reaction(), route.direction().name().toLowerCase(Locale.ROOT));
+            var nominal = route.cost();
+            var automatic = program.preview(plant, 0, 0, nominal.euPerTick(), nominal);
+            assertEquals(nominal, automatic.cost(), route.path());
+            assertTrue(automatic.point().kpa() >= 100);
+            assertNull(program.preview(ordinary, 0, 80, nominal.euPerTick(), nominal).cost());
+            var quote = program.preview(plant, 0, 80, nominal.euPerTick(), nominal);
+            if (!program.vacuumAssist()) {
+                assertEquals(Limit.LOW_PRESSURE, quote.limit(), route.path());
+                continue;
+            }
+            routes.add(route.path());
+            assertEquals(80, quote.point().kpa());
+            assertEquals(new Cost(Math.ceilDiv(nominal.ticks() * 95, 100), nominal.euPerTick()), quote.cost());
+            assertEquals(Limit.VOLTAGE, program.preview(plant, 0, 20, nominal.euPerTick() - 1, nominal).limit());
+        }
+        assertEquals(Set.of("quicklime_from_calcite", "magnesia_from_magnesite", "calcium_chloride_from_quicklime",
+                "steam_reforming", "nitrogen_dioxide_from_tetroxide"), routes);
+    }
+
+    @Test void vacuumKeepsHeatAndVoltageChecksAndRoundsUpAtIntermediatePressures() {
+        var kiln = ChamberProgram.find("carbonate/calcite", "forward");
+        var plant = ChamberProgram.plantRating(1600);
+        var nominal = new Cost(200, 30);
+        assertEquals(Limit.COLD, kiln.preview(plant, 1000, 80, 30, nominal).limit());
+        assertEquals(Limit.INCOMPATIBLE, kiln.preview(plant, 0, 19, 30, nominal).limit());
+        assertEquals(new Cost(200, 30), kiln.preview(plant, 0, 99, 30, nominal).cost());
+        assertEquals(new Cost(161, 30), kiln.preview(plant, 0, 21, 30, nominal).cost());
+        assertEquals(new Cost(160, 30), kiln.preview(plant, 0, 20, 30, nominal).cost());
+        var cool = kiln.preview(plant, 1050, 100, 30, nominal).cost();
+        assertEquals(new Cost(Math.ceilDiv(4 * cool.ticks(), 5), cool.euPerTick()),
+                kiln.preview(plant, 1050, 20, 30, nominal).cost());
+        assertEquals(0, ChamberProgram.plantPressureTarget(0));
+        assertEquals(20, ChamberProgram.plantPressureTarget(1));
+        assertEquals(80, ChamberProgram.plantPressureTarget(80));
+        assertEquals(600, ChamberProgram.plantPressureTarget(Integer.MAX_VALUE));
     }
 
     @Test void automaticHeatTracksInstalledCoilsButManualSettingsCannotExceedThem() {

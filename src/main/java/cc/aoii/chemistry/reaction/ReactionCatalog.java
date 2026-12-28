@@ -236,7 +236,7 @@ public final class ReactionCatalog {
                     conditions.chamber, conditions.towerOnly));
         }
 
-        /** The ordinary GT machine retains its native behavior. Only a plant chamber has setpoints. */
+        /** Ordinary reactors and the plant use the same standard window before overclocking. */
         public Route inChamber(OperatingWindow range) {
             return with(new Conditions(conditions.contactKelvin, conditions.cleanroom, conditions.catalysts,
                     Objects.requireNonNull(range), conditions.towerOnly));
