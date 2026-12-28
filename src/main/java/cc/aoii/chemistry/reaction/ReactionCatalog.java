@@ -94,6 +94,11 @@ public final class ReactionCatalog {
             return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0,
                     new Coil(kelvin, null), null, this, Scale.ONE, Conditions.NONE);
         }
+
+        public Route blast(Equipment machine, String path, int ticks, int euPerTick, Species product, int marginKelvin) {
+            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0,
+                    new Coil(marginKelvin, Objects.requireNonNull(product)), null, this, Scale.ONE, Conditions.NONE);
+        }
     }
 
     public enum Direction { FORWARD, REVERSE }
@@ -178,8 +183,7 @@ public final class ReactionCatalog {
         }
 
         public static Route blast(String path, int ticks, int euPerTick, Species product, int marginKelvin) {
-            return new Route(Equipment.BLAST_FURNACE, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0,
-                    new Coil(marginKelvin, Objects.requireNonNull(product)), null, Group.BASE, Scale.ONE, Conditions.NONE);
+            return Group.BASE.blast(Equipment.BLAST_FURNACE, path, ticks, euPerTick, product, marginKelvin);
         }
 
         public static Route retort(String path, int ticks, int euPerTick, OperatingWindow conditions) {
@@ -276,6 +280,10 @@ public final class ReactionCatalog {
                 case REACTOR -> validateSlots(batch, route, 2, 2, 3, 2);
                 case MIXER -> validateSlots(batch, route, 6, 1, 2, 1);
                 case ELECTROLYZER -> validateSlots(batch, route, 2, 6, 1, 6);
+                case CHEMICAL_BATH -> validateSlots(batch, route, 1, 6, 2, 1);
+                case CENTRIFUGE -> validateSlots(batch, route, 2, 6, 2, 6);
+                case BLAST_FURNACE -> validateSlots(batch, route, 3, 3, 1, 1);
+                case REACTION_FURNACE -> validateSlots(batch, route, 3, 3, 3, 3);
                 case DISTILLERY -> validateSlots(batch, route, 1, 1, 1, 1);
                 case FERMENTER -> validateSlots(batch, route, 1, 1, 1, 1);
                 case LARGE_REACTOR -> validateSlots(batch, route, 3, 3, 5, 4);

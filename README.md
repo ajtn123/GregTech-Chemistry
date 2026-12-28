@@ -12,7 +12,7 @@ Install the same build on the client and server. The mod ID is `gregtech_chemist
 
 - **GT8 alone** runs its built-in chemical recipes and generator fuels. Removing Chemistry
   restores that recipe pass automatically. Existing worlds have no migration path.
-- **GT8 with Chemistry** loads the reaction catalog, 12 base recipe groups and common processes.
+- **GT8 with Chemistry** loads the reaction catalog, 11 base recipe groups and common processes.
   A process plant, heated reactor and electrochemical cell provide 19 processing modes.
   Chemistry also registers Retorts, Compact Evaporators, Filter Presses, Compact Gas Compressors,
   casings, glass, components and four catalyst and membrane hatches.
@@ -457,6 +457,32 @@ distillery circuit collects water and the second collects hydrochloric acid. Bot
 retain the solid. Reducing five oxide dusts takes 8,000 mB of hydrogen for osmium
 or 8,000 mB of hydrochloric acid for ruthenium. Each produces 4,000 mB of water.
 
+## Refining naquadah
+
+In the pack, leach six oxide mixture dusts with 2,000 mB of fluoroantimonic acid at 4,200 K.
+Mix 5,000 mB of emulsion with three sodium hydroxide dusts to recover four naquadah dusts
+and 3,000 mB of low-purity solution. Two mixer batches supply one activation.
+
+| Neutron Activator feed | Output | Next operation |
+| --- | --- | --- |
+| 6,000 mB low-purity solution and two naquadah dusts | 4,000 mB impure enriched solution | Fluorinate, bind xenon and recover the gold electrolyte |
+| 1,000 mB fluoroantimonic acid and six enriched dusts | 4,000 mB impure naquadria solution and one indium phosphide | Fluorinate, exchange radon for xenon and prepare the caesium bath |
+
+Use six sodium dusts in the Chemical Bath for six full naquadria sulfate dusts per batch.
+The secondary liquor from the radon step and the last cut of the enriched waste tower also
+supply trace naquadria. Each 3,000 mB batch of acidified liquor gives two tiny sulfate
+dusts plus independent 60% and 40% chances for one more each. The average is three tiny
+dusts. Keep the waste tower's two liquid cuts in order, naquadria first and enriched second.
+
+Both the Electric Blast Furnace and the Reaction Furnace reduce six sulfate dusts with
+2,000 mB of hydrogen. Each returns one hot ingot and 1,000 mB of sulfuric acid. Use
+7,000 K for enriched naquadah and 9,000 K for naquadria. Both furnaces also recover
+titanium at 1,941 K and trinium at its registered blast temperature.
+
+With Chemistry installed without Core, the Large Chemical Reactor can split naquadah dust
+directly into both impure solutions. Use the Centrifuge to separate each grade. The pack
+omits those three routes because Core supplies the neutron activator.
+
 ## Recovering rare earths
 
 The ordinary sludge route splits rare earth dust into light and heavy fractions. Each
@@ -559,10 +585,10 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The pack catalog covers 679 transformations on 718 complete routes before native GT8 copies.
-These include 336 equation routes, 91 formulations and 291 recoveries.
-The [recipe book](src/main/java/cc/aoii/chemistry/recipe/RecipeBook.java) uses the common
-catalog by default. Core adds two Electrolyzer equations through `Reactions.withPackMaterials`
+The pack catalog covers 715 transformations on 758 complete routes before native GT8 copies.
+These include 362 equation routes, 94 formulations and 302 recoveries.
+The [recipe book](src/main/java/cc/aoii/chemistry/recipe/RecipeBook.java) selects the standalone
+catalog by default. Core adds two Electrolyzer equations to the common set through `Reactions.withPackMaterials`
 using the registered IDs of trinium compound and raw aluminum. The shared entries, including
 sand, bone meal and sphalerite, retain the same quantities in both catalogs. The 17 resin
 carriers have separate engraving recipes for each installation. Another 21 electrode templates

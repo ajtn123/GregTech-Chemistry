@@ -28,17 +28,6 @@ public final class ChemicalBaths {
     private ChemicalBaths() {}
 
     public static void register(RecipeBook book) {
-        book.recipe(CHEMICAL_BATH_RECIPES, "naquadria_sulfate_dust")
-                .inputItems(TagPrefix.dust, GTMaterials.Sodium, 6)
-                .inputFluids(AcidicNaquadriaCaesiumfluoride, 3000)
-                .outputItems(TagPrefix.dust, GTMaterials.NaquadriaSulfate, 6)
-                .outputItems(TagPrefix.dust, GTMaterials.TriniumSulfide, 2)
-                .outputItems(TagPrefix.dust, SodiumFluoride, 8)
-                .outputItems(TagPrefix.dust, SodiumSulfate, 7)
-                .chancedOutput(TagPrefix.dust, GTMaterials.Caesium, 8000)
-                .EUt(120)
-                .duration(200)
-                .save(book.output());
         book.recipe(CHEMICAL_BATH_RECIPES, "caesium_hydroxide_dust")
                 .inputItems(TagPrefix.dust, GTMaterials.Caesium, 2)
                 .inputFluids(GTMaterials.HydrogenPeroxide, 1000)

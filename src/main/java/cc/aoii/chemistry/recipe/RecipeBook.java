@@ -23,7 +23,7 @@ public record RecipeBook(RecipeOutput output, String namespace, Function<Chemica
     }
 
     public RecipeBook(RecipeOutput output, String namespace, Function<ChemicalProcess, GTRecipeTypeEntry> machines) {
-        this(output, namespace, machines, (machine, id, recipe, contactKelvin) -> {}, Reactions.CATALOG);
+        this(output, namespace, machines, (machine, id, recipe, contactKelvin) -> {}, Reactions.standalone());
     }
 
     public GTRecipeTypeEntry machine(ChemicalProcess machine) {

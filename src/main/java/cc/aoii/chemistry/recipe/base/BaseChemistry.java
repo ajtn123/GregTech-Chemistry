@@ -27,7 +27,6 @@ public final class BaseChemistry {
         GemSlurryRecipes.init(provider);
         GrowthMediumRecipes.init(provider);
         MixerRecipes.init(provider);
-        NaquadahRecipes.init(provider);
         NuclearRecipes.init(provider);
         ReactorRecipes.init(provider);
         SeparationRecipes.init(provider);

@@ -7,6 +7,21 @@ public final class Reactions {
 
     private Reactions() {}
 
+    /** Installations without an ore preparation line or neutron activator retain direct naquadah separation. */
+    public static ReactionCatalog standalone() {
+        return Standalone.CATALOG;
+    }
+
+    private static final class Standalone {
+        private static final ReactionCatalog CATALOG = createStandalone();
+
+        private static ReactionCatalog createStandalone() {
+            var catalog = new ReactionCatalog.Builder(Reactions.CATALOG);
+            NaquadahReactions.standalone(catalog);
+            return catalog.build();
+        }
+    }
+
     /** Called once by an integration after its extra material and item holders have been registered. */
     public static ReactionCatalog withPackMaterials(String triniumCompoundId, String rawAluminumId) {
         var catalog = new ReactionCatalog.Builder(CATALOG);
@@ -24,6 +39,7 @@ public final class Reactions {
         MetallurgyReactions.register(catalog);
         RareEarthReactions.register(catalog);
         PlatinumReactions.register(catalog);
+        NaquadahReactions.register(catalog);
         PetroleumReactions.register(catalog);
         PolymerReactions.register(catalog);
         OrganicReactions.register(catalog);

@@ -555,14 +555,6 @@ public final class ChemicalReactions {
                 .EUt(480)
                 .duration(150)
                 .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "antimony_trifluoride_dust_a")
-                .inputItems(TagPrefix.dust, AntimonyTrichloride, 4)
-                .inputFluids(GTMaterials.HydrofluoricAcid, 3000)
-                .outputItems(TagPrefix.dust, GTMaterials.AntimonyTrifluoride, 4)
-                .outputFluids(GTMaterials.HydrochloricAcid.getFluid(3000))
-                .EUt(480)
-                .duration(210)
-                .save(book.output());
         book.recipe(CHEMICAL_RECIPES, "hydrobromic_acid")
                 .inputFluids(GTMaterials.Bromine, 1000)
                 .inputFluids(GTMaterials.Hydrogen, 1000)
@@ -690,13 +682,6 @@ public final class ChemicalReactions {
                 .outputFluids(GTMaterials.Water.getFluid(1000))
                 .EUt(30)
                 .duration(300)
-                .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "antimony_pentafluoride")
-                .inputItems(TagPrefix.dust, GTMaterials.AntimonyTrifluoride, 4)
-                .inputFluids(GTMaterials.Fluorine, 2000)
-                .outputFluids(AntimonyPentafluoride.getFluid(1000))
-                .EUt(480)
-                .duration(100)
                 .save(book.output());
         book.recipe(CHEMICAL_RECIPES, "rhenium_dust")
                 .inputFluids(AmmoniumPerrhenate, 1000)
@@ -2170,15 +2155,6 @@ public final class ChemicalReactions {
                 .EUt(1920)
                 .duration(600)
                 .save(book.output());
-        book.recipe(LARGE_CHEMICAL_RECIPES, "hexafluorophosphoric_acid")
-                .inputFluids(AntimonyPentafluoride, 1000)
-                .inputFluids(PhosphorusTrichloride, 1000)
-                .inputFluids(GTMaterials.HydrofluoricAcid, 1000)
-                .outputItems(TagPrefix.dust, AntimonyTrichloride, 4)
-                .outputFluids(HexafluorophosphoricAcid.getFluid(1000))
-                .EUt(30720)
-                .duration(280)
-                .save(book.output());
         book.recipe(LARGE_CHEMICAL_RECIPES, "difluorobenzophenone_dust")
                 .inputItems(ChemicalForms.CATALYST, ZnFeAlClCatalyst)
                 .inputFluids(Fluorotoluene, 1000)
@@ -2236,14 +2212,6 @@ public final class ChemicalReactions {
                 .EUt(30720)
                 .duration(340)
                 .cleanroom(CleanroomType.CLEANROOM)
-                .save(book.output());
-        book.recipe(LARGE_CHEMICAL_RECIPES, "titanium_trifluoride_dust")
-                .circuitMeta(24)
-                .inputItems(TagPrefix.dust, GTMaterials.Titanium)
-                .inputFluids(GTMaterials.Fluorine, 3000)
-                .outputItems(TagPrefix.dust, GTMaterials.TitaniumTrifluoride, 4)
-                .EUt(30720)
-                .duration(600)
                 .save(book.output());
         book.recipe(LARGE_CHEMICAL_RECIPES, "diaminodiphenylmethanmixture")
                 .inputFluids(GTMaterials.Formaldehyde, 1000)

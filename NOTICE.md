@@ -27,6 +27,7 @@ The source paths below are relative to `com.gtocore`. The new packages are under
 | `reaction/SeparationReactions` and `reaction/SolutionReactions` | `data/recipe/processing/StoneDustProcess`, `data/recipe/classified/Mixer` and `Dehydrator` | Retain the mineral, dissolution and drying quantities and add filtration and solvent recovery alternatives. |
 | `reaction/MetallurgyReactions` | `data/recipe/processing/StoneDustProcess` and `data/recipe/classified/ChemicaRreactor` | Express red slurry, sulfate exchange and titanium halides as catalog routes with an explicit water loss. |
 | `reaction/ElectrolysisReactions` and `recipe/Electrolysis` | `data/recipe/classified/Electrolyzer` and `data/recipe/processing/` loaders `NaquadahProcess`, `StoneDustProcess` and `Lanthanidetreatment` | Express separations in GT8 formula units, balance the trinium and aluminum charges and bind the pack workpieces by their registered keys. |
+| `reaction/NaquadahReactions` and `recipe/NaquadahProcessing` | `data/recipe/processing/NaquadahProcess`, `data/recipe/classified/ChemicalBath` and `data/recipe/classified/ChemicaRreactor` | Share isotope-specific furnace charges, separate measured trace yields and balance the halide reagents. |
 | `reaction/PlatinumReactions` | `data/recipe/processing/PlatGroupMetals` and `data/recipe/classified/ReactionFurnace` | Unify the sludge routes, model the industrial separation yields and reconcile the palladium, rhodium, osmium and ruthenium batches. |
 | `reaction/OrganicSpecies`, `reaction/PetroleumReactions` and `reaction/PetroleumFractions` | `data/recipe/classified/ChemicaRreactor`, `Desulfurizer`, `PetrochemicalPlant` and `data/recipe/generated/PetrochemRecipes` | Share industrial sulfur recovery rates, cracking grades, direct refining and ordered fuel fractions. |
 | `reaction/Fractionation` and `reaction/Blending` | `data/recipe/MiscRecipe` and `data/recipe/classified/` loaders `Fermenting`, `Distillery` and `Mixer` | Keep the fermentation selector, specialist still cuts, prepared coolant and industrial fuel grades. |
@@ -38,7 +39,7 @@ The source paths below are relative to `com.gtocore`. The new packages are under
 
 ## GregTech CEu and integrations
 
-The 12 base processing groups and the common recipes in [recipe/base](src/main/java/cc/aoii/chemistry/recipe/base)
+The 11 base processing groups and the common recipes in [recipe/base](src/main/java/cc/aoii/chemistry/recipe/base)
 adapt the [native chemical recipes](https://github.com/ajtn123/GregTech-Modern/tree/f013911b33680b6b3c1fe3462c74bfc2d659634d/src/main/java/com/gregtechceu/gtceu/data/recipe/serialized/chemistry)
 by the GregTech CEu team and contributors under LGPL-3.0-only. Chemistry maintains its own entry point and
 implementations. The original sources remain the standalone fallback in GT8. The material units
@@ -54,6 +55,9 @@ from GregTech Odyssey in place of the direct formic acid recipe from `AntidoteRe
 The four sludge treatment and separation routes in
 [RareEarthReactions](src/main/java/cc/aoii/chemistry/reaction/RareEarthReactions.java)
 adapt `RareEarthRecipes` from the same GregTech CEu revision.
+[NaquadahReactions](src/main/java/cc/aoii/chemistry/reaction/NaquadahReactions.java)
+adapts `NaquadahRecipes` from that revision. The direct split and two centrifuge shortcuts
+are available in the standalone catalog. Both installations share four blast furnace routes.
 [PlatinumReactions](src/main/java/cc/aoii/chemistry/reaction/PlatinumReactions.java)
 also adapts `PlatGroupMetalsRecipes` from that revision. It keeps the six complementary
 native paths and uses the industrial parameters where the two sources overlap.
