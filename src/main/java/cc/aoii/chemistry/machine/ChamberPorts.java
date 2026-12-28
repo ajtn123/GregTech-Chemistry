@@ -26,10 +26,11 @@ import java.util.Map;
 
 /** Narrow both GT lookup and GT I/O to the same inventory. Never repaint or subscribe a second time. */
 final class ChamberPorts {
-    private static final DyeColor[] COLORS = {DyeColor.BLUE, DyeColor.ORANGE, DyeColor.LIME, DyeColor.PURPLE};
+    private static final DyeColor[] COLORS = {DyeColor.BLUE, DyeColor.ORANGE, DyeColor.LIME, DyeColor.PURPLE,
+            DyeColor.RED, DyeColor.YELLOW, DyeColor.GREEN, DyeColor.MAGENTA};
 
-    static DyeColor color(int slot) {
-        return COLORS[slot];
+    DyeColor color(int slot) {
+        return COLORS[layout.colorIndex(slot)];
     }
 
     private static final class View implements IRecipeCapabilityHolder {
@@ -73,12 +74,24 @@ final class ChamberPorts {
         final MultiblockPartMachine part;
         final RecipeHandlerList source;
         final boolean material;
+        final int depth;
+        final ChamberBuffer<?> buffer;
+        int address = -1;
         int paint;
 
-        Port(MultiblockPartMachine part, RecipeHandlerList source) {
+        Port(WorkableMultiblockMachine machine, MultiblockPartMachine part, RecipeHandlerList source, boolean complex) {
             this.part = part;
             this.source = source;
             material = source.hasCapability(ItemRecipeCapability.CAP) || source.hasCapability(FluidRecipeCapability.CAP);
+            buffer = complex && material ? ChamberBuffer.from(machine, part, source) : null;
+            if (complex && part != null && material) {
+                var delta = part.getBlockPos().subtract(machine.getBlockPos());
+                var front = machine.getFrontFacing();
+                depth = Math.abs(delta.getX() * front.getStepX() + delta.getY() * front.getStepY()
+                        + delta.getZ() * front.getStepZ());
+            } else {
+                depth = 0;
+            }
         }
 
         int colorNow() {
@@ -88,9 +101,12 @@ final class ChamberPorts {
 
     private final List<Port> ports = new ArrayList<>();
     private final List<FluidHatchPartMachine> tanks = new ArrayList<>();
-    private final View[] views = new View[ChamberSchedule.SIZE];
+    private final ChamberLayout layout;
+    private final View[] views;
 
-    ChamberPorts() {
+    ChamberPorts(ChamberLayout layout) {
+        this.layout = layout;
+        views = new View[layout.size];
         for (int i = 0; i < views.length; i++) views[i] = new View();
     }
 
@@ -113,11 +129,11 @@ final class ChamberPorts {
             for (var list : part.getRecipeHandlers()) owners.put(list, part);
         }
         for (var lists : machine.getCapabilitiesProxy().values()) {
-            for (var list : lists) ports.add(new Port(owners.get(list), list));
+            for (var list : lists) ports.add(new Port(machine, owners.get(list), list, layout == ChamberLayout.COMPLEX));
         }
     }
 
-    /** Cyan is outside the four material colors. Read each real tank once for the whole server pass. */
+    /** Cyan is reserved for pressure. Read each real tank once for the whole server pass. */
     int nitrogen(WorkableMultiblockMachine machine) {
         long volume = 0;
         for (int i = 0; i < tanks.size(); i++) {
@@ -143,15 +159,36 @@ final class ChamberPorts {
         return false;
     }
 
-    void rebuild(int sharedInputs, int sharedOutputs) {
+    boolean hasBuffer(int source) {
+        for (int i = 0; i < ports.size(); i++) {
+            var port = ports.get(i);
+            if (port.address == source && port.buffer != null && port.buffer.available()) return true;
+        }
+        return false;
+    }
+
+    void rebuild(int sharedInputs, int sharedOutputs, int[] sources) {
         for (var view : views) view.reset();
-        // Inputs keep list order. Outputs are sorted by GT on each attempt, so also set their priority.
+        // Prefer an explicit intermediate feed over dedicated inputs and shared stock.
         for (var port : ports) {
             port.paint = port.colorNow();
+            port.address = -1;
             if (!port.material || port.paint == IPaintable.UNPAINTED_COLOR) continue;
-            for (int i = 0; i < views.length; i++) {
-                if (port.paint == color(i).getMapColor().col) views[i].addHandlerList(new LocalList(port.source, true));
+            for (int color = 0; color < COLORS.length; color++) {
+                if (port.paint != COLORS[color].getMapColor().col) continue;
+                port.address = layout.address(color, port.depth);
+                break;
             }
+            if (port.address < 0 || port.buffer == null) continue;
+            for (int slot = 0; slot < views.length; slot++) {
+                if (sources[slot] == port.address + 1 && layout.acceptsSource(slot, sources[slot])) {
+                    views[slot].addHandlerList(RecipeHandlerList.of(IO.IN, port.buffer));
+                }
+            }
+        }
+        // GT sorts outputs by priority, so keep the dedicated-first policy there as well.
+        for (var port : ports) {
+            if (port.address >= 0) views[port.address].addHandlerList(new LocalList(port.source, true));
         }
         for (var port : ports) {
             if (port.material && port.paint != IPaintable.UNPAINTED_COLOR) continue;

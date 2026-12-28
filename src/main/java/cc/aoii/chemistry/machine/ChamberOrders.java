@@ -9,8 +9,10 @@ import cc.aoii.chemistry.reaction.OperatingWindow.Rating;
 import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
+import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 import com.gregtechceu.gtceu.api.recipe.ActionResult;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import net.minecraft.core.registries.Registries;
@@ -31,6 +33,13 @@ final class ChamberOrders {
     Limit limit;
     Component detail;
 
+    // Default chambers see the same unpainted inputs. Skip repeated empty or ambiguous database
+    // searches only within this admission pass, before any job can change those inventories.
+    private record Miss(GTRecipeType type, List<RecipeHandlerList> inputs, State state) {}
+    private Miss miss;
+
+    void resetSearch() { miss = null; }
+
     ChamberOrders(ChamberRecipeLogic logic) {
         this.logic = logic;
     }
@@ -40,7 +49,7 @@ final class ChamberOrders {
         var id = Identifier.tryParse(name);
         if (id == null) return null;
         var entry = logic.getRecipeManager().recipeMap().byKey(ResourceKey.create(Registries.RECIPE, id));
-        return entry != null && entry.value() instanceof GTRecipe recipe && valid(recipe) ? recipe : null;
+        return entry != null && entry.value() instanceof GTRecipe recipe && logic.supports(recipe) ? recipe : null;
     }
 
     private boolean valid(GTRecipe recipe) {
@@ -55,9 +64,9 @@ final class ChamberOrders {
 
     /** A deliberate player action. A running order remains selectable even after its feed was consumed. */
     String nextLock(String current, GTRecipe paid) {
-        if (current.isEmpty() && paid != null) return paid.id.toString();
+        if (current.isEmpty() && valid(paid)) return paid.id.toString();
         var options = new TreeSet<String>();
-        if (paid != null) options.add(paid.id.toString());
+        if (valid(paid)) options.add(paid.id.toString());
         var matches = logic.searchRecipe();
         while (matches.hasNext()) {
             var recipe = matches.next();
@@ -75,11 +84,18 @@ final class ChamberOrders {
         }
         if (!lock.isEmpty()) {
             var recipe = resolve(lock);
-            if (recipe == null) {
+            if (!valid(recipe)) {
                 obstruction = State.UNAVAILABLE;
                 return null;
             }
             return recipe;
+        }
+        var machine = logic.getRLMachine();
+        var type = machine.getRecipeType();
+        var inputs = machine.getCapabilitiesProxy().getOrDefault(IO.IN, List.of());
+        if (miss != null && miss.type == type && miss.inputs.equals(inputs)) {
+            obstruction = miss.state;
+            return null;
         }
         GTRecipe found = null;
         var matches = logic.searchRecipe();
@@ -89,10 +105,12 @@ final class ChamberOrders {
             // Losing power or filling a product tank must never silently select a different reaction.
             if (found != null) {
                 obstruction = State.AMBIGUOUS;
+                miss = new Miss(type, inputs, obstruction);
                 return null;
             }
             found = recipe;
         }
+        if (found == null) miss = new Miss(type, inputs, State.IDLE);
         return found;
     }
 

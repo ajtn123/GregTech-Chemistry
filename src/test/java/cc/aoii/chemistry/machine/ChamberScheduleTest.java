@@ -17,17 +17,17 @@ class ChamberScheduleTest {
 
     /** One feed token per order. Each token and rolled product gets a unique number. */
     private static final class Plant implements Jobs {
-        final ChamberSchedule bank = new ChamberSchedule();
-        final Demand[] offers = new Demand[SIZE];
-        final Demand[] paid = new Demand[SIZE];
-        final State[] blocked = new State[SIZE];
-        final int[] duration = {40, 40, 40, 40};
-        final int[] remaining = new int[SIZE];
-        final int[] paidSerial = new int[SIZE];
-        final int[] deliveries = new int[SIZE];
-        final int[] lastDelivery = new int[SIZE];
-        final int[] availableNitrogen = new int[SIZE];
-        final int[] availableVacuum = new int[SIZE];
+        final ChamberSchedule bank;
+        final Demand[] offers;
+        final Demand[] paid;
+        final State[] blocked;
+        final int[] duration;
+        final int[] remaining;
+        final int[] paidSerial;
+        final int[] deliveries;
+        final int[] lastDelivery;
+        final int[] availableNitrogen;
+        final int[] availableVacuum;
         int feed = 100;
         int charges;
         int requests;
@@ -35,6 +35,23 @@ class ChamberScheduleTest {
         int fullOutputs;
         int stopped;
         int waits;
+
+        Plant() { this(ChamberLayout.PLANT); }
+
+        Plant(ChamberLayout layout) {
+            bank = new ChamberSchedule(layout);
+            offers = new Demand[layout.size];
+            paid = new Demand[layout.size];
+            blocked = new State[layout.size];
+            duration = new int[layout.size];
+            remaining = new int[layout.size];
+            paidSerial = new int[layout.size];
+            deliveries = new int[layout.size];
+            lastDelivery = new int[layout.size];
+            availableNitrogen = new int[layout.size];
+            availableVacuum = new int[layout.size];
+            Arrays.fill(duration, 40);
+        }
 
         void pass(Capacity capacity, boolean run, boolean search) {
             bank.visit(this, capacity, ~stopped, run, search);
@@ -476,7 +493,8 @@ class ChamberScheduleTest {
     void invalidCostsAndOverflowCannotReserveExtraResources() {
         assertThrows(IllegalArgumentException.class, () -> new Demand(0, 1));
         assertThrows(IllegalArgumentException.class, () -> new Demand(1, 0));
-        assertThrows(IllegalArgumentException.class, () -> new Capacity(5, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> new Capacity(17, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> new Plant().pass(new Capacity(5, 5, 50), true, true));
         assertThrows(IllegalArgumentException.class, () -> new Capacity(4, 1, 30, -1));
         assertThrows(IllegalArgumentException.class, () -> new Capacity(4, 1, 30, 0, -1));
         assertThrows(IllegalArgumentException.class, () -> new Demand(1, 30, -1, 0));
@@ -494,5 +512,60 @@ class ChamberScheduleTest {
         assertEquals(2, plant.charges);
         plant.pass(capacity, true, false);
         assertEquals(Long.MAX_VALUE, plant.bank.drawn());
+    }
+
+    @Test void complexExpandsByThreadCountAndUsesDifferentPortsOnTheTwoHalves() {
+        var layout = ChamberLayout.COMPLEX;
+        assertEquals(8, layout.installed(0));
+        assertEquals(12, layout.installed(4));
+        assertEquals(16, layout.installed(8));
+        assertEquals(16, layout.installed(Integer.MAX_VALUE));
+        assertEquals(16, layout.parallels(16, 2));
+        assertEquals(1024, layout.parallels(16, 1024));
+        assertEquals(Integer.MAX_VALUE, layout.parallels(16, Long.MAX_VALUE));
+        for (int i = 0; i < layout.size; i++) {
+            int color = layout.colorIndex(i);
+            assertEquals(i, layout.address(color, layout.rear(i) ? 6 : 5));
+            assertEquals(i, layout.address(color, layout.rear(i) ? 12 : 0));
+            assertFalse(layout.acceptsSource(i, i + 1));
+            assertTrue(layout.acceptsSource(i, 0));
+            assertTrue(layout.acceptsSource(i, i == 15 ? 1 : 16));
+            assertFalse(layout.acceptsSource(i, 17));
+        }
+        assertEquals(-1, layout.address(8, 0));
+        assertEquals(-1, ChamberLayout.PLANT.address(4, 1));
+        assertFalse(ChamberLayout.PLANT.acceptsSource(1, 1));
+    }
+
+    @Test void paidComplexJobsSurviveTwoDowngradesAndRotateOnOneAvailableAmp() {
+        var bank = new Plant(ChamberLayout.COMPLEX);
+        var full = new Capacity(16, 16, 16 * 120);
+        Arrays.fill(bank.offers, new Demand(1, 120));
+        bank.feed = 16;
+        bank.pass(full, false, true);
+        assertEquals(16, bank.charges);
+        int[] ids = bank.paidSerial.clone();
+        for (int i = 0; i < 16; i++) {
+            bank.pass(new Capacity(16, 16, 120), true, false);
+            assertEquals(120, bank.bank.drawn());
+        }
+        for (int left : bank.remaining) assertEquals(39, left);
+        bank.pass(new Capacity(12, 12, 1440), true, false);
+        bank.bank.restore(bank.bank.firstWaiting(), bank.bank.firstPaid());
+        bank.pass(new Capacity(8, 8, 960), true, false);
+        for (int slot = 0; slot < 16; slot++) {
+            assertEquals(slot < 8 ? 37 : slot < 12 ? 38 : 39, bank.remaining[slot]);
+            assertEquals(slot < 8 ? RUNNING : MISSING, bank.bank.state(slot));
+        }
+        assertArrayEquals(ids, bank.paidSerial);
+        bank.fullOutputs = 1 << 15;
+        for (int i = 0; i < 39; i++) bank.pass(full, true, true);
+        assertEquals(OUTPUT, bank.bank.state(15));
+        assertEquals(15, Arrays.stream(bank.deliveries).sum());
+        bank.fullOutputs = 0;
+        bank.pass(full, true, true);
+        assertEquals(0, bank.bank.drawn());
+        assertEquals(16, bank.charges);
+        for (int n : bank.deliveries) assertEquals(1, n);
     }
 }

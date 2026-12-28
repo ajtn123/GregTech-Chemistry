@@ -12,6 +12,7 @@ import com.gregtechceu.gtceu.api.capability.recipe.IRecipeCapabilityHolder;
 import com.gregtechceu.gtceu.api.machine.multiblock.CoilWorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
@@ -25,8 +26,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-import static cc.aoii.chemistry.machine.ChamberSchedule.SIZE;
-
 /**
  * One server subscription for all chambers. The ordinary GT progress fields mirror a job for external
  * observers. Only the tagged paid batches and per-slot controls below own work across a save or repair.
@@ -34,29 +33,32 @@ import static cc.aoii.chemistry.machine.ChamberSchedule.SIZE;
 public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSchedule.Jobs {
     public static final int MAX_PARALLELS = 65536;
     private static final String SLOT = "chemical_chamber";
-    private static final int ALL = (1 << SIZE) - 1;
-
-    @SaveField private int enabled = ALL;
-    @SaveField private int sharedInputs = ALL;
-    @SaveField private int sharedOutputs = ALL;
-    @SaveField private int[] requested = {1, 1, 1, 1};
-    @SaveField private int[] kelvin = new int[SIZE];
-    @SaveField private int[] kpa = new int[SIZE];
-    @SaveField private int[] elapsed = new int[SIZE];
+    private final ChamberLayout layout;
+    @SaveField private int enabled;
+    @SaveField private int sharedInputs;
+    @SaveField private int sharedOutputs;
+    @SaveField private int[] requested;
+    @SaveField private int[] kelvin;
+    @SaveField private int[] kpa;
+    @SaveField private int[] elapsed;
+    @SaveField private int[] modes;
+    @SaveField private int[] sources;
     @SaveField private int nextChamber;
     @SaveField private int nextPaid;
     @SaveField private final List<String> locks = new ArrayList<>();
     @SaveField private final List<GTRecipe> paid = new ArrayList<>();
 
-    private final ChamberSchedule schedule = new ChamberSchedule();
-    private final ChamberPorts ports = new ChamberPorts();
+    private final ChamberSchedule schedule;
+    private final ChamberPorts ports;
     private final ChamberOrders orders = new ChamberOrders(this);
-    private final GTRecipe[] jobs = new GTRecipe[SIZE];
-    private final GTRecipe[] originals = new GTRecipe[SIZE];
-    private final GTRecipe[] previews = new GTRecipe[SIZE];
-    private final Demand[] demands = new Demand[SIZE];
-    private final Limit[] limits = new Limit[SIZE];
-    private final Component[] details = new Component[SIZE];
+    private final GTRecipe[] jobs;
+    private final GTRecipe[] originals;
+    private final GTRecipe[] previews;
+    private final Demand[] demands;
+    private final Limit[] limits;
+    private final Component[] details;
+    private GTRecipeType selectedType;
+    private long coilCapacity;
     private int installed;
     private long power;
     private Rating rating = ChamberProgram.plantRating(293);
@@ -76,18 +78,51 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
         return (CoilWorkableElectricMultiblockMachine) getMachine();
     }
 
-    public void form(String name) {
+    public ChamberRecipeLogic() {
+        this(ChamberLayout.PLANT);
+    }
+
+    public ChamberRecipeLogic(ChamberLayout layout) {
+        this.layout = layout;
+        schedule = new ChamberSchedule(layout);
+        ports = new ChamberPorts(layout);
+        int size = layout.size;
+        enabled = sharedInputs = sharedOutputs = (1 << size) - 1;
+        requested = new int[size];
+        Arrays.fill(requested, 1);
+        kelvin = new int[size];
+        kpa = new int[size];
+        elapsed = new int[size];
+        modes = new int[size];
+        sources = new int[size];
+        jobs = new GTRecipe[size];
+        originals = new GTRecipe[size];
+        previews = new GTRecipe[size];
+        demands = new Demand[size];
+        limits = new Limit[size];
+        details = new Component[size];
+    }
+
+    public ChamberLayout layout() { return layout; }
+
+    public void form(String name, int threads, long coilParallels) {
         if (isRemote() || !plant().isFormed()) return;
-        installed = ChamberSchedule.BASE;
-        var pipe = ChemicalEquipment.Casing.HIGH_PRESSURE_PIPE_CASING.entry.get();
-        for (var entry : plant().getPatternState(name).getCache().values()) {
-            if (entry.getBlockState().is(pipe) && installed < SIZE) installed++;
+        if (layout == ChamberLayout.COMPLEX) {
+            installed = layout.installed(threads);
+            coilCapacity = coilParallels;
+        } else {
+            int extensions = 0;
+            var pipe = ChemicalEquipment.Casing.HIGH_PRESSURE_PIPE_CASING.entry.get();
+            for (var entry : plant().getPatternState(name).getCache().values()) {
+                if (entry.getBlockState().is(pipe)) extensions++;
+            }
+            installed = layout.installed(extensions);
         }
         rating = ChamberProgram.plantRating(plant().getCoilType().getCoilTemperature());
         var source = plant().getEnergyContainer();
         power = LongMath.saturatedMultiply(source.getInputVoltage(), source.getInputAmperage());
         ports.attach(plant());
-        ports.rebuild(sharedInputs, sharedOutputs);
+        ports.rebuild(sharedInputs, sharedOutputs, sources);
         restore();
         markLastRecipeDirty();
         updateTickSubscription();
@@ -95,6 +130,7 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
 
     public void detach() {
         installed = 0;
+        coilCapacity = 0;
         power = 0;
         releaseView();
         ports.clear();
@@ -108,10 +144,10 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
         Arrays.fill(originals, null);
         Arrays.fill(limits, Limit.NONE);
         Arrays.fill(details, null);
-        for (int slot = 0; slot < SIZE; slot++) previews[slot] = orders.resolve(lock(slot));
+        for (int slot = 0; slot < layout.size; slot++) previews[slot] = orders.resolve(lock(slot));
         for (var job : paid) {
             int slot = job.data.getIntOr(SLOT, -1);
-            if (slot < 0 || slot >= SIZE || jobs[slot] != null) continue;
+            if (slot < 0 || slot >= layout.size || jobs[slot] != null) continue;
             jobs[slot] = job;
             originals[slot] = orders.resolve(job.id.toString());
             demands[slot] = Demand.atPressure(job.parallels, job.getInputEUt().getTotalEU(),
@@ -125,6 +161,43 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
         if (!isRemote() && installed > 0) restore();
     }
 
+    public GTRecipeType scopedType() { return selectedType; }
+
+    /** Zero follows the controller. A pin selects one of the definition's registered recipe types. */
+    public int mode(int slot) { return modes[slot]; }
+    public int source(int slot) { return sources[slot]; }
+
+    public GTRecipeType programType(int slot) {
+        int choice = modes[slot];
+        var types = plant().getRecipeTypes();
+        int index = choice == 0 ? plant().getActiveRecipeType() : choice - 1;
+        return types[index >= 0 && index < types.length ? index : 0];
+    }
+
+    boolean supports(GTRecipe recipe) {
+        for (var type : plant().getRecipeTypes()) if (recipe.getType() == type) return true;
+        return false;
+    }
+
+    public void setMode(int slot, int value) {
+        if (isRemote() || layout != ChamberLayout.COMPLEX || value < 0 || value > plant().getRecipeTypes().length
+                || modes[slot] == value) return;
+        modes[slot] = value;
+        previews[slot] = orders.resolve(lock(slot));
+        changed(false);
+    }
+
+    public void setSource(int slot, int value) {
+        if (isRemote() || !layout.acceptsSource(slot, value) || sources[slot] == value) return;
+        sources[slot] = value;
+        changed(true);
+    }
+
+    private void useView(int slot, GTRecipe charged) {
+        selected = ports.view(slot);
+        selectedType = charged == null ? programType(slot) : charged.recipeType;
+    }
+
     public IRecipeCapabilityHolder scopedHandlers() { return selected; }
     public long parallelLimit() { return parallelLimit; }
     void limitPressure(int kpa, int availableNitrogen, int availableVacuum) {
@@ -136,8 +209,9 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
     long hostVoltage() { return plant().getMaxVoltage(); }
     public int installed() { return installed; }
     public int totalParallels() {
+        if (layout == ChamberLayout.COMPLEX) return layout.parallels(installed, coilCapacity);
         int hatch = plant().getParallelHatch().map(h -> h.getCurrentParallel()).orElse(1);
-        return Math.max(installed, hatch);
+        return layout.parallels(installed, hatch);
     }
     public long ratedPower() { return power; }
     public long usedPower() { return isSuspend() ? 0 : schedule.drawn(); }
@@ -165,7 +239,7 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
     }
 
     public int heatLimit() { return rating.maxKelvin(); }
-    public DyeColor color(int slot) { return ChamberPorts.color(slot); }
+    public DyeColor color(int slot) { return ports.color(slot); }
     public State state(int slot) { return slot < installed ? schedule.state(slot) : State.MISSING; }
     public Limit limit(int slot) { return limits[slot] == null ? Limit.NONE : limits[slot]; }
     public GTRecipe batch(int slot) { return jobs[slot]; }
@@ -206,7 +280,7 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
     }
 
     private void changed(boolean reroute) {
-        if (reroute && installed > 0) ports.rebuild(sharedInputs, sharedOutputs);
+        if (reroute && installed > 0) ports.rebuild(sharedInputs, sharedOutputs, sources);
         markLastRecipeDirty();
         getMachine().setChanged();
         updateTickSubscription();
@@ -250,11 +324,11 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
 
     /** The client can only request a cycle. All recipe IDs come from the server's plant book. */
     public void selectRecipe(int slot, boolean clear) {
-        if (isRemote() || dispatching || slot < 0 || slot >= SIZE) return;
+        if (isRemote() || dispatching || slot < 0 || slot >= layout.size) return;
         if (!clear && slot >= installed) return;
-        while (locks.size() < SIZE) locks.add("");
-        if (ports.changed()) ports.rebuild(sharedInputs, sharedOutputs);
-        selected = ports.view(slot);
+        while (locks.size() < layout.size) locks.add("");
+        if (ports.changed()) ports.rebuild(sharedInputs, sharedOutputs, sources);
+        useView(slot, null);
         try {
             locks.set(slot, clear ? "" : orders.nextLock(lock(slot), jobs[slot]));
             previews[slot] = orders.resolve(lock(slot));
@@ -267,6 +341,7 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
 
     private void releaseView() {
         selected = null;
+        selectedType = null;
         parallelLimit = 1;
         voltageLimit = Long.MAX_VALUE;
     }
@@ -318,7 +393,7 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
         admitted = -1;
         checkedParts = false;
         boolean changedPorts = ports.changed();
-        if (changedPorts) ports.rebuild(sharedInputs, sharedOutputs);
+        if (changedPorts) ports.rebuild(sharedInputs, sharedOutputs, sources);
         // Notifications are coalesced. A quiet plant only checks for unannounced changes once per second.
         search |= changedPorts;
         if (search) {
@@ -335,6 +410,7 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
             return admitted >= 0;
         } finally {
             releaseView();
+            orders.resetSearch();
             explicit = null;
             dispatching = false;
         }
@@ -344,7 +420,7 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
     private void publish(boolean tick) {
         int running = -1;
         int waiting = -1;
-        for (int i = 0; i < SIZE; i++) {
+        for (int i = 0; i < layout.size; i++) {
             if (jobs[i] == null) continue;
             if (waiting == -1) waiting = i;
             if (running == -1 && state(i) == State.RUNNING) running = i;
@@ -379,7 +455,12 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
                                     int availableVacuum) {
         blocked = State.IDLE;
         if (suspendAfterFinish || (explicit != null && admitted >= 0)) return null;
-        selected = ports.view(slot);
+        int link = sources[slot];
+        if (link != 0 && (link > installed || !layout.acceptsSource(slot, link) || !ports.hasBuffer(link - 1))) {
+            blocked = State.SOURCE;
+            return null;
+        }
+        useView(slot, null);
         parallelLimit = Math.min(requested[slot], availableParallels);
         voltageLimit = availablePower;
         try {
@@ -398,7 +479,8 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
     @Override public State obstruction(int slot) { return blocked; }
 
     @Override public boolean commit(int slot) {
-        selected = ports.view(slot);
+        orders.resetSearch();
+        useView(slot, orders.modified);
         try {
             var modified = orders.modified;
             blocked = State.CONDITIONS;
@@ -449,7 +531,7 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
 
     @Override public State advance(int slot) {
         var job = jobs[slot];
-        selected = ports.view(slot);
+        useView(slot, job);
         details[slot] = null;
         try {
             if (job.data.getLongOr("chamber_voltage", 0L) > hostVoltage()) {
@@ -490,7 +572,7 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
 
     @Override public boolean export(int slot) {
         var job = jobs[slot];
-        selected = ports.view(slot);
+        useView(slot, job);
         try {
             var delivery = RecipeHelper.handleRecipe(plant(), job, IO.OUT, job.outputs, Map.of(), false, true);
             if (delivery.isSuccess()) delivery = handleRecipeIO(job, IO.OUT);

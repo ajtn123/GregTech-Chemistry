@@ -5,15 +5,15 @@ import java.util.Arrays;
 import java.util.Objects;
 
 /**
- * Four persistent chamber identities serviced on the owner's server tick. The owner holds every paid
+ * Persistent chamber identities serviced on the owner's server tick. The owner holds every paid
  * batch, including its rolled outputs and progress. A pass only decides what may run, in what order.
  */
 public final class ChamberSchedule {
-    public static final int BASE = 2;
-    public static final int SIZE = 4;
+    public static final int BASE = ChamberLayout.PLANT.base;
+    public static final int SIZE = ChamberLayout.PLANT.size;
 
     public enum State {
-        MISSING, PAUSED, IDLE, AMBIGUOUS, UNAVAILABLE, CONDITIONS, POWER, PARALLELS, NITROGEN, VACUUM, OUTPUT, RUNNING
+        MISSING, PAUSED, IDLE, AMBIGUOUS, UNAVAILABLE, SOURCE, CONDITIONS, POWER, PARALLELS, NITROGEN, VACUUM, OUTPUT, RUNNING
     }
 
     public record Capacity(int chambers, int parallels, long power, int nitrogen, int vacuum) {
@@ -26,7 +26,7 @@ public final class ChamberSchedule {
         }
 
         public Capacity {
-            if (chambers < 0 || chambers > SIZE || parallels < 0 || power < 0 || nitrogen < 0 || vacuum < 0) {
+            if (chambers < 0 || chambers > ChamberLayout.COMPLEX.size || parallels < 0 || power < 0 || nitrogen < 0 || vacuum < 0) {
                 throw new IllegalArgumentException("Invalid plant capacity");
             }
         }
@@ -73,7 +73,7 @@ public final class ChamberSchedule {
         boolean commit(int slot);
     }
 
-    private final State[] states = new State[SIZE];
+    private final State[] states;
     private int firstPaid;
     private int firstWaiting;
     private int freeParallels;
@@ -85,6 +85,11 @@ public final class ChamberSchedule {
     private long drawn;
 
     public ChamberSchedule() {
+        this(ChamberLayout.PLANT);
+    }
+
+    public ChamberSchedule(ChamberLayout layout) {
+        states = new State[layout.size];
         Arrays.fill(states, State.IDLE);
     }
 
@@ -99,8 +104,8 @@ public final class ChamberSchedule {
     public int firstPaid() { return firstPaid; }
 
     public void restore(int waiting, int paid) {
-        firstWaiting = Math.floorMod(waiting, SIZE);
-        firstPaid = Math.floorMod(paid, SIZE);
+        firstWaiting = Math.floorMod(waiting, states.length);
+        firstPaid = Math.floorMod(paid, states.length);
         Arrays.fill(states, State.IDLE);
         drawn = 0;
         nitrogen = freeNitrogen = 0;
@@ -112,6 +117,7 @@ public final class ChamberSchedule {
      * skip new searches on an unchanged inventory. Completed work is delivered before a new search.
      */
     public void visit(Jobs jobs, Capacity capacity, int enabled, boolean tick, boolean search) {
+        if (capacity.chambers > states.length) throw new IllegalArgumentException("Too many chambers for this layout");
         freeParallels = capacity.parallels;
         freePower = capacity.power;
         nitrogen = freeNitrogen = capacity.nitrogen;
@@ -120,8 +126,8 @@ public final class ChamberSchedule {
         boolean released = false;
         int nextPaid = -1;
         int deferred = -1;
-        for (int offset = 0; offset < SIZE; offset++) {
-            int slot = (firstPaid + offset) % SIZE;
+        for (int offset = 0; offset < states.length; offset++) {
+            int slot = (firstPaid + offset) % states.length;
             if (slot >= capacity.chambers) {
                 states[slot] = State.MISSING;
                 continue;
@@ -149,7 +155,7 @@ public final class ChamberSchedule {
                     if (states[slot] == State.POWER && nextPaid >= 0 && deferred < 0) deferred = slot;
                     continue;
                 }
-                if (nextPaid < 0) nextPaid = (slot + 1) % SIZE;
+                if (nextPaid < 0) nextPaid = (slot + 1) % states.length;
                 drawn += demand.power;
                 if (!jobs.finished(slot)) continue;
                 // Finished products need no pressure support, even if the output is blocked.
@@ -183,8 +189,8 @@ public final class ChamberSchedule {
             }
         }
         int start = firstWaiting;
-        for (int offset = 0; offset < SIZE; offset++) {
-            int slot = (start + offset) % SIZE;
+        for (int offset = 0; offset < states.length; offset++) {
+            int slot = (start + offset) % states.length;
             if (slot >= capacity.chambers || (enabled & (1 << slot)) == 0 || jobs.current(slot) != null) continue;
             if (freeParallels == 0 || freePower == 0) {
                 states[slot] = freeParallels == 0 ? State.PARALLELS : State.POWER;
@@ -202,7 +208,7 @@ public final class ChamberSchedule {
                 continue;
             }
             states[slot] = State.RUNNING;
-            firstWaiting = (slot + 1) % SIZE;
+            firstWaiting = (slot + 1) % states.length;
         }
     }
 

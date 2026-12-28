@@ -117,7 +117,7 @@ actual targets, guaranteed output and cost of one batch before discounts, overcl
 work. The preview uses the installed coils. A locked program keeps its preview even when paused
 or empty. **Auto temperature and pressure** resets both targets while keeping the lock.
 
-The default limit is one batch per chamber. The total allowance is the larger of the installed
+The default limit is one batch per chamber. The Chemical Plant's total allowance is the larger of the installed
 chamber count and the Parallel Hatch setting. For example, a four-chamber plant with a hatch set
 to 15 can request 4, 1, 8 and 2 batches if its hatches, pressure supply and power can sustain them.
 GT applies the coil discount and overclocks before each job reserves its final EU/t.
@@ -158,6 +158,36 @@ A full outlet holds the finished batch, including every rolled product, without 
 The chamber tries again when its destination has space. Pausing, unloading or removing a pipe upgrade
 preserves the job in the same slot. Restore the pipe to resume. Keep the controller in place.
 
+### Linking chambers in the Chemical Complex
+
+The Complex starts with **A–H**. A UV Thread Hatch adds I–L. A UHV or higher Thread Hatch
+opens the entire rear bank through P. Removing the hatch holds the affected jobs at their
+current progress. The total parallel allowance is the larger of the installed chamber count
+and the coil allowance, which doubles every 900 K.
+
+Measure depth straight back from the controller face. Use the same paint on all dedicated
+ports for a chamber. Unpainted ports are shared when enabled. Cyan still supplies pressure.
+
+| Depth | Blue | Orange | Lime | Purple | Red | Yellow | Green | Magenta |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0–5 | A | B | C | D | E | F | G | H |
+| 6–12 | I | J | K | L | M | N | O | P |
+
+**Cycle mode** follows the controller or pins Large Chemical Reactor or Polymerization
+Reactor recipes to one chamber. A conflicting lock waits for the old mode or a new selection.
+Changing modes leaves a paid job intact.
+
+For a two-step line, put a blue output bus and tank near the controller. Pause I and use
+**Next source** to select A. I can now draw ingredients from those blue outputs first,
+then its own rear blue inputs and any enabled shared inputs. Cycle past the last letter
+to disconnect. Each chamber can draw from one other chamber. Use only ordinary GT output
+buses and fluid hatches attached exclusively to this Complex. Network hatches, infinite
+sources and unpainted exports cannot serve as links.
+
+The products stay in their actual bus or tank until a recipe or external pipe takes them.
+A missing source stalls new orders. The link never makes extra inventory space. To reserve
+an intermediate for the next step, keep its outlet disconnected from external extraction.
+
 ### Supplying pressure
 
 One batch per chamber runs on the built-in regulator at 100 kPa or higher. To run more
@@ -179,7 +209,7 @@ A paused or finished job releases its reservation, including while waiting for o
 
 ### Using a vacuum pump
 
-Place a working steam or electric vacuum pump horizontally adjacent to the Chemical Plant
+Place a working steam or electric vacuum pump horizontally adjacent to the Chemical Plant or Complex
 controller. Enter **20–99 kPa** on a supported chamber. Auto stays at 100 kPa for these
 directions, so the pump is optional. Ordinary reactors keep the pressure ranges in the table.
 
