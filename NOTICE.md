@@ -41,6 +41,10 @@ explicit equipment options for heating, cooling and separation. The electrolyzer
 adapt `SeparationRecipes`, `NuclearRecipes` and `PlatGroupMetalsRecipes` from that revision,
 including the vanilla feed items and probabilistic gallium output.
 
+[ReactorCrafts](src/main/java/cc/aoii/chemistry/recipe/ReactorCrafts.java) uses the GregTech CEu
+team's tiered component assignments from [MetaTileEntityLoader and GTCraftingComponents](https://github.com/ajtn123/GregTech-Modern/tree/f013911b33680b6b3c1fe3462c74bfc2d659634d/src/main/java/com/gregtechceu/gtceu/data/recipe)
+under LGPL-3.0-only. Chemistry changes the hand pattern and adds a four-machine Assembler batch.
+
 The [GTOCEuM fork of GregTech CEu](https://github.com/ajtn123/GregTech-Modern/tree/26.1.2-gto)
 by the GregTech CEu team and contributors supplies the material API and the multiblock, hatch and
 model templates used by the equipment under LGPL-3.0-only. The Retort, Compact Evaporator,

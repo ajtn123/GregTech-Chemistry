@@ -2,11 +2,12 @@
 package cc.aoii.chemistry;
 
 import cc.aoii.chemistry.integration.stellaris.StellarisIntegration;
+import cc.aoii.chemistry.recipe.ReactorCrafts;
 import cc.aoii.chemistry.recipe.StandaloneProcessing;
+import cc.aoii.chemistry.recipe.base.BaseChemistry;
 import com.gregtechceu.gtceu.api.addon.GTAddon;
 import com.gregtechceu.gtceu.api.addon.ChemistryProvider;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
-import cc.aoii.chemistry.recipe.base.BaseChemistry;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -21,6 +22,11 @@ public final class ChemistryAddon implements ChemistryProvider {
     @Override
     public void addChemicalRecipes(RecipeOutput output) {
         BaseChemistry.init(output);
+    }
+
+    @Override
+    public void addReactorCrafts(RecipeOutput output, Consumer<RecipeOutput> nativeCrafts) {
+        ReactorCrafts.tiered(output);
     }
 
     @Override

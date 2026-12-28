@@ -3,7 +3,8 @@
 GregTech Chemistry adds chemical materials, processes and equipment to Minecraft 26.1.2 on NeoForge.
 It requires the [GTOCEuM branch of GregTech Modern 8](https://github.com/ajtn123/GregTech-Modern/tree/26.1.2-gto)
 with the [chemistry and generator hooks](https://github.com/ajtn123/GregTech-Modern/blob/26.1.2-gto/src/main/java/com/gregtechceu/gtceu/api/addon/ChemistryProvider.java)
-and `RecipeDB.enableInputAlternatives()`. Build the pinned GT8 revision before compiling Chemistry.
+including `ChemistryProvider.addReactorCrafts` and `RecipeDB.enableInputAlternatives()`.
+Build the pinned GT8 revision before compiling Chemistry.
 Install the same build on the client and server. The mod ID is `gregtech_chemistry`.
 
 ## What runs where
@@ -21,6 +22,26 @@ Install the same build on the client and server. The mod ID is `gregtech_chemist
 - **[Mineralogy](https://github.com/ajtn123/GregTech-Mineralogy)** selects natural deposits,
   reservoirs, lakes and atmospheric collection sites independently of Chemistry. GT8 supplies its
   default deposits and three gas collection recipes when Mineralogy is absent.
+
+## Building Chemical Reactors
+
+Each enabled single-block Chemical Reactor takes one of each of six parts. Use the reactor
+tier's materials in a two-column crafting grid. Core supplies the ULV reactor and motor.
+
+| Left | Right |
+| --- | --- |
+| Glass or fluid pipe | Rotor |
+| Single cable | Electric motor |
+| Circuit | Machine hull |
+
+Use a glass block at ULV, LV and MV. ULV requires plain glass. From HV onward use the tier's
+reactor pipe. For a production line, the Assembler makes **four reactors with two circuits**
+and four of each remaining part. It takes 400 ticks at the reactor tier's recipe voltage
+before overclocking. Four hand crafts take four circuits.
+
+GT8 values the single reactor's hardware for recycling. Core derives a dismantling recipe
+from the Assembler batch, so four reactors together refund two universal circuits. GT8 alone
+keeps its original nine-slot hand craft. Large Chemical Reactors keep their own controller recipe.
 
 ## Using a Retort
 
