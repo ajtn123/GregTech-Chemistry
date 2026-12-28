@@ -10,7 +10,10 @@ import java.util.regex.Pattern;
  * Each binding maps one formula unit to GT quantities. NaCl and NH4Cl each use two dust per unit,
  * while CO2 uses 1,000 mB. The material ID and form keep grades and crystal structures separate.
  */
-public record Species(String id, Form form, int units, Map<String, Integer> atoms, int charge, boolean unassayed) {
+public record Species(String id, Form form, int units, Map<String, Integer> atoms, int charge, Assay assay) {
+    /** A homogeneous powder may be weighed one dust at a time, even when its assay covers many dusts. */
+    public enum Assay { FORMULA, POWDER, UNKNOWN }
+
     public enum Form {
         DUST, SMALL_DUST, TINY_DUST, PURIFIED_ORE, GEM, CATALYST, ROD, INGOT, HOT_INGOT, ITEM, LIQUID, GAS;
 
@@ -25,7 +28,7 @@ public record Species(String id, Form form, int units, Map<String, Integer> atom
     private static final Pattern ELEMENT = Pattern.compile("([A-Z][a-z]?)([1-9][0-9]*)?");
 
     public Species(String id, Form form, int units, Map<String, Integer> atoms, int charge) {
-        this(id, form, units, atoms, charge, false);
+        this(id, form, units, atoms, charge, Assay.FORMULA);
     }
 
     public Species {
@@ -33,11 +36,15 @@ public record Species(String id, Form form, int units, Map<String, Integer> atom
             throw new IllegalArgumentException("Invalid chemical binding " + id + " x " + units);
         }
         Objects.requireNonNull(form);
+        Objects.requireNonNull(assay);
+        if (assay == Assay.POWDER && (form != Form.DUST || charge != 0)) {
+            throw new IllegalArgumentException("A powder blend must be a neutral dust");
+        }
         if (form == Form.ITEM && units != 1) {
             throw new IllegalArgumentException("An item assay describes one whole workpiece");
         }
         atoms = Map.copyOf(atoms);
-        if (unassayed ? !atoms.isEmpty() || charge != 0 || units != 1 : atoms.isEmpty()) {
+        if (assay == Assay.UNKNOWN ? !atoms.isEmpty() || charge != 0 || units != 1 : atoms.isEmpty()) {
             throw new IllegalArgumentException("Invalid assay for " + id);
         }
         atoms.forEach((element, count) -> {
@@ -47,13 +54,17 @@ public record Species(String id, Form form, int units, Map<String, Integer> atom
         });
     }
 
+    public boolean unassayed() {
+        return assay == Assay.UNKNOWN;
+    }
+
     public String path() {
         return id.substring(id.indexOf(':') + 1);
     }
 
     /** Ore residues and industrial streams with an unspecified assay need a declared, one-way split. */
     public static Species stream(String id, Form form) {
-        return new Species(id, form, 1, Map.of(), 0, true);
+        return new Species(id, form, 1, Map.of(), 0, Assay.UNKNOWN);
     }
 
     /** A registered item with no GT material prefix, such as fertilizer. Resolved only at recipe reload. */
@@ -87,7 +98,7 @@ public record Species(String id, Form form, int units, Map<String, Integer> atom
         var atoms = new LinkedHashMap<String, Integer>();
         int charge = 0;
         for (var component : components) {
-            if (component.unassayed) throw new IllegalArgumentException("Unknown solute " + component.id);
+            if (component.unassayed()) throw new IllegalArgumentException("Unknown solute " + component.id);
             component.atoms.forEach((atom, count) -> atoms.merge(atom, count, Math::addExact));
             charge = Math.addExact(charge, component.charge);
         }
@@ -96,8 +107,8 @@ public record Species(String id, Form form, int units, Map<String, Integer> atom
     }
 
     public Species grade(String material, Form state, int amount) {
-        if (unassayed) throw new IllegalArgumentException("No formula for " + id);
-        return new Species(material, state, amount, atoms, charge);
+        if (unassayed()) throw new IllegalArgumentException("No formula for " + id);
+        return new Species(material, state, amount, atoms, charge, state == Form.DUST ? assay : Assay.FORMULA);
     }
 
     public Species ion(int charge) {

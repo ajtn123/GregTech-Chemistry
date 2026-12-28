@@ -76,10 +76,33 @@ public record Equation(Map<Species, Integer> inputs, Map<Species, Integer> outpu
 
     private static void checkSolids(Map<Species, Integer> amounts) {
         amounts.forEach((species, quantity) -> {
-            if (species.form().solid() && quantity % species.units() != 0) {
+            if (species.form().solid() && species.assay() != Species.Assay.POWDER && quantity % species.units() != 0) {
                 throw new IllegalArgumentException("Incomplete solid batch for " + species.id());
             }
         });
+    }
+
+    /** Derive the smallest exact composition of a bulk powder, including fractional shares of earlier blends. */
+    public static Species powder(String id, int dusts, Map<Species, Integer> ingredients) {
+        if (dusts < 1) throw new IllegalArgumentException("Expected a positive powder yield");
+        var feeds = side(ingredients);
+        BigInteger scale = ONE;
+        for (var feed : feeds.keySet()) {
+            if (feed.unassayed() || feed.charge() != 0 ||
+                    feed.form().solid() && feed.form() != Species.Form.DUST) {
+                throw new IllegalArgumentException("Expected an assayed powder or fluid, got " + feed.id());
+            }
+            var units = BigInteger.valueOf(feed.units());
+            scale = scale.divide(scale.gcd(units)).multiply(units);
+        }
+        var totals = new LinkedHashMap<String, BigInteger>();
+        accumulate(totals, feeds, scale);
+        totals.remove("charge");
+        var units = scale.multiply(BigInteger.valueOf(dusts));
+        var divisor = totals.values().stream().reduce(units, BigInteger::gcd);
+        var atoms = new LinkedHashMap<String, Integer>();
+        totals.forEach((symbol, count) -> atoms.put(symbol, count.divide(divisor).intValueExact()));
+        return new Species(id, Species.Form.DUST, units.divide(divisor).intValueExact(), atoms, 0, Species.Assay.POWDER);
     }
 
     static Map<Species, Integer> streams(Map<Species, Integer> amounts) {

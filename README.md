@@ -302,6 +302,27 @@ water, ethanol, methanol, ammonia, carbon dioxide and methane. A small still on 
 keeps the fertilizer with the selected fraction. Severely steam-cracked naphtha has eleven
 tower cuts and an extra still recipe for cyclopentadiene on circuit 12.
 
+## Mixing alloys
+
+Hand mixing three copper dusts with one zinc or tin dust gives three brass or bronze dusts.
+The Mixer retains all four. Dry alloys keep the weight of their inputs. Each whole dust from
+a blend carries its share of the previous charge. For example, a batch of five black bronze
+dusts contains three parts copper, one gold and one silver. Using one of those dusts in black
+steel carries one fifth of each amount into the new alloy.
+
+| Product | Circuit | Mixer charge | Yield |
+| --- | ---: | --- | --- |
+| Invar | 1 | Two iron and one nickel | 3 dusts |
+| Stainless steel | 1 | Four iron, three invar, one manganese and one chromium | 9 dusts |
+| Stainless steel | 3 | Six iron, one nickel, one manganese and one chromium | 9 dusts |
+| Potin | 3 | Six copper, two tin and one lead | 9 dusts |
+| Tin alloy | None | One iron dust and 144 mB liquid tin | 288 mB |
+
+Core requires an 800 K heat source for tin alloy. Without Core, Chemistry also offers a
+circuit 1 mix of one tin dust and one iron dust. Both installations keep hand mixing, the
+two stainless steel selectors and the cleanroom for lanthanum fullerene. Oxygenated
+superconductors use explicit yields, including 16 dusts for the indium and tin cuprate.
+
 ## Mixing fuels and coolant
 
 The [fuel recipes](src/main/java/cc/aoii/chemistry/reaction/Blending.java) use the same proportions
@@ -603,8 +624,8 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The pack catalog covers 715 transformations on 758 complete routes before native GT8 copies.
-These include 362 equation routes, 94 formulations and 302 recoveries.
+The pack catalog covers 779 transformations on 822 complete routes before native GT8 copies.
+These include 416 equation routes, 104 formulations and 302 recoveries.
 The [recipe book](src/main/java/cc/aoii/chemistry/recipe/RecipeBook.java) selects the standalone
 catalog by default. Core adds two Electrolyzer equations to the common set through `Reactions.withPackMaterials`
 using the registered IDs of trinium compound and raw aluminum. The shared entries, including

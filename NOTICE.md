@@ -30,6 +30,7 @@ The source paths below are relative to `com.gtocore`. The new packages are under
 | `reaction/NaquadahReactions` and `recipe/NaquadahProcessing` | `data/recipe/processing/NaquadahProcess`, `data/recipe/classified/ChemicalBath` and `data/recipe/classified/ChemicaRreactor` | Share isotope-specific furnace charges, separate measured trace yields and balance the halide reagents. |
 | `reaction/PlatinumReactions` | `data/recipe/processing/PlatGroupMetals` and `data/recipe/classified/ReactionFurnace` | Unify the sludge routes, model the industrial separation yields and reconcile the palladium, rhodium, osmium and ruthenium batches. |
 | `reaction/OrganicSpecies`, `reaction/PetroleumReactions` and `reaction/PetroleumFractions` | `data/recipe/classified/ChemicaRreactor`, `Desulfurizer`, `PetrochemicalPlant` and `data/recipe/generated/PetrochemRecipes` | Share industrial sulfur recovery rates, cracking grades, direct refining and ordered fuel fractions. |
+| `reaction/PowderBlends` | `data/recipe/classified/Mixer` | Use exact powder ratios, retain specialist catalyst yields and apply the industrial heated tin route in the pack. |
 | `reaction/Fractionation` and `reaction/Blending` | `data/recipe/MiscRecipe` and `data/recipe/classified/` loaders `Fermenting`, `Distillery` and `Mixer` | Keep the fermentation selector, specialist still cuts, prepared coolant and industrial fuel grades. |
 | `reaction/PolymerReactions`, `reaction/ResinReactions`, `reaction/EngineeringPolymers` and `reaction/SpecialtyPolymers` | `data/recipe/MiscRecipe` and `data/recipe/classified/PolymerizationReactor` | Share polymerization charges and early heat, rod and selector choices. Keep specialist cleanrooms and add an air option for polystyrene. |
 | `reaction/OrganicReactions`, `reaction/ReactorFeeds`, `reaction/Chlorosilanes`, `reaction/AromaticReactions` and `reaction/ResinReactions` | `data/recipe/MiscRecipe`, `data/recipe/processing/NewResearchSystem` and `data/recipe/classified/ChemicaRreactor` | Keep the industrial carrier cycle, catalyst charges, circuits and costs. Define shared chlorine, aromatic and silicone balances. |
@@ -83,6 +84,8 @@ indium grades, and add selectable reverse reactions and chamber settings.
 [Fractionation](src/main/java/cc/aoii/chemistry/reaction/Fractionation.java) and
 [Blending](src/main/java/cc/aoii/chemistry/reaction/Blending.java) adapt the GregTech CEu
 `DistillationRecipes`, `ChemistryRecipes`, `MixerRecipes` and `LCRCombined` loaders.
+[PowderBlends](src/main/java/cc/aoii/chemistry/reaction/PowderBlends.java) adapts the remaining
+machine recipes from `MixerRecipes`. The brass and bronze hand crafts remain in the original loader.
 They retain tower-only air separation, align shared routes with the pack and express bulk
 diesel charges as multiples of the Mixer formulas.
 

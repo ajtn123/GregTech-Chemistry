@@ -55,22 +55,6 @@ public final class Mixing {
                 .EUt(120)
                 .duration(120)
                 .save(book.output());
-        book.recipe(MIXER_RECIPES, "actinoids_dust")
-                .inputItems(TagPrefix.dust, ActinoidsMix1)
-                .inputItems(TagPrefix.dust, ActinoidsMix2)
-                .outputItems(TagPrefix.dust, ActinoidsMix, 2)
-                .EUt(31457280)
-                .duration(400)
-                .save(book.output());
-        book.recipe(MIXER_RECIPES, "znfealcl_dust")
-                .inputItems(TagPrefix.dust, GTMaterials.Zinc)
-                .inputItems(TagPrefix.dust, GTMaterials.Iron)
-                .inputItems(TagPrefix.dust, GTMaterials.Aluminium)
-                .inputFluids(GTMaterials.Chlorine, 1000)
-                .outputItems(TagPrefix.dust, ZnFeAlClCatalyst, 4)
-                .EUt(15360)
-                .duration(250)
-                .save(book.output());
         book.recipe(MIXER_RECIPES, "iridium_trichloride_solution")
                 .inputItems(TagPrefix.dust, GTMaterials.IridiumChloride, 4)
                 .inputFluids(GTMaterials.HypochlorousAcid, 1000)
@@ -105,13 +89,6 @@ public final class Mixing {
                 .outputFluids(AstatideSolution.getFluid(1000))
                 .EUt(1920)
                 .duration(200)
-                .save(book.output());
-        book.recipe(MIXER_RECIPES, "silica_alumina_gel_dust")
-                .inputItems(TagPrefix.dust, Alumina, 5)
-                .inputItems(TagPrefix.dust, SilicaGel, 3)
-                .outputItems(TagPrefix.dust, SilicaAluminaGel)
-                .EUt(120)
-                .duration(60)
                 .save(book.output());
         book.recipe(MIXER_RECIPES, "glucose_iron_solution")
                 .inputItems(TagPrefix.dust, Glucose, 24)
@@ -153,13 +130,6 @@ public final class Mixing {
                 .outputItems(TagPrefix.dust, GermaniumContainingPrecipitate)
                 .EUt(120)
                 .duration(200)
-                .save(book.output());
-        book.recipe(MIXER_RECIPES, "perlite_dust")
-                .inputItems(TagPrefix.dust, GTMaterials.Obsidian, 2)
-                .inputFluids(GTMaterials.Water, 1000)
-                .outputItems(TagPrefix.dust, GTMaterials.Perlite, 3)
-                .EUt(480)
-                .duration(300)
                 .save(book.output());
         book.recipe(MIXER_RECIPES, "euv_photoresist")
                 .inputItems(TagPrefix.dust, BisethylenedithiotetraselenafulvalenePerrhenate, 31)
@@ -203,22 +173,6 @@ public final class Mixing {
                 .outputItems(TagPrefix.dust, GrapheneGelSuspension)
                 .EUt(120)
                 .duration(100)
-                .save(book.output());
-        book.recipe(MIXER_RECIPES, "lanthanum_fullerene_mix_dust")
-                .inputItems(TagPrefix.dust, GTMaterials.Lanthanum)
-                .inputItems(TagPrefix.dust, UnfoldedFullerene)
-                .outputItems(TagPrefix.dust, LanthanumFullereneMix, 2)
-                .EUt(30720)
-                .duration(200)
-                .cleanroom(CleanroomType.CLEANROOM)
-                .save(book.output());
-        book.recipe(MIXER_RECIPES, "rhodium_rhenium_naquadah_dust")
-                .inputItems(TagPrefix.dust, GTMaterials.Rhenium)
-                .inputItems(TagPrefix.dust, GTMaterials.Rhodium)
-                .inputItems(TagPrefix.dust, GTMaterials.Naquadah)
-                .outputItems(TagPrefix.dust, RhodiumRheniumNaquadahCatalyst)
-                .EUt(84500)
-                .duration(260)
                 .save(book.output());
         book.recipe(MIXER_RECIPES, "polycyclic_aromatic_mixture_dust")
                 .inputItems(TagPrefix.dust, Tetracene, 2)
@@ -275,15 +229,6 @@ public final class Mixing {
                 .duration(100)
                 .cleanroom(CleanroomType.CLEANROOM)
                 .save(book.output());
-        book.recipe(MIXER_RECIPES, "potin")
-                .inputItems(TagPrefix.dust, GTMaterials.Copper, 6)
-                .inputItems(TagPrefix.dust, GTMaterials.Tin, 2)
-                .inputItems(TagPrefix.dust, GTMaterials.Lead)
-                .circuitMeta(3)
-                .outputItems(TagPrefix.dust, GTMaterials.Potin, 9)
-                .duration(400)
-                .EUt(7)
-                .save(book.output());
         book.recipe(MIXER_RECIPES, "dna_extraction_solution")
                 .inputItems(TagPrefix.dust, CTAB)
                 .inputItems(TagPrefix.dust, EDTA)
@@ -315,13 +260,6 @@ public final class Mixing {
     }
 
     private static void reactions(RecipeBook book) {
-        book.recipe(MIXER_RECIPES, "tin_alloy")
-                .inputItems(TagPrefix.dust, GTMaterials.Iron)
-                .inputFluids(GTMaterials.Tin, 144)
-                .outputFluids(GTMaterials.TinAlloy.getFluid(288))
-                .EUt(30)
-                .duration(200)
-                .save(book.output());
         book.recipe(MIXER_RECIPES, "rooted_dirt")
                 .chancedInput(new ItemStack(Blocks.MOSS_CARPET.asItem()), 1000)
                 .inputItems(Blocks.DIRT.asItem())

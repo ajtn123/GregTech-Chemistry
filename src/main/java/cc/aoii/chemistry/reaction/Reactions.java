@@ -18,6 +18,7 @@ public final class Reactions {
         private static ReactionCatalog createStandalone() {
             var catalog = new ReactionCatalog.Builder(Reactions.CATALOG);
             NaquadahReactions.standalone(catalog);
+            new PowderBlends(catalog).standalone();
             return catalog.build();
         }
     }
@@ -48,6 +49,7 @@ public final class Reactions {
         AromaticReactions.register(catalog);
         new Fractionation(catalog).register();
         Blending.register(catalog);
+        new PowderBlends(catalog).register();
         ElectrodeReactions.register(catalog);
         return catalog.build();
     }
