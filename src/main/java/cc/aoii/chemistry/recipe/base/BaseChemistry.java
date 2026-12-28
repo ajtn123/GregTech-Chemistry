@@ -39,7 +39,6 @@ public final class BaseChemistry {
         SeparationRecipes.init(provider);
         AntidoteRecipes.init(provider);
         TitaniumRecipes.init(provider);
-        RareEarthRecipes.init(provider);
 
         commonProcesses(provider);
     }

@@ -256,7 +256,7 @@ public final class RareEarths {
 
     public static final MaterialRegistryEntry CeriumOxalatePowder = OWNER.material("cerium_oxalate", b -> b
             .dust()
-            .components(Cerium, 1, Carbon, 2, Hydrogen, 2, Oxygen, 4)
+            .components(Cerium, 2, Carbon, 6, Oxygen, 12)
             .color(0x969696)
             .flags(DISABLE_DECOMPOSITION)
             .iconSet(SAND));

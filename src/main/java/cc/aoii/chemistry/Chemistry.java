@@ -7,10 +7,13 @@ import cc.aoii.chemistry.item.ChemicalForms;
 import cc.aoii.chemistry.machine.ChemicalEquipment;
 import cc.aoii.chemistry.material.ChemicalExtensions;
 import cc.aoii.chemistry.material.ChemicalMaterials;
+import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
+import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 
 @Mod(Chemistry.ID)
 public final class Chemistry {
@@ -19,7 +22,13 @@ public final class Chemistry {
     public Chemistry(IEventBus bus) {
         ChemicalMaterials.register();
         ChemicalForms.register();
-        ChemicalEquipment.register(!ModList.get().isLoaded("gtoceum_core"));
+        boolean standalone = !ModList.get().isLoaded("gtoceum_core");
+        ChemicalEquipment.register(standalone);
+        if (standalone) {
+            // Core already provides a fluid inlet for the wet Sifter recipes.
+            bus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() ->
+                    GTRecipeTypes.SIFTER_RECIPES.get().maxInputs.mergeInt(FluidRecipeCapability.CAP, 1, Math::max)));
+        }
         bus.addListener(ChemicalExtensions::apply);
         bus.addListener(ChemicalPhases::attach);
         bus.addListener(ChemicalForms::extend);

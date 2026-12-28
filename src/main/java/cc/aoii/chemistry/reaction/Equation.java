@@ -16,7 +16,7 @@ import static java.math.BigInteger.ZERO;
  * and never exported to a hatch. An unassayed stream requires a reason and forbids inferred chemistry.
  */
 public record Equation(Map<Species, Integer> inputs, Map<Species, Integer> outputs,
-                       Map<Species, Integer> losses, String assayNote) {
+                       Map<Species, Integer> losses, String assayNote) implements Batch {
     public Equation(Map<Species, Integer> inputs, Map<Species, Integer> outputs) {
         this(inputs, outputs, Map.of(), "");
     }
@@ -75,7 +75,7 @@ public record Equation(Map<Species, Integer> inputs, Map<Species, Integer> outpu
         });
     }
 
-    private static Map<Species, Integer> streams(Map<Species, Integer> amounts) {
+    static Map<Species, Integer> streams(Map<Species, Integer> amounts) {
         if (amounts.isEmpty()) throw new IllegalArgumentException("Empty reaction side");
         amounts.forEach((species, quantity) -> {
             if (quantity <= 0) {

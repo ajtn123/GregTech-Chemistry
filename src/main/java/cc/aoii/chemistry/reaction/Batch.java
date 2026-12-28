@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+package cc.aoii.chemistry.reaction;
+
+import java.util.List;
+import java.util.Map;
+
+/** One pass through a machine, in slot order. Only equations support algebra and scaling. */
+public sealed interface Batch permits Equation, Recovery {
+    Map<Species, Integer> inputs();
+    Map<Species, Integer> outputs();
+    String assayNote();
+
+    default Map<Species, Integer> losses() {
+        return Map.of();
+    }
+
+    default List<Recovery.Roll> rolls() {
+        return List.of();
+    }
+}

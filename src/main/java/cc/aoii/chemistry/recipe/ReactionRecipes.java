@@ -2,6 +2,7 @@
 package cc.aoii.chemistry.recipe;
 
 import cc.aoii.chemistry.Chemistry;
+import cc.aoii.chemistry.item.ChemicalForms;
 import cc.aoii.chemistry.machine.ProcessMachines;
 import cc.aoii.chemistry.machine.VesselCondition;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Equipment;
@@ -57,6 +58,15 @@ public final class ReactionRecipes {
             case LARGE_REACTOR -> LARGE_CHEMICAL_RECIPES;
             case MIXER -> MIXER_RECIPES;
             case CENTRIFUGE -> CENTRIFUGE_RECIPES;
+            case THERMAL_CENTRIFUGE -> THERMAL_CENTRIFUGE_RECIPES;
+            case ELECTROMAGNETIC_SEPARATOR -> ELECTROMAGNETIC_SEPARATOR_RECIPES;
+            case SIFTER -> SIFTER_RECIPES;
+            case CHEMICAL_BATH -> CHEMICAL_BATH_RECIPES;
+            case CRACKER -> CRACKING_RECIPES;
+            case DIGESTION -> book.machine(ChemicalProcess.DIGESTION_TREATMENT);
+            case DISSOLUTION -> book.machine(ChemicalProcess.DISSOLUTION_TREATMENT);
+            case RARE_EARTH_CENTRIFUGE -> book.machine(ChemicalProcess.RARE_EARTH_CENTRIFUGAL);
+            case POLYMERIZER -> book.machine(ChemicalProcess.POLYMERIZATION_REACTOR);
             case ELECTROLYZER -> ELECTROLYZER_RECIPES;
             case DISTILLATION -> DISTILLATION_RECIPES;
             case DISTILLERY -> DISTILLERY_RECIPES;
@@ -76,8 +86,15 @@ public final class ReactionRecipes {
 
     private static void write(Plan plan, GTRecipeBuilder recipe, RecipeOutput output) {
         prepare(recipe, plan.reaction(), plan.route());
-        inputs(recipe, plan.equation().inputs());
-        outputs(recipe, plan.equation().outputs());
+        if (plan.catalyst() != null) {
+            var catalyst = plan.catalyst().species();
+            recipe.notConsumable(itemPrefix(catalyst.form()).value(), material(catalyst), plan.catalyst().amount());
+        }
+        inputs(recipe, plan.batch().inputs());
+        outputs(recipe, plan.batch().outputs());
+        for (var roll : plan.batch().rolls()) {
+            recipe.chancedOutput(itemPrefix(roll.product().form()), material(roll.product()), roll.count(), roll.chance());
+        }
         recipe.save(output);
     }
 
@@ -110,6 +127,10 @@ public final class ReactionRecipes {
     public static TagPrefixEntry itemPrefix(Species.Form form) {
         return switch (form) {
             case DUST -> TagPrefix.dust;
+            case SMALL_DUST -> TagPrefix.dustSmall;
+            case TINY_DUST -> TagPrefix.dustTiny;
+            case PURIFIED_ORE -> TagPrefix.crushedPurified;
+            case CATALYST -> ChemicalForms.CATALYST;
             case INGOT -> TagPrefix.ingot;
             case HOT_INGOT -> TagPrefix.ingotHot;
             case LIQUID, GAS -> throw new IllegalArgumentException("Expected a solid, got " + form);
@@ -120,7 +141,7 @@ public final class ReactionRecipes {
         var phase = switch (species.form()) {
             case GAS -> FluidStorageKeys.GAS;
             case LIQUID -> FluidStorageKeys.LIQUID;
-            case DUST, INGOT, HOT_INGOT -> throw new IllegalArgumentException("Expected a fluid for " + species.id());
+            default -> throw new IllegalArgumentException("Expected a fluid for " + species.id());
         };
         var fluid = material.getFluid(phase, amount);
         if (fluid.isEmpty()) throw new IllegalStateException("Missing " + species.form() + " for " + species.id());

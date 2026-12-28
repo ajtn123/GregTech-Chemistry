@@ -2,6 +2,7 @@
 // Adapted for GT8 from GTOCore 4c4e354d (GregTech Odyssey contributors). See NOTICE.md.
 package cc.aoii.chemistry.recipe;
 
+import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
 import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
@@ -20,6 +21,7 @@ public final class Polymerization {
     private Polymerization() {}
 
     public static void register(RecipeBook book) {
+        ReactionRecipes.industrial(book, Group.POLYMERIZATION);
         var POLYMERIZATION_REACTOR_RECIPES = book.machine(ChemicalProcess.POLYMERIZATION_REACTOR);
         if (POLYMERIZATION_REACTOR_RECIPES != null) {
             book.recipe(POLYMERIZATION_REACTOR_RECIPES, "epoxy_from_bisphenol_a")
@@ -29,15 +31,6 @@ public final class Polymerization {
                     .outputFluids(Epoxy.getFluid(1000))
                     .outputFluids(SaltWater.getFluid(1000))
                     .duration(200).EUt(VA[LV]).save(book.output());
-            book.recipe(POLYMERIZATION_REACTOR_RECIPES, "make_p507_2")
-                    .inputItems(dust, Sodium, 2)
-                    .inputFluids(EthylHexanol, 2000)
-                    .inputFluids(PhosphoricAcid, 2000)
-                    .inputFluids(Ethanol, 2000)
-                    .outputFluids(P507.getFluid(1000))
-                    .duration(1200)
-                    .EUt(1920)
-                    .save(book.output());
             book.recipe(POLYMERIZATION_REACTOR_RECIPES, "pre_zylon_dust")
                     .inputItems(TagPrefix.dust, Terephthalaldehyde, 16)
                     .inputFluids(Dinitrodipropanyloxybenzene, 1000)

@@ -166,7 +166,7 @@ class InorganicReactionsTest {
             var route = plan.route();
             var machines = route.equipment() == REACTOR ? List.of(REACTOR, LARGE_REACTOR) : List.of(route.equipment());
             for (var machine : machines) {
-                var key = new Key(machine, plan.equation().inputs().keySet(), route.circuit());
+                var key = new Key(machine, plan.requirements(), route.circuit());
                 // Losing one feed in an unlocked line must not start a shorter recipe with the remaining inputs.
                 paths.forEach((prior, path) -> assertFalse(key.acceptsSubsetOf(prior) || prior.acceptsSubsetOf(key),
                         () -> "Overlapping feeds on " + machine + " for " + route.path() + " and " + path));

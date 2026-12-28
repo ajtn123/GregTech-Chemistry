@@ -184,13 +184,13 @@ final class ElectrolysisReactions {
     }
 
     private static void rareEarths(Builder catalog) {
-        var mineral = dust("bastnasite", 6, "CeCFO3");
-        var concentrate = Species.stream("gregtech_chemistry:cerium_rich_mixture", DUST);
+        var mineral = RareEarthLeaching.BASTNASITE;
+        var concentrate = RareEarthLeaching.CERIUM_MIX;
         catalog.add("electrolysis/cerium", HANDWRITTEN, Equation.declared("The cerium concentrate has no fixed grade.",
                         amounts(mineral.amount(6)), amounts(concentrate.amount(1), CARBON.amount(1),
                                 OXYGEN.amount(3000), FLUORINE.amount(1000))),
                 split(RARE_EARTH, "cerium_rich_mixture_powder18", 120, 90));
-        var mixture = compound("samarium_chloride_sodium_chloride_mixture", 6, "SmNaCl4");
+        var mixture = RareEarthLeaching.DOUBLE_CHLORIDE;
         catalog.add("electrolysis/samarium", RULE,
                 balance(of(mixture), of(dust("samarium", 1, "Sm"), SODIUM, CHLORINE)),
                 split(RARE_EARTH, "samarium43", 20, 7680));

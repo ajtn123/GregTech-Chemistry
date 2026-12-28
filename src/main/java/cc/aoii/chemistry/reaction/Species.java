@@ -12,11 +12,11 @@ import java.util.regex.Pattern;
  */
 public record Species(String id, Form form, int units, Map<String, Integer> atoms, int charge, boolean unassayed) {
     public enum Form {
-        DUST, INGOT, HOT_INGOT, LIQUID, GAS;
+        DUST, SMALL_DUST, TINY_DUST, PURIFIED_ORE, CATALYST, INGOT, HOT_INGOT, LIQUID, GAS;
 
         public boolean solid() {
             return switch (this) {
-                case DUST, INGOT, HOT_INGOT -> true;
+                case DUST, SMALL_DUST, TINY_DUST, PURIFIED_ORE, CATALYST, INGOT, HOT_INGOT -> true;
                 case LIQUID, GAS -> false;
             };
         }
@@ -42,6 +42,10 @@ public record Species(String id, Form form, int units, Map<String, Integer> atom
                 throw new IllegalArgumentException("Invalid composition of " + id);
             }
         });
+    }
+
+    public String path() {
+        return id.substring(id.indexOf(':') + 1);
     }
 
     /** Ore residues and industrial streams with an unspecified assay need a declared, one-way split. */

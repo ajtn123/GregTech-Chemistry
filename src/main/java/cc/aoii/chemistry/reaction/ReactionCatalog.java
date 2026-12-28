@@ -11,9 +11,11 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.ToIntFunction;
 
 /** Immutable, registry-independent definitions. Rebind to the current GT materials and recipe output on reload. */
@@ -33,7 +35,8 @@ public final class ReactionCatalog {
     public enum Equipment {
         REACTOR, LARGE_REACTOR, MIXER, CENTRIFUGE, ELECTROLYZER, DISTILLATION, BLAST_FURNACE,
         REACTION_FURNACE, GAS_COMPRESSOR, COMPACT_GAS_COMPRESSOR, FILTER_PRESS, VACUUM_FREEZER, DISTILLERY,
-        FLUID_HEATER, DEHYDRATOR, EVAPORATION_PLANT,
+        FLUID_HEATER, DEHYDRATOR, EVAPORATION_PLANT, SIFTER, CHEMICAL_BATH, THERMAL_CENTRIFUGE,
+        ELECTROMAGNETIC_SEPARATOR, CRACKER, DIGESTION, DISSOLUTION, RARE_EARTH_CENTRIFUGE, POLYMERIZER,
         RETORT(new Controls(Species.Form.DUST, 1300, List.of(new Rating(1350, 300), new Rating(1600, 600)))),
         EVAPORATOR(new Controls(Species.Form.LIQUID, 390, List.of(
                 new Rating(480, 60, 140), new Rating(620, 40, 160), new Rating(750, 30, 180))));
@@ -61,7 +64,15 @@ public final class ReactionCatalog {
         }
 
         private boolean requiresBook() {
-            return this == REACTION_FURNACE || this == GAS_COMPRESSOR || this == DEHYDRATOR || this == EVAPORATION_PLANT;
+            return switch (this) {
+                case REACTION_FURNACE, GAS_COMPRESSOR, DEHYDRATOR, EVAPORATION_PLANT,
+                     DIGESTION, DISSOLUTION, RARE_EARTH_CENTRIFUGE, POLYMERIZER -> true;
+                default -> false;
+            };
+        }
+
+        private boolean needsHeat() {
+            return this == BLAST_FURNACE || this == REACTION_FURNACE || this == DIGESTION;
         }
     }
 
@@ -69,15 +80,21 @@ public final class ReactionCatalog {
     public enum Group {
         BASE, GAS_COMPRESSION, ROASTING, BRINE, MINERAL_SEPARATION, DEHYDRATION, MIXING,
         HEATING, COOLING, CHEMICAL_REACTIONS, CENTRIFUGATION, DISTILLATION,
-        ELECTROLYSIS, NAQUADAH, RARE_EARTH;
+        ELECTROLYSIS, NAQUADAH, RARE_EARTH, POLYMERIZATION;
 
         public Route run(Equipment machine, String path, int ticks, int euPerTick) {
             return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0, Coil.NONE, null, this, 1);
         }
+
+        public Route heated(Equipment machine, String path, int ticks, int euPerTick, int kelvin) {
+            if (kelvin <= 0) throw new IllegalArgumentException("A heated route requires a positive temperature");
+            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0,
+                    new Coil(kelvin, null), null, this, 1);
+        }
     }
 
     public enum Direction { FORWARD, REVERSE }
-    public enum Method { RULE, PARAMETERIZED, HANDWRITTEN }
+    public enum Method { RULE, PARAMETERIZED, HANDWRITTEN, RECOVERY }
 
     /** A fixed minimum, or a margin above the output material's current GT blast temperature. */
     public record Coil(int kelvin, Species above) {
@@ -114,7 +131,7 @@ public final class ReactionCatalog {
                     equipment.controlled() != (window != null) ||
                     (equipment.compact() && group != Group.BASE) ||
                     (equipment.requiresBook() && group == Group.BASE) ||
-                    (equipment == Equipment.BLAST_FURNACE || equipment == Equipment.REACTION_FURNACE) != coil.required()) {
+                    equipment.needsHeat() != coil.required()) {
                 throw new IllegalArgumentException("Invalid equipment or operating requirements for " + path);
             }
         }
@@ -125,8 +142,7 @@ public final class ReactionCatalog {
 
         public static Route heated(Equipment machine, String path, int ticks, int euPerTick, int kelvin) {
             var group = machine == Equipment.REACTION_FURNACE ? Group.ROASTING : Group.BASE;
-            return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0,
-                    new Coil(kelvin, null), null, group, 1);
+            return group.heated(machine, path, ticks, euPerTick, kelvin);
         }
 
         public static Route blast(String path, int ticks, int euPerTick, Species product, int marginKelvin) {
@@ -165,14 +181,40 @@ public final class ReactionCatalog {
     /** One native single-block cut normalized to the feed volume of its parent tower. */
     public record DistilleryCut(int circuit, Species fluid, Equation batch) {}
 
-    /** The equation is already oriented for this route. Applying the reverse flag twice would duplicate work. */
-    public record Plan(String reaction, Method method, Equation equation, Route route) {
+    /** The batch is already oriented for this route. Never apply the reverse flag a second time. */
+    public record Plan(String reaction, Method method, Batch batch, Route route, Species.Portion catalyst) {
+        public Plan {
+            if (catalyst != null) {
+                var tool = catalyst.species();
+                if (catalyst.amount() < 1 || !tool.form().solid() || route.equipment == Equipment.DISTILLATION
+                        || batch.inputs().containsKey(tool) || batch.outputs().containsKey(tool)
+                        || batch.losses().containsKey(tool) || batch.rolls().stream().anyMatch(r -> r.product().equals(tool))) {
+                    throw new IllegalArgumentException("Invalid reusable catalyst for " + reaction);
+                }
+            }
+        }
+
+        /** All material requirements for lookup, including the reusable charge outside the equation. */
+        public Set<Species> requirements() {
+            if (catalyst == null) return batch.inputs().keySet();
+            var feeds = new LinkedHashSet<>(batch.inputs().keySet());
+            feeds.add(catalyst.species());
+            return Set.copyOf(feeds);
+        }
+
+        /** Only callers doing equation algebra need the stronger type. Machine lookups use batch(). */
+        public Equation equation() {
+            if (batch instanceof Equation equation) return equation;
+            throw new IllegalStateException("Recovery has no inferred equation: " + reaction);
+        }
+
         /**
          * GT8 assigns circuit numbers in fluid output order, keeps the solid, and scales the batch down.
          * Account for every other fraction here without registering a second set of distillery recipes.
          */
         public List<DistilleryCut> distilleryCuts() {
             if (route.equipment != Equipment.DISTILLATION) return List.of();
+            var equation = equation();
             var fluids = equation.outputs().keySet().stream().filter(s -> !s.form().solid()).toList();
             var cuts = new ArrayList<DistilleryCut>(fluids.size());
             for (var selected : fluids) {
@@ -190,6 +232,12 @@ public final class ReactionCatalog {
         private final Map<String, List<Plan>> definitions = new LinkedHashMap<>();
         private final Map<String, ElectrodeProgram> electrodes = new LinkedHashMap<>();
         private final List<SpecialProgram> specials = new ArrayList<>();
+        private final List<ResinColumn> resins = new ArrayList<>();
+
+        public void resin(ResinColumn column) {
+            column.register(this);
+            resins.add(column);
+        }
 
         public void special(SpecialProgram program) {
             specials.add(program);
@@ -201,28 +249,49 @@ public final class ReactionCatalog {
             }
         }
 
+        public void recover(String id, Recovery batch, Route... routes) {
+            register(id, Method.RECOVERY, batch, null, routes);
+        }
+
         public void add(String id, Method method, Equation forward, Route... routes) {
+            register(id, method, forward, null, routes);
+        }
+
+        public void catalyzed(String id, Method method, Equation forward, Species.Portion catalyst, Route... routes) {
+            register(id, method, forward, Objects.requireNonNull(catalyst), routes);
+        }
+
+        private void register(String id, Method method, Batch forward, Species.Portion catalyst, Route... routes) {
             if (routes.length == 0 || definitions.containsKey(id) || !id.matches("[a-z0-9_./-]+")) {
                 throw new IllegalArgumentException("Duplicate or invalid reaction " + id);
             }
             Objects.requireNonNull(method);
             Objects.requireNonNull(forward);
-            if (method != Method.HANDWRITTEN && !forward.assayNote().isEmpty()) {
+            if ((method == Method.RECOVERY) != (forward instanceof Recovery)) {
+                throw new IllegalArgumentException("Use recover for a separation");
+            }
+            if (forward instanceof Equation && method != Method.HANDWRITTEN && !forward.assayNote().isEmpty()) {
                 throw new IllegalArgumentException("Unassayed process must be handwritten " + id);
             }
             List<Plan> plans = new ArrayList<>();
             for (Route route : routes) {
-                Equation oriented = route.direction == Direction.FORWARD ? forward : forward.reverse();
+                Batch oriented = forward;
+                if (forward instanceof Equation equation) {
+                    oriented = (route.direction == Direction.FORWARD ? equation : equation.reverse()).portion(route.batchDivisor);
+                } else if (route.direction != Direction.FORWARD || route.batchDivisor != 1
+                        || route.equipment == Equipment.DISTILLATION) {
+                    throw new IllegalArgumentException("Recovery needs a single explicit forward batch for " + id);
+                }
                 if (route.coil.above != null && !oriented.outputs().containsKey(route.coil.above)) {
                     throw new IllegalArgumentException("Coil reference must be a product of " + route.path);
                 }
-                plans.add(new Plan(id, method, oriented.portion(route.batchDivisor), route));
+                plans.add(new Plan(id, method, oriented, route, catalyst));
             }
             definitions.put(id, List.copyOf(plans));
         }
 
         public ReactionCatalog build() {
-            return new ReactionCatalog(definitions, electrodes, specials);
+            return new ReactionCatalog(definitions, electrodes, specials, resins);
         }
     }
 
@@ -241,10 +310,12 @@ public final class ReactionCatalog {
     private final List<ElectrodeProgram> electrodes;
     private final Map<String, ElectrodeProgram> byElectrode;
     private final List<SpecialProgram> specials;
+    private final List<ResinColumn> resins;
 
     private ReactionCatalog(Map<String, List<Plan>> definitions, Map<String, ElectrodeProgram> electrodeDefinitions,
-                            List<SpecialProgram> custom) {
+                            List<SpecialProgram> custom, List<ResinColumn> columns) {
         plans = definitions.values().stream().flatMap(List::stream).toList();
+        resins = List.copyOf(columns);
         specials = List.copyOf(custom);
         electrodes = List.copyOf(electrodeDefinitions.values());
         byElectrode = Map.copyOf(electrodeDefinitions);
@@ -256,8 +327,10 @@ public final class ReactionCatalog {
             if (machine.putIfAbsent(route.path, plan) != null) {
                 throw new IllegalArgumentException("Duplicate route " + route.equipment + "/" + route.path);
             }
-            checkBindings(species, List.of(plan.equation.inputs(), plan.equation.outputs(), plan.equation.losses()));
-            for (var material : plan.equation.inputs().keySet()) {
+            checkBindings(species, List.of(plan.batch.inputs(), plan.batch.outputs(), plan.batch.losses()));
+            for (var roll : plan.batch.rolls()) checkBinding(species, roll.product());
+            if (plan.catalyst != null) checkBinding(species, plan.catalyst.species());
+            for (var material : plan.requirements()) {
                 byInput.computeIfAbsent(new Binding(material), ignored -> new ArrayList<>()).add(plan);
             }
         }
@@ -272,6 +345,7 @@ public final class ReactionCatalog {
         for (var program : electrodes) {
             checkBindings(species, List.of(program.inputs(), program.outputs(), program.losses()));
         }
+        for (var column : resins) checkBindings(species, List.of(column.engravingFeeds()));
         validateCells();
         routes.forEach((machine, entries) -> byEquipment.put(machine, List.copyOf(entries.values())));
         for (var plan : routes(Equipment.REACTOR)) {
@@ -286,12 +360,14 @@ public final class ReactionCatalog {
 
     private static void checkBindings(Map<Binding, Species> species, List<Map<Species, Integer>> sides) {
         for (var side : sides) {
-            for (var material : side.keySet()) {
-                var key = new Binding(material);
-                if (!species.computeIfAbsent(key, ignored -> material).equals(material)) {
-                    throw new IllegalArgumentException("Conflicting definitions for " + key);
-                }
-            }
+            for (var material : side.keySet()) checkBinding(species, material);
+        }
+    }
+
+    private static void checkBinding(Map<Binding, Species> species, Species material) {
+        var key = new Binding(material);
+        if (!species.computeIfAbsent(key, ignored -> material).equals(material)) {
+            throw new IllegalArgumentException("Conflicting definitions for " + key);
         }
     }
 
@@ -324,6 +400,10 @@ public final class ReactionCatalog {
                 throw new IllegalArgumentException("No compatible counterelectrode for " + first.path());
             }
         }
+    }
+
+    public List<ResinColumn> resins() {
+        return resins;
     }
 
     public List<ElectrodeProgram> electrodes() {

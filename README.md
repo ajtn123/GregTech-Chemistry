@@ -11,7 +11,7 @@ Install the same build on the client and server. The mod ID is `gregtech_chemist
 
 - **GT8 alone** runs its built-in chemical recipes and generator fuels. Removing Chemistry
   restores that recipe pass automatically. Existing worlds have no migration path.
-- **GT8 with Chemistry** loads the reaction catalog, 19 base recipe groups and common processes.
+- **GT8 with Chemistry** loads the reaction catalog, 18 base recipe groups and common processes.
   A process plant, heated reactor and electrochemical cell provide 19 processing modes.
   Chemistry also registers Retorts, Compact Evaporators, Filter Presses, Compact Gas Compressors,
   casings, glass, components and four catalyst and membrane hatches.
@@ -223,6 +223,41 @@ The alternate red slurry route keeps its original yield. Its titanium content is
 The following titanyl sulfate reaction returns sulfuric acid alongside the tetrachloride.
 One bucket of water per batch goes to waste.
 
+## Recovering rare earths
+
+The ordinary sludge route splits rare earth dust into light and heavy fractions. Each
+Electromagnetic Separator roll is independent. For example, the light fraction can yield
+cerium (28%), neodymium (32%) and lanthanum (15%) in one pass. It can also yield nothing.
+
+The industrial line starts with monazite, bastnäsite or refined samarium. The Sifter accepts
+both dry feed and wet slurries. Use Mixer circuit 1 to leach the monazite hydroxide alone.
+Circuit 2 also takes three cerium-rich dusts and doubles the leachate. In the cerium branch,
+eight fluoride washes consume 6,000 mB of hydrochloric acid. Precipitating the resulting
+eight chloride dusts with 3,000 mB of oxalic acid returns that acid. Roast all 20 cerium
+oxalate dusts with three carbon at 800 K for five oxide dusts and 9,000 mB of carbon monoxide.
+All three oxalic acid recipes reuse one vanadium pentoxide dust.
+
+For selective recovery, prepare a carrier for the desired metal. Engraving needs 4,000 mB
+each of liquid metal and P507, plus a reusable Nether Star lens. Use carbon dust in a Large
+Chemical Reactor in standalone Chemistry. In GTOCEuM use carbon nanites in the Laser Engraver
+or Dimensional Focus Engraving Array. Making that much P507 takes four Polymerization Reactor
+passes. The eight upstream ethyl hexanol batches each consume one copper catalyst item.
+
+| Chloride feed | Time at 491,520 EU/t | Liquid remaining after one extraction |
+| --- | ---: | --- |
+| 1,000 mB concentrated | 20 ticks | 1,000 mB enriched |
+| 1,000 mB enriched | 80 ticks | 1,000 mB diluted |
+| 1,000 mB diluted | 320 ticks | None |
+
+Each stage takes 1,000 mB of the selected resin and yields 1,000 mB of loaded resin.
+Choose any of the 17 metals independently at each stage. Electrolysis at 122,880 EU/t
+for 100 ticks returns the resin, one metal dust and 3,000 mB of chlorine.
+
+For a mix of oxides, centrifuge the enriched or diluted solution. Each pass takes 20 ticks
+and yields one small dust of each of the 17 oxides. Enriched feed leaves diluted solution.
+Diluted feed leaves red mud. To reduce any of those oxides, feed ten full oxide dusts and
+three carbon to a 2,500 K Reaction Furnace for four metal dusts and 3,000 mB of carbon dioxide.
+
 ## Working on Chemistry
 
 | Change | Source |
@@ -232,6 +267,7 @@ One bucket of water per batch goes to waste.
 | Catalysts and membranes | [ChemicalForms](src/main/java/cc/aoii/chemistry/item/ChemicalForms.java) and [electrochemistry](src/main/java/cc/aoii/chemistry/electrochemistry) |
 | GT8 base chemistry | [recipe/base](src/main/java/cc/aoii/chemistry/recipe/base) |
 | Formula units, named solutions, balances, equipment options and operating ranges | [reaction](src/main/java/cc/aoii/chemistry/reaction) |
+| Leaching, reagents and selective extraction | [RareEarthLeaching](src/main/java/cc/aoii/chemistry/reaction/RareEarthLeaching.java), [RareEarthReagents](src/main/java/cc/aoii/chemistry/reaction/RareEarthReagents.java) and [ResinColumn](src/main/java/cc/aoii/chemistry/reaction/ResinColumn.java) |
 | Electrolyzer routes and custom feeds | [ElectrolysisReactions](src/main/java/cc/aoii/chemistry/reaction/ElectrolysisReactions.java) and [SpecialProgram](src/main/java/cc/aoii/chemistry/reaction/SpecialProgram.java) |
 | Electrode templates, membrane rules and workpieces | [ElectrodeReactions](src/main/java/cc/aoii/chemistry/reaction/ElectrodeReactions.java), [IonTransfer](src/main/java/cc/aoii/chemistry/electrochemistry/IonTransfer.java) and [Electroplating](src/main/java/cc/aoii/chemistry/recipe/Electroplating.java) |
 | GT recipe output for the catalog | [ReactionRecipes](src/main/java/cc/aoii/chemistry/recipe/ReactionRecipes.java) |
@@ -259,9 +295,13 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    can appear in several forms without making them interchangeable.
 2. Use `Equation.balance` for a unique positive ratio. For a known special yield, specify the
    split explicitly. Both paths validate atoms and charge down to individual mB. Move any known
-   loss to `discard` so the machine cannot export it. For variable-grade feeds, use a named
-   `Species.stream`, an `Equation.declared` reason and a handwritten program. Losses and
-   unassayed streams cannot be reversed or cancelled through `Equation.combine`.
+   loss to `discard` so the machine cannot export it. Use `catalyzed` to require a reusable
+   solid outside the balanced quantities. Its charge stays fixed when a batch is divided.
+   For a variable grade, name a `Species.stream` and explain the missing assay. Use
+   `Equation.declared` for whole batches or [Recovery](src/main/java/cc/aoii/chemistry/reaction/Recovery.java)
+   for a one-way separation with partial solids or independent rolls. Put guaranteed
+   products first. Each roll uses its own output slot and a chance out of 10,000.
+   Losses and unassayed streams cannot be reversed or cancelled through `Equation.combine`.
 3. Choose a registration group independently of the equipment. Set costs, selector, heat
    requirements and operating range. Use `Route.heated` for a fixed minimum or `Route.blast`
    for a margin above a hot product's blast temperature. The latter resolves on each reload.
@@ -271,8 +311,9 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The full catalog covers 157 transformations on 178 complete routes before native GT8 copies.
-Five of those routes use custom items or a chance roll. An additional 21 electrode templates
+The full catalog covers 294 transformations on 315 complete routes before native GT8 copies.
+These include 197 equation routes, 113 recoveries and five special programs. The 17 resin
+carriers have separate engraving recipes for each installation. Another 21 electrode templates
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two
 known formulas it also checks the complete equation, including any unrecovered products.
 The pack's `gto_electrochemistry` GameTest checks the installed membranes and additional electrodes.
