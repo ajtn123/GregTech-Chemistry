@@ -4,6 +4,7 @@ package cc.aoii.chemistry.recipe;
 import cc.aoii.chemistry.Chemistry;
 import cc.aoii.chemistry.machine.CrackerController;
 import cc.aoii.chemistry.machine.ElectrochemicalCell;
+import cc.aoii.chemistry.machine.HeatExchangeLogic;
 import cc.aoii.chemistry.machine.Refinery;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
@@ -46,7 +47,7 @@ public final class StandaloneProcessing {
     private static final EnumMap<ChemicalProcess, GTRecipeTypeEntry> TYPES = new EnumMap<>(ChemicalProcess.class);
 
     private static final MachineEntry<MultiblockMachineDefinition> PLANT = OWNER
-            .multiblock("process_plant", WorkableElectricMultiblockMachine::new)
+            .multiblock("process_plant", info -> new WorkableElectricMultiblockMachine(info, new HeatExchangeLogic()))
             .rotationState(RotationState.NON_Y_AXIS).allowExtendedFacing(false)
             .recipeTypes(types(EVAPORATION, DEHYDRATOR, DISSOLUTION_TREATMENT, POLYMERIZATION_REACTOR,
                     PETROCHEMICAL_PLANT, GAS_COMPRESSOR, DESULFURIZER, RARE_EARTH_CENTRIFUGAL,
@@ -57,7 +58,8 @@ public final class StandaloneProcessing {
                     return source -> Refinery.exchange(source, logic.getTotalContinuousRunningTime());
                 }
                 return OC_NON_PERFECT_SUBTICK.getModifier(machine, recipe);
-            }, BATCH_MODE)
+            }, (machine, recipe) -> recipe.recipeType == TYPES.get(HEAT_EXCHANGER).get()
+                    ? ModifierFunction.IDENTITY : BATCH_MODE.getModifier(machine, recipe))
             .appearanceBlock(CASING_PTFE_INERT)
             .pattern(def -> MultiblockPatternBuilder.start(FRONT, UP, RIGHT)
                     .slice("XXX", "XXX", "XXX")

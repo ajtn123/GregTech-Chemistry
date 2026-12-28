@@ -51,6 +51,7 @@ public final class Reactions {
         var catalog = new ReactionCatalog.Builder();
         InorganicReactions.register(catalog);
         PhaseChanges.register(catalog);
+        HeatRecovery.register(catalog);
         SeparationReactions.register(catalog);
         new BulkSeparation(catalog).register();
         new Extraction(catalog).register();

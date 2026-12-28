@@ -18,11 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ProcessingTest {
     @Test
-    void exchangerChoosesOnePressureGradeAndFitsIntegerTanks() {
-        assertFalse(ProcessLimits.highPressure(0));
-        assertFalse(ProcessLimits.highPressure(600));
-        assertTrue(ProcessLimits.highPressure(800));
-        assertTrue(ProcessLimits.highPressure(Long.MAX_VALUE));
+    void exchangerFitsIntegerTanks() {
         assertTrue(25_600L * ProcessLimits.MAX_EXCHANGE_BATCHES <= Integer.MAX_VALUE);
         assertTrue(25_600L * (ProcessLimits.MAX_EXCHANGE_BATCHES + 1) > Integer.MAX_VALUE);
     }

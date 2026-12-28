@@ -2,43 +2,42 @@
 // Adapted for GT8 from GTOCore 4c4e354d (GregTech Odyssey contributors). See NOTICE.md.
 package cc.aoii.chemistry.recipe;
 
-import com.gregtechceu.gtceu.common.data.GTMaterials;
-
-import static cc.aoii.chemistry.material.IndustrialGases.*;
-import static cc.aoii.chemistry.material.IndustrialMixtures.*;
-import static com.gregtechceu.gtceu.api.GTValues.*;
-import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
-import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
-import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
+import brachy.modularui.api.drawable.Text;
+import brachy.modularui.screen.RichTooltip;
+import cc.aoii.chemistry.reaction.HeatRecovery;
+import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
+import com.gregtechceu.gtceu.api.recipe.gui.RecipeUIModifier;
 
 public final class HeatExchange {
+    public static final String PROGRAM = "chemistry_heat_exchange";
+
     private HeatExchange() {}
 
     public static void register(RecipeBook book) {
-        reactions(book);
+        var type = book.machine(ChemicalProcess.HEAT_EXCHANGER);
+        if (type == null) return;
+        for (var cycle : book.catalog().exchanges()) {
+            var recipe = book.recipe(type, cycle.path()).duration(HeatRecovery.CYCLE_TICKS)
+                    .addData("eu", HeatRecovery.HEAT).addData(PROGRAM, cycle.path());
+            ReactionRecipes.inputs(recipe, cycle.inputs());
+            ReactionRecipes.outputs(recipe, cycle.preview());
+            recipe.save(book.output());
+        }
     }
 
-    private static void reactions(RecipeBook book) {
-        var HEAT_EXCHANGER_RECIPES = book.machine(ChemicalProcess.HEAT_EXCHANGER);
-        if (HEAT_EXCHANGER_RECIPES != null) {
-            book.recipe(HEAT_EXCHANGER_RECIPES, "hot_sodium_potassium")
-                    .inputFluids(HotSodiumPotassium, 1)
-                    .inputFluids(GTMaterials.Water, 160)
-                    .outputFluids(GTMaterials.SodiumPotassium.getFluid(1))
-                    .outputFluids(GTMaterials.Steam.getFluid(25600))
-                    .outputFluids(HighPressureSteam.getFluid(6400))
-                    .duration(200)
-                    .addData("eu", 12800L)
-                    .save(book.output());
-            book.recipe(HEAT_EXCHANGER_RECIPES, "supercritical_sodium_potassium")
-                    .inputFluids(SupercriticalSodiumPotassium, 1)
-                    .inputFluids(GTMaterials.DistilledWater, 160)
-                    .outputFluids(GTMaterials.SodiumPotassium.getFluid(1))
-                    .outputFluids(HighPressureSteam.getFluid(6400))
-                    .outputFluids(SupercriticalSteam.getFluid(1600))
-                    .duration(200)
-                    .addData("eu", 12800L)
-                    .save(book.output());
-        }
+    static RecipeUIModifier preview() {
+        return (recipe, widget) -> {
+            if (!recipe.data.contains(PROGRAM)) return;
+            var streams = RecipeHelper.getOutputFluids(recipe);
+            if (streams.size() != 3) return;
+            var startup = streams.get(1);
+            var continuous = streams.get(2);
+            var tip = new RichTooltip();
+            tip.addLine(Text.lang("gregtech_chemistry.exchange.start", startup.getAmount(), startup.getHoverName()));
+            tip.addLine(Text.lang("gregtech_chemistry.exchange.warm", HeatRecovery.WARMUP_TICKS / 20,
+                    continuous.getAmount(), continuous.getHoverName()));
+            tip.addLine(Text.lang("gregtech_chemistry.exchange.reset"));
+            widget.textComponents.child(Text.lang("gregtech_chemistry.exchange.output").asWidget().tooltip(tip));
+        };
     }
 }

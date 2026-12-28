@@ -71,6 +71,9 @@ public enum ChemicalProcess {
         if (power != IO.NONE) builder.setEUIO(power);
         // Aqueous and molten chlorine have identical feeds. The other electrode selects the medium.
         if (this == ELECTROPLATING) builder.onRegister(type -> type.db().enableInputAlternatives());
+        if (this == HEAT_EXCHANGER) {
+            builder.onRegister(type -> type.getUiLayout().getRecipeUIModifiers().add(HeatExchange.preview()));
+        }
         return builder;
     }
 }

@@ -2,6 +2,7 @@
 // Adapted for GT8 from GTOCore 4c4e354d (GregTech Odyssey contributors). See NOTICE.md.
 package cc.aoii.chemistry.machine;
 
+import cc.aoii.chemistry.reaction.HeatRecovery;
 import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
@@ -42,9 +43,9 @@ public final class Refinery {
         var cycle = source.copy();
         var products = new ArrayList<Content>(2);
         products.add(streams.getFirst());
-        products.add(streams.get(ProcessLimits.highPressure(runningTicks) ? 2 : 1));
+        products.add(streams.get(HeatRecovery.warmedUp(runningTicks) ? 2 : 1));
         cycle.outputs.put(cap, products);
-        cycle.duration = ProcessLimits.EXCHANGE_TICKS;
+        cycle.duration = HeatRecovery.CYCLE_TICKS;
         return cycle;
     }
 

@@ -415,6 +415,7 @@ public final class ReactionCatalog {
     public static final class Builder {
         private final Map<String, List<Plan>> definitions = new LinkedHashMap<>();
         private final Map<String, ElectrodeProgram> electrodes = new LinkedHashMap<>();
+        private final Map<String, HeatRecovery> exchanges = new LinkedHashMap<>();
         private final List<ResinColumn> resins = new ArrayList<>();
 
         public Builder() {}
@@ -425,12 +426,19 @@ public final class ReactionCatalog {
                 definitions.computeIfAbsent(plan.reaction, ignored -> new ArrayList<>()).add(plan);
             }
             for (var electrode : common.electrodes) electrode(electrode);
+            for (var cycle : common.exchanges) exchange(cycle);
             resins.addAll(common.resins);
         }
 
         public void resin(ResinColumn column) {
             column.register(this);
             resins.add(column);
+        }
+
+        public void exchange(HeatRecovery cycle) {
+            if (exchanges.putIfAbsent(cycle.path(), cycle) != null) {
+                throw new IllegalArgumentException("Duplicate heat exchanger " + cycle.path());
+            }
         }
 
         public void electrode(ElectrodeProgram program) {
@@ -500,7 +508,7 @@ public final class ReactionCatalog {
         }
 
         public ReactionCatalog build() {
-            return new ReactionCatalog(definitions, electrodes, resins);
+            return new ReactionCatalog(definitions, electrodes, resins, List.copyOf(exchanges.values()));
         }
     }
 
@@ -519,10 +527,12 @@ public final class ReactionCatalog {
     private final List<ElectrodeProgram> electrodes;
     private final Map<String, ElectrodeProgram> byElectrode;
     private final List<ResinColumn> resins;
+    private final List<HeatRecovery> exchanges;
 
     private ReactionCatalog(Map<String, List<Plan>> definitions, Map<String, ElectrodeProgram> electrodeDefinitions,
-                            List<ResinColumn> columns) {
+                            List<ResinColumn> columns, List<HeatRecovery> exchanges) {
         plans = definitions.values().stream().flatMap(List::stream).toList();
+        this.exchanges = exchanges;
         resins = List.copyOf(columns);
         electrodes = List.copyOf(electrodeDefinitions.values());
         byElectrode = Map.copyOf(electrodeDefinitions);
@@ -545,6 +555,7 @@ public final class ReactionCatalog {
             checkBindings(species, List.of(program.inputs(), program.outputs(), program.losses()));
         }
         for (var column : resins) checkBindings(species, List.of(column.engravingFeeds()));
+        for (var cycle : exchanges) checkBindings(species, List.of(cycle.inputs(), cycle.preview()));
         validateCells();
         routes.forEach((machine, entries) -> byEquipment.put(machine, List.copyOf(entries.values())));
         validateDistilleries();
@@ -625,6 +636,10 @@ public final class ReactionCatalog {
                 throw new IllegalArgumentException("No compatible counterelectrode for " + first.path());
             }
         }
+    }
+
+    public List<HeatRecovery> exchanges() {
+        return exchanges;
     }
 
     public List<ResinColumn> resins() {

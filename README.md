@@ -403,6 +403,22 @@ water, ethanol, methanol, ammonia, carbon dioxide and methane. A small still on 
 keeps the fertilizer with the selected fraction. Severely steam-cracked naphtha has eleven
 tower cuts and an extra still recipe for cyclopentadiene on circuit 12.
 
+## Recovering heat
+
+Run a [heat recovery cycle](src/main/java/cc/aoii/chemistry/reaction/HeatRecovery.java) in the
+Heat Exchanger or the standalone Process Plant. Each ten-second cycle cools 1 mB of alloy,
+returns 1 mB of sodium-potassium and turns 160 mB of water into **one** of the two steam
+outputs in JEI. The hot alloy provides the heat. The recipe draws no EU.
+
+| Alloy | Water | First four cycles | From cycle five |
+| --- | --- | --- | --- |
+| Hot sodium-potassium | Water | 25,600 mB steam | 6,400 mB high-pressure steam |
+| Supercritical sodium-potassium | Distilled water | 6,400 mB high-pressure steam | 1,600 mB supercritical steam |
+
+Leave room for the coolant and both grades across the changeover. The grade depends on the
+previous 40 seconds of uninterrupted operation. Parallel batches warm up together. A stop
+resets warm-up for future charges. A cycle already paid for keeps its selected grade.
+
 ## Mixing alloys
 
 Hand mixing three copper dusts with one zinc or tin dust gives three brass or bronze dusts.
