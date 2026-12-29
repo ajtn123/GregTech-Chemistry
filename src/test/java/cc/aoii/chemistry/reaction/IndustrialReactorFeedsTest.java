@@ -35,6 +35,7 @@ class IndustrialReactorFeedsTest {
                 CHEMICAL_REACTIONS.run(REACTOR, "n_difluorophenylpyrrole", 180, 480),
                 CHEMICAL_REACTIONS.run(REACTOR, "dichlorodicyanobenzoquinone_1", 250, 480),
                 CHEMICAL_REACTIONS.run(LARGE_REACTOR, "iridium_chloride_dust", 800, 30720).circuit(24),
+                CHEMICAL_REACTIONS.run(LARGE_REACTOR, "well_mixed_ybcoxides", 260, 1920),
                 CHEMICAL_REACTIONS.run(LARGE_REACTOR, "trimethyltin_chloride", 320, 30720).inCleanroom(),
                 CHEMICAL_REACTIONS.run(LARGE_REACTOR, "difluorobenzophenone_dust", 100, 1920),
                 CHEMICAL_REACTIONS.run(LARGE_REACTOR, "phenylenedioxydiacetic_acid", 320, 122880),
@@ -73,6 +74,24 @@ class IndustrialReactorFeedsTest {
                 organic("bromodihydrothiine", "C4H4S2Br2"), 1000), feed.inputs());
         assertEquals(Map.of(thiine, 14, organic("bromobutane", "C4H9Br"), 2000, HYDROGEN, 2000), feed.outputs());
         assertEquals(2 * feed.outputs().get(thiine), donor.inputs().get(thiine));
+    }
+
+    @Test
+    void oneYttriumNitrateRunSuppliesTwoWholeOxideCharges() {
+        var oxide = CATALOG.find(LARGE_REACTOR, "well_mixed_ybcoxides").equation();
+        var copper = salt("copper_nitrate", 9, "CuN2O6");
+        var barium = salt("barium_nitrate", 9, "BaN2O6");
+        var yttrium = salt("yttrium_nitrate", 13, "YN3O9");
+        assertEquals(Map.of(copper, 27, barium, 18, yttrium, 13, organic("citric_acid", "C6H8O7"), 1000,
+                AMMONIA, 2000), oxide.inputs());
+        assertEquals(3 * CATALOG.find(REACTOR, copper.path()).batch().outputs().get(copper), oxide.inputs().get(copper));
+        assertEquals(2 * CATALOG.find(REACTOR, barium.path()).batch().outputs().get(barium), oxide.inputs().get(barium));
+        assertEquals(CATALOG.find(REACTOR, yttrium.path()).batch().outputs().get(yttrium), 2 * oxide.inputs().get(yttrium));
+        var powder = salt("well_mixed_ybc_oxides", 12, "YBa2Cu3O6");
+        assertEquals(List.of(powder, NITROGEN_DIOXIDE, CARBON_MONOXIDE, WATER, HYDROGEN),
+                List.copyOf(oxide.outputs().keySet()));
+        assertEquals(Map.of(powder, 12, NITROGEN_DIOXIDE, 15000, CARBON_MONOXIDE, 6000, WATER, 4000, HYDROGEN, 6000),
+                oxide.outputs());
     }
 
     @Test
