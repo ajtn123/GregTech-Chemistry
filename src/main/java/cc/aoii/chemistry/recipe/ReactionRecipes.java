@@ -72,6 +72,7 @@ public final class ReactionRecipes {
             case CHEMICAL_BATH -> CHEMICAL_BATH_RECIPES;
             case AUTOCLAVE -> AUTOCLAVE_RECIPES;
             case CHEMICAL_VAPOR_DEPOSITION -> book.machine(ChemicalProcess.CHEMICAL_VAPOR_DEPOSITION);
+            case BIOCHEMICAL_REACTOR -> book.machine(ChemicalProcess.BIOCHEMICAL_REACTION);
             case CRACKER -> CRACKING_RECIPES;
             case DIGESTION -> book.machine(ChemicalProcess.DIGESTION_TREATMENT);
             case DISSOLUTION -> book.machine(ChemicalProcess.DISSOLUTION_TREATMENT);

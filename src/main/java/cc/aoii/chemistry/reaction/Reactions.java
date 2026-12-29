@@ -42,6 +42,7 @@ public final class Reactions {
         IndustrialBaths.pack(catalog, keys);
         AutoclaveReactions.pack(catalog, keys);
         DepositionReactions.pack(catalog, keys);
+        BiochemicalBatches.pack(catalog, keys);
         MembraneFeedstocks.pack(catalog, keys);
         MembranePolymers.pack(catalog, keys);
         new PowderBlends(catalog).pack(keys);
@@ -66,6 +67,7 @@ public final class Reactions {
         IndustrialBaths.register(catalog);
         AutoclaveReactions.register(catalog);
         DepositionReactions.register(catalog);
+        BiochemicalBatches.register(catalog);
         HeatRecovery.register(catalog);
         SeparationReactions.register(catalog);
         new BulkSeparation(catalog).register();

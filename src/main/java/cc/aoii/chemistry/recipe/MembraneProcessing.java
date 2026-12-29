@@ -105,14 +105,10 @@ public final class MembraneProcessing {
         Item aerographene();
         MaterialRegistryEntry amberGoldNanoFusilli();
         MaterialRegistryEntry amprosium();
-        MaterialRegistryEntry animalCells();
-        MaterialRegistryEntry bacterialGrowthMedium();
         MaterialRegistryEntry eschericiaColi();
-        MaterialRegistryEntry metallochaperoneProtein();
         Item nafion();
         MaterialRegistryEntry nanoScaleRhenium();
         MaterialRegistryEntry nanoScaleTungsten();
-        MaterialRegistryEntry osmoticPumpProtein();
         MaterialRegistryEntry protonPumpATPSynthase();
         MaterialRegistryEntry tritiumNanonetLayer();
     }
@@ -240,6 +236,8 @@ public final class MembraneProcessing {
                 .EUt(8168L)
                 .duration(600)
                 .save(book.output());
+        // The dry succinic_acid_dust charge accepts the same two dust types and spends both.
+        // Keep the wet recipe's original registration order, reusable tool and circuit-free lookup.
         var BIOCHEMICAL_REACTION_RECIPES = book.machine(ChemicalProcess.BIOCHEMICAL_REACTION);
         if (BIOCHEMICAL_REACTION_RECIPES != null) {
             book.recipe(BIOCHEMICAL_REACTION_RECIPES, "malic_acid")
@@ -249,36 +247,6 @@ public final class MembraneProcessing {
                     .outputItems(dust, MalicAcid)
                     .outputFluids(Hydrogen.getFluid(1000))
                     .duration(400).EUt(VA[EV]).save(book.output());
-            book.recipe(BIOCHEMICAL_REACTION_RECIPES, "adenosine_triphosphate_disodium_salt")
-                    .inputItems(dust, Sugar, 2)
-                    .inputItems(dust, Sodium, 2)
-                    .inputItems(dust, Phosphorus, 3)
-                    .inputFluids(Ammonia, 5000)
-                    .inputFluids(inputs.bacterialGrowthMedium(), 1000)
-                    .outputItems(dust, AdenosineTriphosphateDisodiumSalt, 12)
-                    .outputFluids(Water.getFluid(1000))
-                    .cleanroom(CleanroomType.STERILE_CLEANROOM)
-                    .duration(600).EUt(VA[IV]).save(book.output());
-            book.recipe(BIOCHEMICAL_REACTION_RECIPES, "metallochaperone_protein")
-                    .inputItems(dust, Glutamine)
-                    .inputItems(dust, Copper)
-                    .inputFluids(inputs.animalCells(), 1000)
-                    .outputItems(dust, inputs.metallochaperoneProtein(), 3)
-                    .cleanroom(CleanroomType.STERILE_CLEANROOM)
-                    .duration(600).EUt(VA[IV]).save(book.output());
-            book.recipe(BIOCHEMICAL_REACTION_RECIPES, "osmotic_pump_protein")
-                    .inputItems(dust, Glutamine)
-                    .inputItems(dust, AdenosineTriphosphateDisodiumSalt)
-                    .inputFluids(inputs.animalCells(), 1000)
-                    .outputItems(dust, inputs.osmoticPumpProtein(), 3)
-                    .cleanroom(CleanroomType.STERILE_CLEANROOM)
-                    .duration(600).EUt(VA[IV]).save(book.output());
-            book.recipe(BIOCHEMICAL_REACTION_RECIPES, "proton_pump_atp_synthase")
-                    .inputItems(dust, inputs.osmoticPumpProtein(), 2)
-                    .inputItems(dust, AdenosineTriphosphateDisodiumSalt)
-                    .outputItems(dust, inputs.protonPumpATPSynthase(), 3)
-                    .cleanroom(CleanroomType.STERILE_CLEANROOM)
-                    .duration(800).EUt(VA[LuV]).save(book.output());
         }
         var PHYSICAL_VAPOR_DEPOSITION_RECIPES = book.machine(ChemicalProcess.PHYSICAL_VAPOR_DEPOSITION);
         if (PHYSICAL_VAPOR_DEPOSITION_RECIPES != null) {
