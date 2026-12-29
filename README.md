@@ -1135,7 +1135,7 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The pack catalog covers 1,527 transformations on 1,574 complete routes before native GT8 copies.
+The named pack catalog covers 1,527 transformations on 1,574 routes before native GT8 copies.
 These include 670 equation routes, 354 formulations, 545 recoveries and five isotope selections.
 The [recipe book](src/main/java/cc/aoii/chemistry/recipe/RecipeBook.java) selects the standalone
 catalog by default. Its 1,344 routes include four standalone alternatives. Core adds 234
@@ -1149,6 +1149,19 @@ The pack's `gto_electrochemistry` GameTest checks the installed membranes and ad
 Only the deposition recipe type enables GT8's alternative input paths. This keeps both chlorine
 recipes searchable and lets oxygen alone coexist with oxygen plus water. The controller checks
 the opposite electrode and installed membranes after lookup and considers each candidate ID once.
+
+The [material handler](src/main/java/cc/aoii/chemistry/recipe/MaterialTreatments.java) builds a
+second set of routes from the installed grades on every reload. It handles decomposition,
+ore washing and separation, gem crystallization and hot ingot cooling. Each recovery keeps
+its GT8 recipe ID and records a forward `material/<machine>/<path>` reaction. The handler
+returns control to GT8 if it cannot represent the operation. Alloy smelting still runs after
+the cooling pass. A mod that adds ores can change these counts without adding a named route.
+
+The [component overrides](src/main/java/cc/aoii/chemistry/material/ChemicalExtensions.java)
+send monazite and bastnäsite through refining. Cooperite returns intermediate platinum and
+palladium grades. Electrolyzing six ammonium chloride dusts gives 1,000 mB of nitrogen,
+4,000 mB of hydrogen and 1,000 mB of chlorine. For ammonia recovery use the quicklime
+route, which only needs two dusts per 1,000 mB of ammonia.
 
 Reactor circuit 3 neutralizes sodium or potassium hydroxide with hydrochloric acid. Mixer circuit 7
 dilutes hydrochloric, sulfuric or hydrofluoric acid with water. The tower recovers the acid and
