@@ -21,6 +21,7 @@ public class ThermalTower extends DistillationTowerMachine {
 
     public ThermalTower(BlockEntityCreationInfo info) {
         super(info);
+        getRecipeLogic().setKeepPaidOnRepair(true);
     }
 
     @Override
@@ -63,7 +64,8 @@ public class ThermalTower extends DistillationTowerMachine {
     }
 
     public ModifierFunction thermalModifier() {
-        if (!connected()) return ModifierFunction.NULL;
+        if (!connected() || !Refinery.canDistill(condenser.temperature(), reboiler.temperature()))
+            return ModifierFunction.cancel(new Baths().getTooltips());
         return Refinery.distill(condenser.temperature(), reboiler.temperature(),
                 getRecipeLogic().getTotalContinuousRunningTime());
     }
