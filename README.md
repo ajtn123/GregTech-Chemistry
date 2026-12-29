@@ -3,7 +3,7 @@
 GregTech Chemistry adds chemical materials, processes and equipment to Minecraft 26.1.2 on NeoForge.
 It requires the [GTOCEuM branch of GregTech Modern 8](https://github.com/ajtn123/GregTech-Modern/tree/26.1.2-gto)
 with the [chemistry and generator hooks](https://github.com/ajtn123/GregTech-Modern/blob/26.1.2-gto/src/main/java/com/gregtechceu/gtceu/api/addon/ChemistryProvider.java)
-including `ChemistryProvider.addReactorCrafts`, `RecipeDB.enableInputAlternatives()` and
+including `ChemistryProvider.addReactorCrafts`, `GTRecipe.WAIT_FOR_OUTPUTS`, `RecipeDB.enableInputAlternatives()` and
 `MultiblockPartMachine.isExclusiveTo`.
 Build the pinned GT8 revision before compiling Chemistry.
 Install the same build on the client and server. The mod ID is `gregtech_chemistry`.
@@ -12,7 +12,7 @@ Install the same build on the client and server. The mod ID is `gregtech_chemist
 
 - **GT8 alone** runs its built-in chemical recipes and generator fuels. Removing Chemistry
   restores that recipe pass automatically. Existing worlds have no migration path.
-- **GT8 with Chemistry** loads the reaction catalog, nine base recipe groups and common processes.
+- **GT8 with Chemistry** loads the reaction catalog, eight base recipe groups and common processes.
   A process plant, heated reactor and electrochemical cell provide 19 processing modes.
   Chemistry also registers Retorts, Compact Evaporators, Filter Presses, Compact Gas Compressors,
   casings, glass, components and four catalyst and membrane hatches.
@@ -341,7 +341,19 @@ at the cost of losing the water.
 Higher temperatures and lower pressures speed up evaporation and increase EU/t. Each temperature
 dial goes down to 293 K. LV reaches 480 K at 60–140 kPa, MV reaches 620 K at
 40–160 kPa and HV reaches 750 K at 30–180 kPa. The condenser is built in. Changing a setting
-affects the next batch. Both machines stop when their outputs are full.
+affects the next batch. If a tank fills after the feed has been spent, the machine holds all
+products together at full progress. Empty the obstructed tank to collect the batch, even if
+power has since run out.
+
+Compare the three salt routes per 1,000 mB of **fresh** salt water. Each delivers two salt dust.
+The [line tests](src/test/java/cc/aoii/chemistry/reaction/ProductionLineTest.java) add the work
+of all stages before overclocking. Independent machines can overlap successive charges.
+
+| Equipment | First charge | Water collected | Ticks of work | EU |
+| --- | ---: | --- | ---: | ---: |
+| Centrifuge | 1,000 mB | 1,000 mB ordinary water | 51 | 1,530 |
+| Dehydrator | 1,000 mB | None | 160 | 4,800 |
+| Evaporator at 390 K and 100 kPa, then Filter Press | 2,000 mB | 1,000 mB distilled water and the salt water for reuse | 183 + 40 | 4,483 |
 
 Use a hull, two cables and a circuit of the matching tier for either machine. Add a pump,
 heating coil, normal pipe and two glass blocks for the Evaporator. The press uses a piston
@@ -388,10 +400,20 @@ Compress hydrogen, nitrogen and oxygen before liquefying them in a Vacuum Freeze
 Helium still takes the ordinary gas. Each of these routes returns 1,000 mB of liquid for 1,000 mB
 of feed. Ammonia takes 8,000 mB of gas per 1,000 mB of liquid.
 
+For the pack's 144 mB casts, feed liquid stainless steel or manganese phosphide directly
+to the Vacuum Freezer. Both draw 120 EU/t for 120 or 80 ticks respectively. A 1,000 mB
+charge of fuming nitric acid gives five crystalline nitric acid dust. Cooling a hot draconium
+ingot takes 1,000 mB of liquid helium and returns 500 mB of helium gas. Leave the gas outlet open.
+
 The Distillation Tower collects all listed fractions. A Distillery's circuit picks one fluid
 in the tower's output order and keeps eligible solids. The other fractions are lost. For example,
 the calcium acetate tower recovers quicklime, acetone, CO₂ and water. Circuits 1, 2 and 3 on the
 Distillery recover acetone, CO₂ or water respectively alongside a proportional share of quicklime.
+
+For **2,880 mB of water**, circuit 5 on the small still runs 576 times for 2,880 mB of
+distilled water, 9,216 ticks and 92,160 EU. Five tower runs take 800 ticks and 96,000 EU.
+They recover 2,600 mB and lose 280 mB. Choose the tower for speed or the small batch for
+full recovery. These figures use the original machine settings before overclocking.
 
 The [air, coal and biomass recipes](src/main/java/cc/aoii/chemistry/reaction/Fractionation.java)
 keep the order shown in JEI. Liquid air from the Overworld, Nether and End needs a full tower.
@@ -871,6 +893,33 @@ For actinium hydride, react one actinium dust with 2,000 mB oxalic acid and coll
 dust, 1,000 mB carbon tetrachloride and 2,000 mB oxygen. Each charge yields four hydride dust,
 eight salt dust and 5,000 mB carbon dioxide.
 
+## Recovering aluminium from bauxite
+
+Use the [bauxite line](src/main/java/cc/aoii/chemistry/reaction/BauxiteReactions.java) to
+recover salt and calcite for the next soda ash batch. The starting stock for a full cracker
+is **128 crushed or washed bauxite, 40 calcite dust, 32 salt dust, 4,000 mB water,
+4,000 mB sulfuric acid and 1,000 mB steam**. The separate Solvay stages also need 2,000 mB
+ammonia and 1,000 mB CO₂ up front. Reuse the water returned by those stages in the Mixer.
+
+| Equipment | Runs | Feed per run | Guaranteed products per run |
+| --- | ---: | --- | --- |
+| Solvay line or 1,500 K blast furnace | 8 | 5 calcite, 4 salt | 6 soda ash, 3 calcium chloride |
+| Mixer | 4 | 32 bauxite of one grade, 12 soda ash, 6 calcium chloride, 1,000 mB water | 4,000 mB slurry |
+| Cracker, circuit 1 | 1 | 16,000 mB slurry, 1,000 mB steam | 16,000 mB cracked slurry |
+| Large Chemical Reactor | 4 | 4,000 mB cracked slurry, 1,000 mB sulfuric acid | 24 aluminium, 8 slag, 2,500 mB sludge, 1,000 mB sulfur trioxide |
+| Electromagnetic Separator | 32 | 1 slag | 1 salt |
+| Distillery, circuit 1 | 20 | 500 mB sludge | 2 calcite, 500 mB decalcified sludge |
+| Centrifuge | 40 | 250 mB decalcified sludge | 2 rutile, 250 mB water |
+| Chemical Reactor | 4 | 1,000 mB sulfur trioxide, 1,000 mB water | 1,000 mB sulfuric acid |
+
+All solids other than the prepared ore are dusts. Each Centrifuge charge rolls for gallium
+three times at 50%, 30% and 10%. Even if every trace roll misses, the line nets **96 aluminium,
+80 rutile and 2,000 mB water** for 128 ore and 1,000 mB steam. The
+[full-charge test](src/test/java/cc/aoii/chemistry/reaction/BauxiteReactionsTest.java) counts
+22,500 machine ticks and 4,175,680 EU with the two Retort steps or 13,700 ticks and
+3,191,680 EU with the blast shortcut. These totals exclude ore preparation, steam production,
+heating infrastructure, transport, overclocking and machine discounts.
+
 ## Processing titanium
 
 One ilmenite batch now supplies the rutile for **one hot titanium ingot**. Keep the
@@ -1073,11 +1122,11 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The pack catalog covers 1,288 transformations on 1,335 complete routes before native GT8 copies.
-These include 591 equation routes, 233 formulations, 506 recoveries and five isotope selections.
+The pack catalog covers 1,371 transformations on 1,418 complete routes before native GT8 copies.
+These include 616 equation routes, 261 formulations, 536 recoveries and five isotope selections.
 The [recipe book](src/main/java/cc/aoii/chemistry/recipe/RecipeBook.java) selects the standalone
-catalog by default. Core adds 185 routes to the 1,150 common entries through `Reactions.withPackMaterials`
-using 156 registered material and item keys, two of them optional. The shared entries, including
+catalog by default, including four extra alternatives. Core adds 211 routes to the 1,207 common entries through `Reactions.withPackMaterials`
+using 181 material and item keys. If either optional item is absent, omit the Soul Crystal formulation. The shared entries, including
 sand, bone meal and sphalerite, retain the same quantities in both catalogs. The 17 resin
 carriers have separate engraving recipes for each installation. Another 21 electrode templates
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two
