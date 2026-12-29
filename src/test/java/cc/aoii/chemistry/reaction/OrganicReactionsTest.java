@@ -62,6 +62,16 @@ class OrganicReactionsTest {
                 CATALOG.find(REACTOR, "acetic_acid_from_monoxide").equation());
     }
 
+    @Test void bothInstallationsCanPrimeThePeroxideBathFromCoke() {
+        for (var catalog : List.of(Reactions.standalone(), PackFixture.CATALOG)) {
+            var bath = catalog.find(REACTOR, "hydrogen_peroxide").catalysts().getFirst();
+            var source = catalog.find(ARC_FURNACE, "anthracene");
+            assertEquals(ReactionCatalog.Group.CHEMICAL_REACTIONS.run(ARC_FURNACE, "anthracene", 400, 120), source.route());
+            assertEquals(amounts(Species.stream("gtceu:coke", GEM).amount(1), OXYGEN.amount(400)), source.batch().inputs());
+            assertEquals(amounts(bath), assertInstanceOf(Formulation.class, source.batch()).times(10).outputs());
+        }
+    }
+
     @Test void twoPeroxideStepsReturnTheCarrierAndKeepTheBath() {
         var reduce = CATALOG.find(REACTOR, "ethylanthrahydroquinone");
         var oxidize = CATALOG.find(REACTOR, "hydrogen_peroxide");

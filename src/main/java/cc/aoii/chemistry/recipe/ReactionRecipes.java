@@ -65,6 +65,7 @@ public final class ReactionRecipes {
             case MIXER -> MIXER_RECIPES;
             case FERMENTER -> FERMENTING_RECIPES;
             case BREWER -> BREWING_RECIPES;
+            case ARC_FURNACE -> ARC_FURNACE_RECIPES;
             case CENTRIFUGE -> CENTRIFUGE_RECIPES;
             case EXTRACTOR -> EXTRACTOR_RECIPES;
             case THERMAL_CENTRIFUGE -> THERMAL_CENTRIFUGE_RECIPES;

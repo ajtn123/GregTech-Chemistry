@@ -108,6 +108,10 @@ final class OrganicReactions {
         var quinone = Species.of("gregtech_chemistry:ethylanthraquinone", LIQUID, 1000, "C16H12O2");
         var reduced = Species.of("gregtech_chemistry:ethylanthrahydroquinone", LIQUID, 1000, "C16H14O2");
         var anthracene = Species.of("gregtech_chemistry:anthracene", LIQUID, 1000, "C14H10");
+        catalog.formulate("peroxide/bath", Blending.blend(
+                        "Coke gives a measured aromatic cut. Ten charges fill the reusable bath.",
+                        anthracene.amount(100), Species.stream("gtceu:coke", GEM).amount(1), OXYGEN.amount(400)),
+                CHEMICAL_REACTIONS.run(ARC_FURNACE, "anthracene", 400, 120));
         catalog.add("peroxide/carrier", RULE, balance(of(anhydride, ETHYLBENZENE), of(quinone, WATER)),
                 CHEMICAL_REACTIONS.run(REACTOR, "ethylanthraquinone", 800, 480));
         catalog.add("peroxide/hydrogenation", RULE, balance(of(quinone, HYDROGEN), of(reduced)),
