@@ -9,7 +9,6 @@ import cc.aoii.chemistry.reaction.OperatingWindow.Rating;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine.RecipePreparation;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.trait.feature.IAttachConfiguratorsTrait;
-import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import net.minecraft.core.registries.Registries;
@@ -20,13 +19,12 @@ import net.minecraft.resources.ResourceKey;
 import java.util.Locale;
 
 /** One regulated batch in an ordinary GT reactor. Native recipe locks always hold the unmodified source. */
-public final class ReactorLogic extends RecipeLogic implements RecipePreparation, IAttachConfiguratorsTrait {
+public final class ReactorLogic extends PaidProcessLogic implements RecipePreparation, IAttachConfiguratorsTrait {
     private static final Rating RATING = ChamberProgram.rating(ChamberProgram.MAX_KELVIN);
 
     @SaveField private int kelvin;
     @SaveField private int kpa;
     @SaveField private boolean paidLining;
-    boolean repairing;
     private Component hold;
 
     ReactorShell shell() {
@@ -47,14 +45,8 @@ public final class ReactorLogic extends RecipeLogic implements RecipePreparation
         return fitted != null && !fitted.accepts(recipe.data.getBooleanOr("chemistry_steel", false));
     }
 
-    /** Native invalidation resets work. Hold the existing, already charged job while the vessel is open. */
     @Override
     public void resetRecipeLogic() {
-        if (repairing && isActive() && lastRecipe != null && !isRemote()) {
-            markLastRecipeDirty();
-            updateTickSubscription();
-            return;
-        }
         hold = null;
         super.resetRecipeLogic();
     }
@@ -84,12 +76,6 @@ public final class ReactorLogic extends RecipeLogic implements RecipePreparation
             return;
         }
         super.serverTick();
-    }
-
-    @Override
-    protected boolean requiresOutputSpace(GTRecipe recipe) {
-        // A lining repair can replace a destination even for a recipe supplied by another mod.
-        return true;
     }
 
     public int kelvin() { return kelvin; }

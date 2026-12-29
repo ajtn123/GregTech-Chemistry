@@ -9,7 +9,6 @@ import com.gregtechceu.gtceu.api.capability.IEnergyContainer;
 import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
-import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.misc.EnergyContainerList;
 import com.gregtechceu.gtceu.api.recipe.ActionResult;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
@@ -85,7 +84,7 @@ public final class ElectrochemicalCell extends WorkableElectricMultiblockMachine
         return super.doModifyRecipe(source);
     }
 
-    private static final class CellLogic extends RecipeLogic {
+    private static final class CellLogic extends PaidProcessLogic {
         private ElectrochemicalCell cell() { return (ElectrochemicalCell) getMachine(); }
 
         @Override public boolean supportsRecipeLock() { return false; }

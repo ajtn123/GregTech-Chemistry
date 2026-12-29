@@ -88,14 +88,8 @@ public final class LargeReactorMachine extends CoilWorkableElectricMultiblockMac
 
     @Override
     public void invalidateStructure(String name) {
-        var logic = (ReactorLogic) getRecipeLogic();
         shell = null;
-        logic.repairing = true;
-        try {
-            super.invalidateStructure(name);
-        } finally {
-            logic.repairing = false;
-        }
+        super.invalidateStructure(name);
     }
 
     /** GT still applies batch mode, port modifiers and machine upgrades after this step. */

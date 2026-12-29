@@ -5,6 +5,7 @@ import cc.aoii.chemistry.Chemistry;
 import cc.aoii.chemistry.machine.CrackerController;
 import cc.aoii.chemistry.machine.ElectrochemicalCell;
 import cc.aoii.chemistry.machine.HeatExchangeLogic;
+import cc.aoii.chemistry.machine.PaidProcessLogic;
 import cc.aoii.chemistry.machine.Refinery;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
@@ -121,7 +122,7 @@ public final class StandaloneProcessing {
     private static final class HeatedReactor extends CoilWorkableElectricMultiblockMachine {
         private final CrackerController cracker = new CrackerController();
 
-        HeatedReactor(BlockEntityCreationInfo info) { super(info); }
+        HeatedReactor(BlockEntityCreationInfo info) { super(info, new PaidProcessLogic()); }
 
         @Override
         public GTRecipe doModifyRecipe(GTRecipe recipe) {

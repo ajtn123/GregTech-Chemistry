@@ -2,10 +2,9 @@
 package cc.aoii.chemistry.machine;
 
 import cc.aoii.chemistry.recipe.HeatExchange;
-import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 
 /** A stopped machine loses its warm-up, but a paid cycle keeps its selected output. */
-public final class HeatExchangeLogic extends RecipeLogic {
+public final class HeatExchangeLogic extends PaidProcessLogic {
     @Override
     public void findAndHandleRecipe() {
         // GT8 can retry the last modified recipe directly, including its old grade and parallel count.
