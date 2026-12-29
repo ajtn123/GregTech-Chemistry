@@ -40,6 +40,8 @@ public final class Reactions {
         FuelBlends.pack(catalog, keys);
         PhaseChanges.pack(catalog, keys);
         IndustrialBaths.pack(catalog, keys);
+        MembraneFeedstocks.pack(catalog, keys);
+        MembranePolymers.pack(catalog, keys);
         new PowderBlends(catalog).pack(keys);
         AdvancedBlends.register(catalog, keys);
         PackBlends.register(catalog, keys);
@@ -79,6 +81,8 @@ public final class Reactions {
         RefineryFinishing.register(catalog);
         ResinFeedstocks.register(catalog);
         PolymerReactions.register(catalog);
+        MembraneFeedstocks.register(catalog);
+        MembranePolymers.register(catalog);
         OrganicReactions.register(catalog);
         SolventReactions.register(catalog);
         OrganicIntermediates.register(catalog);

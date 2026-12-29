@@ -149,7 +149,7 @@ class ResinReactionsTest {
         var clean = CATALOG.group(POLYMERIZATION).stream().filter(p -> p.route().conditions().cleanroom())
                 .map(p -> p.route().path()).collect(Collectors.toSet());
         assertEquals(Set.of("pre_zylon_dust", "polyetheretherketone", "polyurethaneresin", "paa",
-                "polybenzimidazole"), clean);
+                "polybenzimidazole", "sodium_fluoride_dust"), clean);
         assertEquals(8, CATALOG.find(POLYMERIZER, "sdbhic_resin_dust").route().circuit());
     }
 }
