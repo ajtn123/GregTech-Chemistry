@@ -35,7 +35,7 @@ public final class ReactionCatalog {
         REACTOR, LARGE_REACTOR, MIXER, FERMENTER, CENTRIFUGE, EXTRACTOR, ELECTROLYZER, DISTILLATION, BLAST_FURNACE,
         REACTION_FURNACE, GAS_COMPRESSOR, COMPACT_GAS_COMPRESSOR, FILTER_PRESS, VACUUM_FREEZER, DISTILLERY,
         FLUID_HEATER, DEHYDRATOR, VACUUM_DRYER, CRYSTALLIZER, FLOTATION_CELL, EVAPORATION_PLANT,
-        SIFTER, CHEMICAL_BATH, AUTOCLAVE, THERMAL_CENTRIFUGE,
+        SIFTER, CHEMICAL_BATH, AUTOCLAVE, THERMAL_CENTRIFUGE, CHEMICAL_VAPOR_DEPOSITION,
         ELECTROMAGNETIC_SEPARATOR, CRACKER, DIGESTION, DISSOLUTION, RARE_EARTH_CENTRIFUGE, POLYMERIZER, SOLIDIFIER,
         DESULFURIZER, PETROCHEMICAL_PLANT, FUEL_REFINERY, STEAM_CRACKER, ARC_GENERATOR,
         RETORT(new Controls(Species.Form.DUST, 1300, List.of(new Rating(1350, 300), new Rating(1600, 600)))),
@@ -68,7 +68,7 @@ public final class ReactionCatalog {
             return switch (this) {
                 case REACTION_FURNACE, GAS_COMPRESSOR, DEHYDRATOR, VACUUM_DRYER, CRYSTALLIZER, EVAPORATION_PLANT, ARC_GENERATOR,
                      DIGESTION, DISSOLUTION, RARE_EARTH_CENTRIFUGE, FLOTATION_CELL, POLYMERIZER,
-                     DESULFURIZER, PETROCHEMICAL_PLANT, FUEL_REFINERY, STEAM_CRACKER -> true;
+                     DESULFURIZER, PETROCHEMICAL_PLANT, FUEL_REFINERY, STEAM_CRACKER, CHEMICAL_VAPOR_DEPOSITION -> true;
                 default -> false;
             };
         }
@@ -85,7 +85,7 @@ public final class ReactionCatalog {
         FLOTATION, MIXING, HEATING, COOLING, CHEMICAL_REACTIONS, CENTRIFUGATION, DISTILLATION, FERMENTATION,
         ELECTROLYSIS, NAQUADAH, RARE_EARTH, POLYMERIZATION, PLATINUM_GROUP,
         DESULFURIZATION, PETROCHEMISTRY, FUEL_REFINING, STEAM_CRACKING, CRACKING,
-        DIGESTION_TREATMENT, DISSOLUTION_TREATMENT, CHEMICAL_BATHS, AUTOCLAVING;
+        DIGESTION_TREATMENT, DISSOLUTION_TREATMENT, CHEMICAL_BATHS, AUTOCLAVING, VAPOR_DEPOSITION;
 
         public Route run(Equipment machine, String path, int ticks, int euPerTick) {
             return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0,
@@ -319,6 +319,7 @@ public final class ReactionCatalog {
                 case ELECTROLYZER -> validateSlots(batch, route, 2, 6, 1, 6);
                 case CHEMICAL_BATH -> validateSlots(batch, route, 1, 6, 2, 1);
                 case AUTOCLAVE -> validateSlots(batch, route, 2, 2, 1, 1);
+                case CHEMICAL_VAPOR_DEPOSITION -> validateSlots(batch, route, 3, 1, 3, 1);
                 // Both the standalone setup and Core add the wet sifter inlet.
                 case SIFTER -> validateSlots(batch, route, 1, 6, 1, 0);
                 case CENTRIFUGE -> validateSlots(batch, route, 2, 6, 2, 6);

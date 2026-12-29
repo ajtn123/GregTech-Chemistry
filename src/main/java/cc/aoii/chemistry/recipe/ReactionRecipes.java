@@ -71,6 +71,7 @@ public final class ReactionRecipes {
             case SIFTER -> SIFTER_RECIPES;
             case CHEMICAL_BATH -> CHEMICAL_BATH_RECIPES;
             case AUTOCLAVE -> AUTOCLAVE_RECIPES;
+            case CHEMICAL_VAPOR_DEPOSITION -> book.machine(ChemicalProcess.CHEMICAL_VAPOR_DEPOSITION);
             case CRACKER -> CRACKING_RECIPES;
             case DIGESTION -> book.machine(ChemicalProcess.DIGESTION_TREATMENT);
             case DISSOLUTION -> book.machine(ChemicalProcess.DISSOLUTION_TREATMENT);
