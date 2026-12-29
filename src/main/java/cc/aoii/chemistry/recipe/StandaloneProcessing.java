@@ -192,6 +192,7 @@ public final class StandaloneProcessing {
                 .inputItems(GTMachines.ELECTROLYZER[IV].get()).inputItems(GTMachines.CHEMICAL_BATH[IV].get())
                 .inputItems(CASING_PTFE_INERT.get())
                 .outputItems(CELL.get().asStack()).EUt(VA[IV]).duration(200).save(output);
+        StandaloneCatalysts.register(book);
         RecipeBook.standalone(book);
         FlowCells.register(book, ElectrochemicalCell.ENERGY, FlowCells.electrolytes());
     }
