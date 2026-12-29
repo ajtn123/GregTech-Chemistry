@@ -6,6 +6,7 @@ import cc.aoii.chemistry.item.ChemicalForms;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.item.TagPrefixItem;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
@@ -44,9 +45,24 @@ public final class CatalystHatchPartMachine extends ItemBusPartMachine {
         return false;
     }
 
-    public static final class CatalystHandler extends NotifiableItemStackHandler {
+    public static final class CatalystHandler extends NotifiableItemStackHandler
+            implements ItemRecipeCapability.ISharedToolInput {
         public CatalystHandler(int capacity) {
             super(capacity, IO.IN);
+        }
+
+        @Override
+        public boolean sharesTool(SizedIngredient input) {
+            return recipeHandlingActive && findTool(input, null) >= 0;
+        }
+
+        private int findTool(SizedIngredient input, @Nullable BitSet reserved) {
+            for (int i = 0; i < getSlots(); i++) {
+                if (reserved != null && reserved.get(i)) continue;
+                var tool = getStackInSlot(i);
+                if (isCatalyst(tool) && input.ingredient().test(tool)) return i;
+            }
+            return -1;
         }
 
         @Override
@@ -55,14 +71,11 @@ public final class CatalystHatchPartMachine extends ItemBusPartMachine {
             if (io != IO.IN || !recipeHandlingActive || inputs.isEmpty()) return inputs;
             BitSet reserved = new BitSet(getSlots());
             inputs.removeIf(input -> {
-                for (int i = reserved.nextClearBit(0); i < getSlots(); i = reserved.nextClearBit(i + 1)) {
-                    ItemStack tool = getStackInSlot(i);
-                    if (!isCatalyst(tool) || !input.ingredient().test(tool)) continue;
-                    reserved.set(i);
-                    if (!simulate) setStackInSlot(i, ConsumableWear.apply(tool, 1));
-                    return true;
-                }
-                return false;
+                int slot = findTool(input, reserved);
+                if (slot < 0) return false;
+                reserved.set(slot);
+                if (!simulate) setStackInSlot(slot, ConsumableWear.apply(getStackInSlot(slot), 1));
+                return true;
             });
             return inputs;
         }
