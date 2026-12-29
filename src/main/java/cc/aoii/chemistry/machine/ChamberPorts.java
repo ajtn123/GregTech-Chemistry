@@ -64,6 +64,7 @@ final class ChamberPorts {
                     ? RecipeHandlerGroupColor.UNDYED : original.getGroup();
         }
         @Override public long getPriority() { return dedicated ? Long.MAX_VALUE : original.getPriority(); }
+        @Override public int orderedRuns(GTRecipe recipe) { return original.orderedRuns(recipe); }
         @Override public Map<RecipeCapability<?>, List<Object>> handleRecipe(IO io, GTRecipe recipe,
                 Map<RecipeCapability<?>, List<Object>> contents, boolean simulate) {
             return io == IO.IN ? original.handleOrderedInput(recipe, contents, simulate)
