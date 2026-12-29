@@ -111,7 +111,8 @@ class ElectrolysisReactionsTest {
         assertEquals(CATALOG.plans(), pack.plans().subList(0, CATALOG.plans().size()));
         assertEquals(CATALOG.electrodes(), pack.electrodes());
         assertEquals(CATALOG.resins(), pack.resins());
-        assertEquals(CATALOG.group(BASE), pack.group(BASE));
+        assertEquals(CATALOG.routes(ELECTROLYZER).stream().filter(p -> p.route().group() == BASE).toList(),
+                pack.routes(ELECTROLYZER).stream().filter(p -> p.route().group() == BASE).toList());
         var trinium = pack.find(ELECTROLYZER, "trinium_compound_dust");
         assertNull(CATALOG.find(ELECTROLYZER, trinium.route().path()));
         var furnace = pack.find(REACTION_FURNACE, "trinium_compound_dust");

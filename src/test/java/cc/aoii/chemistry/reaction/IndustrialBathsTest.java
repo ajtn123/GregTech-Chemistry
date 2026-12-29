@@ -126,7 +126,7 @@ class IndustrialBathsTest {
         check(bath("xenotime_copper_i_kpba_nanotubes_dust", 2400, 152000).inCleanroom(), true,
                 amounts(Species.stream("gregtech_chemistry:prussian_blue_copper_i_nanotubes", DUST).amount(2),
                         Species.stream(id(COSMIC_DUST_DISPERSANT), LIQUID).amount(3000),
-                        Species.of("gtceu:neutronium", LIQUID, 144, "Nt").amount(288)),
+                        Species.of(id(AMPROSIUM), LIQUID, 144, "Ap").amount(288)),
                 Map.of(Species.stream(id(COSMIC_COPPER_I_KPBA_NANOTUBES), DUST), 2));
     }
 

@@ -30,7 +30,7 @@ final class DepositionReactions {
                 VAPOR_DEPOSITION.run(CHEMICAL_VAPOR_DEPOSITION, "graphene", 120, 7680)
                         .using(Species.of("gtceu:nickel", PLATE, 1, "Ni").amount(1)));
         wafers(catalog);
-        membranes(catalog);
+        composite(catalog);
     }
 
     private static void wafers(Builder catalog) {
@@ -51,17 +51,21 @@ final class DepositionReactions {
                 VAPOR_DEPOSITION.run(CHEMICAL_VAPOR_DEPOSITION, "qbit_cpu_wafer_radon", 1200, 1920).inCleanroom());
     }
 
-    private static void membranes(Builder catalog) {
+    static void reinforcedFoil(Builder catalog, Species plate) {
         var foil = Species.stream("gregtech_chemistry:perfluorosulfonic_acid_polytetrafluoroethylene_copolymer", FOIL);
         var coated = Species.stream("gregtech_chemistry:ce_ox_poly_dopamine_reinforced_polytetrafluoroethylene", FOIL);
-        var composite = Species.stream("gregtech_chemistry:nanocrack_regulated_self_humidifying_composite_material", FOIL);
         catalog.formulate("deposition/reinforced_foil", new Formulation(
-                        "One reinforced membrane takes sixteen foils. The neutronium plate stays in the machine.",
+                        "One reinforced membrane takes sixteen foils. The support plate stays in the machine.",
                         amounts(foil.amount(16), fluid("poly_dopamine").amount(1000),
                                 reagent("cerium_4_sulfate", "CeS2O8").amount(1000), HYDROGEN.amount(10000)),
                         amounts(coated.amount(16), SULFUR_DIOXIDE.amount(1000))),
                 VAPOR_DEPOSITION.run(CHEMICAL_VAPOR_DEPOSITION, coated.path() + "_foil", 1200, 320000)
-                        .using(Species.of("gtceu:neutronium", PLATE, 1, "Nt").amount(1)));
+                        .using(plate.amount(1)));
+    }
+
+    private static void composite(Builder catalog) {
+        var foil = Species.stream("gregtech_chemistry:perfluorosulfonic_acid_polytetrafluoroethylene_copolymer", FOIL);
+        var composite = Species.stream("gregtech_chemistry:nanocrack_regulated_self_humidifying_composite_material", FOIL);
         catalog.formulate("deposition/composite_foil", new Formulation(
                         "The composite uses stage-five water and discharges one bucket of steam.",
                         amounts(powder("sulfonated_poly_arylene_ether_sulfone_random_copolymer").amount(1),
@@ -73,6 +77,7 @@ final class DepositionReactions {
     }
 
     static void pack(Builder catalog, Keys keys) {
+        reinforcedFoil(catalog, keys.amprosium(PLATE));
         catalog.formulate("deposition/sol_gel", blend("The two powder grades bind into one modified composite dust.",
                         keys.dust(SOL_GEL_QD_INTERFACE_MODIFIED_MFPC).amount(1),
                         keys.dust(NANO_GOLD_MODIFIED_QDOT).amount(1), keys.dust(HIGH_PRESSURE_STATIC_ADSORPTION_MFPC).amount(1),

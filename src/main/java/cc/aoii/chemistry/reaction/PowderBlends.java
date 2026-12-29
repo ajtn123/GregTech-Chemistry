@@ -95,6 +95,7 @@ final class PowderBlends {
     }
 
     void pack(PackReagent.Keys keys) {
+        neutronate(keys.amprosium(DUST));
         var titanium = dust("titanium", 1, "Ti");
         var copper = blend(keys.id(COPPER_ALLOY), 2, MIXING.run(MIXER, "copper_alloy_ingot_dust", 120, 30).circuit(2),
                 COPPER.amount(1), SILICON.amount(1));
@@ -149,6 +150,7 @@ final class PowderBlends {
 
     /** The pack replaces the ordinary dust mix with a nearby heat requirement and liquid tin. */
     void standalone() {
+        neutronate(dust("neutronium", 1, "Nt"));
         blend("gtceu:tin_alloy", 2, MIXING.run(MIXER, "tin_alloy_from_dust", 100, 7).circuit(1),
                 TIN.amount(1), IRON.amount(1));
     }
@@ -204,8 +206,11 @@ final class PowderBlends {
         var enriched = new Species("gtceu:enriched_naquadah", DUST, 1, Map.of("Nq-1", 1), 0);
         alloy("enriched_naquadah_trinium_europium_duranide", 175, 491520, 4, enriched.amount(4), TRINIUM.amount(3),
                 dust("europium", 1, "Eu").amount(2), dust("duranium", 1, "Dr").amount(1));
+    }
+
+    private void neutronate(Species metal) {
         superconductor("ruthenium_trinium_americium_neutronate", 14, 400, 491520, RUTHENIUM.amount(1),
-                TRINIUM.amount(2), dust("americium", 1, "Am").amount(1), dust("neutronium", 1, "Nt").amount(2),
+                TRINIUM.amount(2), dust("americium", 1, "Am").amount(1), metal.amount(2),
                 OXYGEN.amount(8000));
     }
 

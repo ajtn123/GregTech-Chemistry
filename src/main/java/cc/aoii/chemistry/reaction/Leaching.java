@@ -41,9 +41,9 @@ final class Leaching {
                 DISSOLUTION_TREATMENT.run(DISSOLUTION, "bedrock_soot_solution", 4000, 7680));
         var carrier = solution("ultra_low_viscosity_ionic_carrier");
         var dispersant = Species.stream(keys.id(COSMIC_DUST_DISPERSANT), LIQUID);
-        catalog.recover("leaching/cosmic_dust", Recovery.of("Disperse cosmic dust in ionic carrier with molten neutronium.",
+        catalog.recover("leaching/cosmic_dust", Recovery.of("Disperse cosmic dust in ionic carrier with molten Amprosium.",
                         amounts(keys.dust(COSMIC_DUST).amount(4), carrier.amount(5000),
-                                Species.of("gtceu:neutronium", LIQUID, 144, "Nt").amount(576)),
+                                keys.amprosium(LIQUID).amount(576)),
                         amounts(dispersant.amount(6000))),
                 DISSOLUTION_TREATMENT.run(DISSOLUTION, "cosmic_dust_dispersant", 45000, 12280));
     }

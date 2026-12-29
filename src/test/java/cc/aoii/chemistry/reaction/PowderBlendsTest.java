@@ -19,6 +19,23 @@ class PowderBlendsTest {
     }
 
     @Test
+    void amprosiumReplacesNeutroniumInBothTheChargeAndThePowderAssay() {
+        var path = "ruthenium_trinium_americium_neutronate";
+        var pack = PackFixture.CATALOG.find(MIXER, path);
+        var standalone = Reactions.standalone().find(MIXER, path);
+        assertEquals(standalone.route(), pack.route());
+        assertEquals(ReactionCatalog.Group.BASE, pack.route().group());
+        assertEquals(2, standalone.batch().inputs().get(dust("neutronium", 1, "Nt")));
+        var metal = Species.of(PackFixture.id(PackReagent.AMPROSIUM), DUST, 1, "Ap");
+        assertEquals(2, pack.batch().inputs().get(metal));
+        var product = pack.batch().outputs().keySet().iterator().next();
+        assertEquals(2, product.atoms().get("Ap"));
+        assertFalse(product.atoms().containsKey("Nt"));
+        assertEquals(14, pack.batch().outputs().get(product));
+        assertEquals(2, standalone.batch().outputs().keySet().iterator().next().atoms().get("Nt"));
+    }
+
+    @Test
     void nestedPowdersUseExactFractionsOfEachPrealloy() {
         var bronze = product("black_bronze");
         var steel = CATALOG.find(MIXER, "black_steel");

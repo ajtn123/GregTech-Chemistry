@@ -96,7 +96,7 @@ final class IndustrialBaths {
                         keys.dust(COSMIC_COPPER_I_KPBA_NANOTUBES).amount(2),
                         chemical("prussian_blue_copper_i_nanotubes", DUST).amount(2),
                         keys.liquid(COSMIC_DUST_DISPERSANT).amount(3000),
-                        Species.of("gtceu:neutronium", LIQUID, 144, "Nt").amount(288)),
+                        keys.amprosium(LIQUID).amount(288)),
                 CHEMICAL_BATHS.run(CHEMICAL_BATH, "xenotime_copper_i_kpba_nanotubes_dust", 2400, 152000).inCleanroom());
 
         // The established recipe paths refer to blue and red, while the pigments are cyan and magenta.

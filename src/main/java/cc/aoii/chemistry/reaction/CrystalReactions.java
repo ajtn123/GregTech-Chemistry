@@ -44,7 +44,7 @@ final class CrystalReactions {
                 electronic.id(), Species.item("gtceu:naquadah_boule"), Species.of("gtceu:naquadah", INGOT, 1, "Nq").amount(1),
                 GA_AS.amount(1), electronic.amount(20736), gas("argon", "Ar").amount(8000));
         grow(catalog, CRYSTALLIZATION.heated(CRYSTALLIZER, "neutronium_boule", 18000, 7680, 6484),
-                electronic.id(), Species.item("gtceu:neutronium_boule"), Species.of("gtceu:neutronium", INGOT, 1, "Nt").amount(4),
+                electronic.id(), Species.item("gtceu:neutronium_boule"), keys.amprosium(INGOT).amount(4),
                 GA_AS.amount(2), ultra.amount(41472), gas("xenon", "Xe").amount(8000));
         grow(catalog, CRYSTALLIZATION.heated(CRYSTALLIZER, "make_high_purity_single_crystal_silicon", 21000, 122880, 8684),
                 ultra.id(), keys.item(HIGH_PURITY_SINGLE_CRYSTAL_SILICON), GA_AS.amount(1),

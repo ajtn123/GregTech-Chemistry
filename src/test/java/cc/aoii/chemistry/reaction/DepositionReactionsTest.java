@@ -69,8 +69,13 @@ class DepositionReactionsTest {
     void coatingGradesPreservePlasmaAndStageFiveWaterOnlyForTheComposite() {
         String first = "ce_ox_poly_dopamine_reinforced_polytetrafluoroethylene";
         String second = "nanocrack_regulated_self_humidifying_composite_material";
-        var support = Species.of("gtceu:neutronium", PLATE, 1, "Nt");
-        var coated = check(run(first + "_foil", 1200, 320000).using(support.amount(1)), false);
+        var route = run(first + "_foil", 1200, 320000);
+        var pack = CATALOG.find(CHEMICAL_VAPOR_DEPOSITION, route.path());
+        var addon = Reactions.standalone().find(CHEMICAL_VAPOR_DEPOSITION, route.path());
+        assertEquals(route.using(Species.of(id(AMPROSIUM), PLATE, 1, "Ap").amount(1)), pack.route());
+        assertEquals(route.using(Species.of("gtceu:neutronium", PLATE, 1, "Nt").amount(1)), addon.route());
+        var coated = pack.batch();
+        assertEquals(coated, addon.batch());
         var composite = check(run(second + "_foil", 1200, 320000), false);
         var foil = Species.stream("gregtech_chemistry:perfluorosulfonic_acid_polytetrafluoroethylene_copolymer", FOIL);
         assertEquals(Map.of(foil, 16, fluid("poly_dopamine"), 1000, reagent("cerium_4_sulfate", "CeS2O8"), 1000,

@@ -39,6 +39,15 @@ class ResidueSeparationTest {
     }
 
     @Test
+    void fourAmprosiumIngotsSeedTheBouleAndOneTinyDustActivatesUranium() {
+        var id = PackFixture.id(AMPROSIUM);
+        assertEquals(4, CATALOG.find(CRYSTALLIZER, "neutronium_boule").batch().inputs()
+                .get(Species.of(id, INGOT, 1, "Ap")));
+        assertEquals(1, CATALOG.find(REACTION_FURNACE, "fissioned_uranium_235_dust").batch().inputs()
+                .get(Species.of(id, TINY_DUST, 9, "Ap")));
+    }
+
+    @Test
     void alkalineWashAndBedrockBathSupplyTheTwoOxideGrades() {
         var wash = CATALOG.find(REACTOR, "uncommon_residues_output").batch();
         assertEquals(24, wash.inputs().get(MineralProcessing.residue("stone_dust_residue")));

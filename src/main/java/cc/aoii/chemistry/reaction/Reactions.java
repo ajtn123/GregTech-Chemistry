@@ -20,6 +20,7 @@ public final class Reactions {
         private static ReactionCatalog createStandalone() {
             var catalog = new ReactionCatalog.Builder(Reactions.CATALOG);
             NaquadahReactions.standalone(catalog);
+            DepositionReactions.reinforcedFoil(catalog, Species.of("gtceu:neutronium", Species.Form.PLATE, 1, "Nt"));
             new PowderBlends(catalog).standalone();
             return catalog.build();
         }

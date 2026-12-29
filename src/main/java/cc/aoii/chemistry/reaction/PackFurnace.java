@@ -46,8 +46,8 @@ final class PackFurnace {
                         amounts(keys.item(DRAGON_STRENGTH_TRITANIUM_CASING).amount(1))),
                 ROASTING.heated(REACTION_FURNACE, "dragon_strength_tritanium_casing", 2000, 7864320, 8000));
         var uranium = new Species("gtceu:uranium_235", DUST, 1, Map.of("U-235", 1), 0);
-        catalog.formulate("roast/fissioned_uranium", new Formulation("A tiny neutronium dust activates the uranium.",
-                        amounts(uranium.amount(1), Species.of("gtceu:neutronium", TINY_DUST, 9, "Nt").amount(1)),
+        catalog.formulate("roast/fissioned_uranium", new Formulation("A tiny Amprosium dust activates the uranium.",
+                        amounts(uranium.amount(1), keys.amprosium(TINY_DUST).amount(1)),
                         amounts(keys.dust(FISSIONED_URANIUM_235).amount(1))),
                 ROASTING.heated(REACTION_FURNACE, "fissioned_uranium_235_dust", 800, 1920, 3860));
         catalog.formulate("roast/infused_obsidian", new Formulation("Infuse one obsidian block with dragonstone.",

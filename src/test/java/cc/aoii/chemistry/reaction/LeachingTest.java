@@ -49,6 +49,6 @@ class LeachingTest {
         var cosmic = CATALOG.find(DISSOLUTION, "cosmic_dust_dispersant");
         assertEquals(45000, cosmic.route().cost().ticks());
         assertEquals(12280, cosmic.route().cost().euPerTick());
-        assertEquals(576, cosmic.batch().inputs().get(Species.of("gtceu:neutronium", LIQUID, 144, "Nt")));
+        assertEquals(576, cosmic.batch().inputs().get(Species.of(PackFixture.id(PackReagent.AMPROSIUM), LIQUID, 144, "Ap")));
     }
 }

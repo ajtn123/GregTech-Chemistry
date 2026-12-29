@@ -11,6 +11,7 @@ import cc.aoii.chemistry.reaction.ReactionCatalog.Equipment;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Plan;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Route;
+import cc.aoii.chemistry.reaction.Reactions;
 import cc.aoii.chemistry.reaction.Recovery;
 import cc.aoii.chemistry.reaction.Species;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
@@ -34,14 +35,21 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
-import static cc.aoii.chemistry.reaction.Reactions.CATALOG;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
 
 /** Bind the same validated plans to the native recipe pass and the pack's reload-scoped recipe book. */
 public final class ReactionRecipes {
     private ReactionRecipes() {}
+
+    private static Supplier<ReactionCatalog> catalog = Reactions::standalone;
+
+    /** Select the same materials for the native and industrial passes. Resolve only after registration. */
+    public static void useCatalog(Supplier<ReactionCatalog> installed) {
+        catalog = java.util.Objects.requireNonNull(installed);
+    }
 
     /** The installation's named catalog plus the grades actually registered by GT and its addons. */
     public static List<Plan> plans(ReactionCatalog named) {
@@ -49,7 +57,7 @@ public final class ReactionRecipes {
     }
 
     public static void base(RecipeOutput output) {
-        for (var plan : CATALOG.group(Group.BASE)) {
+        for (var plan : catalog.get().group(Group.BASE)) {
             var route = plan.route();
             var type = machine(route.equipment(), null);
             var recipe = route.equipment().compact() ? type.recipeBuilder(Chemistry.id(route.path()))

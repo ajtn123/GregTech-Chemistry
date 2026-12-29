@@ -29,6 +29,7 @@ public enum PackReagent {
     CONCENTRATION_MIXING_HYPER_FUEL_2,
     DIMENSIONALLY_TRANSCENDENT_PROSAIC_CATALYST,
     STARMETAL,
+    AMPROSIUM,
     DRACONIUM,
     HOT_OGANESSON,
     METASTABLE_OGANESSON,
@@ -236,6 +237,16 @@ public enum PackReagent {
 
         Species dust(PackReagent key) {
             return Species.stream(id(key), Species.Form.DUST);
+        }
+
+        Species amprosium(Species.Form form) {
+            int units = switch (form) {
+                case LIQUID -> 144;
+                case TINY_DUST -> 9;
+                case DUST, INGOT, PLATE -> 1;
+                default -> throw new IllegalArgumentException("Unexpected Amprosium form " + form);
+            };
+            return Species.of(id(AMPROSIUM), form, units, "Ap");
         }
 
         Species liquid(PackReagent key) {

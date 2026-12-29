@@ -1138,9 +1138,13 @@ The generator pass supplies current fuel values for oxidation recipes on each re
 The named pack catalog covers 1,527 transformations on 1,574 routes before native GT8 copies.
 These include 670 equation routes, 354 formulations, 545 recoveries and five isotope selections.
 The [recipe book](src/main/java/cc/aoii/chemistry/recipe/RecipeBook.java) selects the standalone
-catalog by default. Its 1,344 routes include four standalone alternatives. Core adds 234
-routes to the 1,340 common entries through `Reactions.withPackMaterials`, using 203 material
-and item keys. If either optional item is absent, omit the Soul Crystal formulation. The shared entries, including
+catalog by default. Both installations share 1,338 routes. Standalone adds four alternatives
+and uses Neutronium for the neutronate powder and reinforced foil, for 1,344 routes in total.
+Core supplies 204 material and item keys through `Reactions.withPackMaterials` and adds 236
+routes, including its two versions of these jobs. They use Amprosium in both the native and
+industrial passes. The same metal feeds cosmic dust dispersal, nanotubes, Neutronium boules
+and uranium activation. Using the later metal here would lock the first high-temperature coils.
+If either optional item is absent, omit the Soul Crystal formulation. The shared entries, including
 sand, bone meal and sphalerite, retain the same quantities in both catalogs. The 17 resin
 carriers have separate engraving recipes for each installation. Another 21 electrode templates
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two
