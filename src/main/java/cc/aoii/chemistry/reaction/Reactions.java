@@ -104,6 +104,8 @@ public final class Reactions {
         OxidationReactions.register(catalog);
         OrganicCondensations.register(catalog);
         TetraceneReactions.register(catalog);
+        GasolineReactions.register(catalog);
+        AntidoteIntermediates.register(catalog);
         ReactorFeeds.register(catalog);
         Chlorosilanes.register(catalog);
         AromaticReactions.register(catalog);

@@ -5,7 +5,6 @@ package cc.aoii.chemistry.recipe.base;
 import net.minecraft.data.recipes.RecipeOutput;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
-import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
@@ -47,40 +46,6 @@ final class AntidoteRecipes {
     }
 
     private static void prussianBlueProcess(RecipeOutput provider) {
-        CHEMICAL_RECIPES.recipeBuilder("ammonium_formate")
-                .inputFluids(Ammonia.getFluid(1000))
-                .inputFluids(FormicAcid.getFluid(1000))
-                .outputFluids(AmmoniumFormate.getFluid(1000))
-                .duration(100).EUt(VA[MV]).save(provider);
-
-        FLUID_HEATER_RECIPES.recipeBuilder("formamide")
-                .inputFluids(AmmoniumFormate.getFluid(100))
-                .outputFluids(Formamide.getFluid(100))
-                .duration(16).EUt(VA[LV]).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("potassium_cyanide")
-                .inputItems(dust, PotassiumHydroxide, 3)
-                .inputFluids(Formamide.getFluid(1000))
-                .outputItems(dust, PotassiumCyanide, 3)
-                .outputFluids(Water.getFluid(1000))
-                .duration(100).EUt(VHA[MV]).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("hydrogen_cyanide")
-                .inputFluids(Methane.getFluid(1000))
-                .inputFluids(Ammonia.getFluid(1000))
-                .inputFluids(Oxygen.getFluid(3000))
-                .notConsumable(dust, Platinum)
-                .outputFluids(HydrogenCyanide.getFluid(1000))
-                .outputFluids(Water.getFluid(3000))
-                .duration(100).EUt(VA[HV]).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("potassium_carbonate")
-                .inputItems(dust, PotassiumHydroxide, 6)
-                .inputFluids(CarbonDioxide.getFluid(1000))
-                .outputItems(dust, PotassiumCarbonate, 6)
-                .outputFluids(Water.getFluid(1000))
-                .duration(100).EUt(VHA[MV]).save(provider);
-
         LARGE_CHEMICAL_RECIPES.recipeBuilder("calcium_ferrocyanide")
                 .inputFluids(HydrogenCyanide.getFluid(6000))
                 .inputFluids(Iron2Chloride.getFluid(1000))
@@ -108,34 +73,6 @@ final class AntidoteRecipes {
     }
 
     public static void dtpaProcess(RecipeOutput provider) {
-        CHEMICAL_RECIPES.recipeBuilder("dichloroethane")
-                .circuitMeta(2)
-                .inputFluids(Ethylene.getFluid(1000))
-                .inputFluids(Chlorine.getFluid(2000))
-                .notConsumableFluid(Iron3Chloride.getFluid(100))
-                .outputFluids(Dichloroethane.getFluid(1000))
-                .duration(100).EUt(VA[MV]).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("diethylenetriamine")
-                .inputFluids(Dichloroethane.getFluid(2000))
-                .inputFluids(Ammonia.getFluid(3000))
-                .outputFluids(Diethylenetriamine.getFluid(1000))
-                .outputFluids(HydrochloricAcid.getFluid(4000))
-                .duration(100).EUt(VA[MV]).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("glycolonitrile")
-                .inputFluids(Formaldehyde.getFluid(1000))
-                .inputFluids(HydrogenCyanide.getFluid(1000))
-                .outputFluids(Glycolonitrile.getFluid(1000))
-                .duration(100).EUt(VA[MV]).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("diethylenetriamine_pentaacetonitrile")
-                .inputFluids(Diethylenetriamine.getFluid(1000))
-                .inputFluids(Glycolonitrile.getFluid(5000))
-                .outputFluids(DiethylenetriaminePentaacetonitrile.getFluid(1000))
-                .outputFluids(Water.getFluid(5000))
-                .duration(100).EUt(VA[HV]).save(provider);
-
         LARGE_CHEMICAL_RECIPES.recipeBuilder("diethylenetriaminepentaacetic_acid")
                 .inputItems(dust, SodiumHydroxide, 15)
                 .inputFluids(DiethylenetriaminePentaacetonitrile.getFluid(1000))

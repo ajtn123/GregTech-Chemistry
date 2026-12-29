@@ -78,8 +78,10 @@ adapt `TitaniumRecipes` from that revision, correcting the off-gas and rutile am
 two slurry grades, cracker, digestion, slag and sludge recoveries, including the separate gallium rolls.
 [BathReactions](src/main/java/cc/aoii/chemistry/reaction/BathReactions.java) adapts the fixed
 paper, concrete, tungsten and quench recipes from `ChemicalBathRecipes`, with explicit water losses.
-The carbon
-oxide pair adapts `ReactorRecipes`. Both installations with Chemistry use the formate sequence
+[GasolineReactions](src/main/java/cc/aoii/chemistry/reaction/GasolineReactions.java) and
+[AntidoteIntermediates](src/main/java/cc/aoii/chemistry/reaction/AntidoteIntermediates.java)
+adapt the fuel and antidote charges from `FuelRecipeChains` and `AntidoteRecipes` at the same revision.
+The carbon oxide pair adapts `ReactorRecipes`. Both installations with Chemistry use the formate sequence
 from GregTech Odyssey in place of the direct formic acid recipe from `AntidoteRecipes`.
 The four sludge treatment and separation routes in
 [RareEarthReactions](src/main/java/cc/aoii/chemistry/reaction/RareEarthReactions.java)
