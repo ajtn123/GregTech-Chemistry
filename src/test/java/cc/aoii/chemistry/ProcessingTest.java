@@ -34,12 +34,11 @@ class ProcessingTest {
 
     @Test
     void electrodeBanksNeedRepresentableWholeStacks() {
-        assertTrue(ReactionBalance.fitsStack(1, Integer.MAX_VALUE));
-        assertTrue(ReactionBalance.fitsStack(1_000, 2_147_483));
-        assertFalse(ReactionBalance.fitsStack(1_000, 2_147_484));
-        assertFalse(ReactionBalance.fitsStack(1_000, Long.MAX_VALUE));
-        assertFalse(ReactionBalance.fitsStack(1, 0));
-        assertFalse(ReactionBalance.fitsStack(0, 1));
+        assertEquals(Integer.MAX_VALUE, ReactionBalance.stackLimit(1));
+        assertEquals(2_147_483, ReactionBalance.stackLimit(1_000));
+        assertEquals(1, ReactionBalance.stackLimit(Integer.MAX_VALUE));
+        assertEquals(0, ReactionBalance.stackLimit(0));
+        assertEquals(0, ReactionBalance.stackLimit(-1));
     }
 
     @Test

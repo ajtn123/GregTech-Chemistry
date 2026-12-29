@@ -7,6 +7,7 @@ import cc.aoii.chemistry.reaction.ElectrodeProgram;
 import cc.aoii.chemistry.recipe.ReactionRecipes;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
+import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
@@ -14,30 +15,37 @@ import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.ToIntFunction;
 
 /** The two demands must remain distinct for machines with separate input hatches. */
 public record PairedReaction(GTRecipe left, GTRecipe right, GTRecipe combined) {
-    public record Electrode(GTRecipe recipe, HalfReaction reaction) {
-        // GT narrows the modified amount to int, silently saturating an oversized demand or product.
-        // Retained tools and chanced rows are copied once by Content.copy regardless of the ratio.
-        private static boolean fits(List<Content> rows, long times, ToIntFunction<Object> size) {
-            for (var row : rows) {
-                if (row.chance() >= row.maxChance() && !ReactionBalance.fitsStack(size.applyAsInt(row.content()), times))
-                    return false;
+    // GT narrows a modified amount to int. Retained tools and chanced rows are copied only once.
+    private static int limit(List<Content> rows, ToIntFunction<Object> size) {
+        int limit = Integer.MAX_VALUE;
+        for (var row : rows) {
+            if (row.chance() >= row.maxChance()) {
+                limit = Math.min(limit, ReactionBalance.stackLimit(size.applyAsInt(row.content())));
             }
-            return true;
         }
+        return limit;
+    }
 
+    private static int limit(Map<RecipeCapability<?>, List<Content>> contents) {
+        var items = ItemRecipeCapability.CAP;
+        var fluids = FluidRecipeCapability.CAP;
+        return Math.min(limit(contents.getOrDefault(items, List.of()), value -> items.of(value).count()),
+                limit(contents.getOrDefault(fluids, List.of()), value -> fluids.of(value).amount()));
+    }
+
+    /** Bound further multiplication after balancing, including recombined products and both private feeds. */
+    int stackLimit() {
+        return Math.min(limit(combined.outputs), Math.min(limit(left.inputs), limit(right.inputs)));
+    }
+
+    public record Electrode(GTRecipe recipe, HalfReaction reaction) {
         GTRecipe scaled(long times) {
-            if (times != 1) {
-                var items = ItemRecipeCapability.CAP;
-                var fluids = FluidRecipeCapability.CAP;
-                if (!fits(recipe.getInputContents(items), times, value -> items.of(value).count()) ||
-                        !fits(recipe.getOutputContents(items), times, value -> items.of(value).count()) ||
-                        !fits(recipe.getInputContents(fluids), times, value -> fluids.of(value).amount()) ||
-                        !fits(recipe.getOutputContents(fluids), times, value -> fluids.of(value).amount())) return null;
-            }
+            if (times < 1 || times > limit(recipe.inputs) || times > limit(recipe.outputs)) return null;
             return recipe.copy(ContentModifier.multiplier(times), false);
         }
     }

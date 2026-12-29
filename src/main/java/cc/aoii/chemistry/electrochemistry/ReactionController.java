@@ -33,6 +33,7 @@ public final class ReactionController {
     private IonMembrane membrane;
     private PairedReaction pair;
     private boolean shared;
+    private int available;
 
     public void detach() {
         positive.reset();
@@ -76,7 +77,8 @@ public final class ReactionController {
                     membrane = grade;
                     shared = combined;
                     try {
-                        return start.test(candidate.combined());
+                        available = countCharges(hatch);
+                        return available > 0 && start.test(candidate.combined());
                     } finally {
                         clearCandidate();
                     }
@@ -87,23 +89,42 @@ public final class ReactionController {
         pair = null;
         membrane = null;
         shared = false;
+        available = 0;
     }
 
     public long parallelLimit(SemipermeableMembraneHatch hatch, long maximum) {
         if (membrane == null || hatch == null) return maximum;
-        long cap = Math.min(maximum, hatch.parallelLimit(hatch.remaining(membrane)));
+        return Math.min(maximum, available);
+    }
+
+    /** One snapshot for this synchronous attempt. GT counts shared feeds and outlet space itself. */
+    private int countCharges(SemipermeableMembraneHatch hatch) {
+        int cap = Math.min(pair.stackLimit(), hatch.parallelLimit(hatch.remaining(membrane)));
         if (cap <= 1 || shared) return cap;
         var excluded = List.<RecipeCapability<?>>of(EURecipeCapability.CAP);
-        int available = ParallelLogic.getMaxByInput(positive, pair.left(), (int) cap, excluded);
-        return available < 2 ? available : ParallelLogic.getMaxByInput(negative, pair.right(), available, excluded);
+        int left = ParallelLogic.getMaxByInput(positive, pair.left(), cap, excluded);
+        return left < 2 ? left : ParallelLogic.getMaxByInput(negative, pair.right(), left, excluded);
+    }
+
+    /** Each later modifier multiplies a job which may already contain parallel or subtick charges. */
+    public int isolatedRuns(GTRecipe recipe) {
+        if (pair == null || !pair.combined().equals(recipe)) return -1;
+        int runs = checkedRuns(recipe);
+        return runs == 0 ? 0 : available / runs;
+    }
+
+    private static int checkedRuns(GTRecipe recipe) {
+        if (recipe.parallels < 1 || recipe.subtickParallels < 1 || recipe.batchParallels < 1 ||
+                (long) recipe.parallels * recipe.subtickParallels > Integer.MAX_VALUE / recipe.batchParallels) return 0;
+        return recipe.getTotalRuns();
     }
 
     /** Preflight both banks. A failed start must not spend membrane durability. */
     public ActionResult consume(GTRecipe recipe, SemipermeableMembraneHatch hatch,
                                 Map<RecipeCapability<?>, Object2IntMap<?>> chances,
                                 Supplier<ActionResult> consumeCombined) {
-        int runs = recipe.getTotalRuns();
-        if (hatch == null || membrane == null || pair == null || runs < 1 ||
+        int runs = checkedRuns(recipe);
+        if (hatch == null || membrane == null || pair == null || runs < 1 || runs > available ||
                 hatch.remaining(membrane) < hatch.wear(runs)) return ActionResult.FAIL_NO_REASON;
         ActionResult result;
         if (shared) {

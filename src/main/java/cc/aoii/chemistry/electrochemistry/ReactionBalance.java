@@ -9,8 +9,8 @@ public record ReactionBalance(long firstMultiplier, long secondMultiplier) {
     public record Charge(ReactionBalance balance, int millibuckets) {}
 
     /** A GT stack must be able to hold the entire charge before its contents are copied. */
-    public static boolean fitsStack(int amount, long batches) {
-        return amount > 0 && batches > 0 && batches <= Integer.MAX_VALUE / amount;
+    public static int stackLimit(int amount) {
+        return amount <= 0 ? 0 : Integer.MAX_VALUE / amount;
     }
 
     public static ReactionBalance cross(long left, long right) {
