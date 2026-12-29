@@ -286,14 +286,15 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
                 recipe.data.getStringOr("chemistry_direction", ""));
     }
 
-    /** A paused chamber may not search again after a datapack reload. Quote the live entry by ID
-     * without replacing the paid job or the original recipe used by its probe. */
+    /** Quote only a live recipe for the selected mode. A paused chamber can change modes or
+     * reload its recipe book without replacing its lock, the paid job or that job's probe. */
     public GTRecipe nextTemplate(int slot) {
-        if (slot >= installed || isRemote()) return null;
+        if (slot < 0 || slot >= installed || isRemote()) return null;
         var name = lock(slot);
-        if (!name.isEmpty()) return orders.resolve(name);
         var id = previews[slot];
-        return orders.resolve(id == null && jobs[slot] != null ? jobs[slot].id : id);
+        var next = name.isEmpty() ? orders.resolve(id == null && jobs[slot] != null ? jobs[slot].id : id)
+                : orders.resolve(name);
+        return next != null && next.getType() == programType(slot) ? next : null;
     }
 
     /**
