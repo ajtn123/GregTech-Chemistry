@@ -83,6 +83,9 @@ public final class Reactions {
         SolventReactions.register(catalog);
         OrganicIntermediates.register(catalog);
         HalogenIntermediates.register(catalog);
+        HydrideReactions.register(catalog);
+        SoapReactions.register(catalog);
+        FlowElectrolytes.register(catalog);
         ReactorFeeds.register(catalog);
         Chlorosilanes.register(catalog);
         AromaticReactions.register(catalog);
