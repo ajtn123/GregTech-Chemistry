@@ -17,7 +17,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class AntidoteIntermediatesTest {
     @Test
     void ordinaryReactorsRetainBothToolsAndTheHalfVoltageCharges() {
-        var routes = List.of(BASE.run(REACTOR, "ammonium_formate", 100, 120),
+        var routes = List.of(BASE.run(REACTOR, "paracetamol", 100, 30),
+                BASE.run(REACTOR, "ammonium_formate", 100, 120),
                 BASE.run(FLUID_HEATER, "formamide", 16, 30).portion(10),
                 BASE.run(REACTOR, "potassium_cyanide", 100, 60),
                 BASE.run(REACTOR, "hydrogen_cyanide", 100, 480).using(PLATINUM.amount(1)),
@@ -34,6 +35,15 @@ class AntidoteIntermediatesTest {
                 assertNull(catalog.find(LARGE_REACTOR, route.path()));
             }
         }
+    }
+
+    @Test
+    void aCannerBatchUsesSixteenDosesAndRecoversSixteenBucketsOfAcid() {
+        var charge = CATALOG.find(REACTOR, "paracetamol").equation().times(16);
+        var dose = dust("paracetamol", 1, "C8H9NO2");
+        assertEquals(Map.of(ACETIC_ANHYDRIDE, 16000, liquid("aminophenol", "C6H7NO"), 16000), charge.inputs());
+        assertEquals(Map.of(dose, 16, ACETIC_ACID, 16000), charge.outputs());
+        assertTrue(charge.losses().isEmpty());
     }
 
     @Test

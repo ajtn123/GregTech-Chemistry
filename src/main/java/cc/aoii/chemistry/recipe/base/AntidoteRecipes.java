@@ -12,13 +12,13 @@ import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
 final class AntidoteRecipes {
 
     public static void init(RecipeOutput provider) {
-        paracetamolProcess(provider);
+        aminophenol(provider);
         potassiumIodideProcess(provider);
         prussianBlueProcess(provider);
         dtpaProcess(provider);
     }
 
-    private static void paracetamolProcess(RecipeOutput provider) {
+    private static void aminophenol(RecipeOutput provider) {
         CHEMICAL_RECIPES.recipeBuilder("aminophenol")
                 .inputFluids(Phenol.getFluid(1000))
                 .inputFluids(NitrationMixture.getFluid(1000))
@@ -26,13 +26,6 @@ final class AntidoteRecipes {
                 .outputFluids(AminoPhenol.getFluid(1000))
                 .outputFluids(DilutedSulfuricAcid.getFluid(1000))
                 .duration(300).EUt(VA[LV]).save(provider);
-
-        CHEMICAL_RECIPES.recipeBuilder("paracetamol")
-                .inputFluids(AceticAnhydride.getFluid(1000))
-                .inputFluids(AminoPhenol.getFluid(1000))
-                .outputItems(dust, Paracetamol, 1)
-                .outputFluids(AceticAcid.getFluid(1000))
-                .duration(100).EUt(VA[LV]).save(provider);
     }
 
     private static void potassiumIodideProcess(RecipeOutput provider) {

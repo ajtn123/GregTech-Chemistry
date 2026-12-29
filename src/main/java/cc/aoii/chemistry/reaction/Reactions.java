@@ -108,6 +108,7 @@ public final class Reactions {
         AntidoteIntermediates.register(catalog);
         GrowthMediumReactions.register(catalog);
         BreweryReactions.register(catalog);
+        ReactorItems.register(catalog);
         ReactorFeeds.register(catalog);
         Chlorosilanes.register(catalog);
         AromaticReactions.register(catalog);

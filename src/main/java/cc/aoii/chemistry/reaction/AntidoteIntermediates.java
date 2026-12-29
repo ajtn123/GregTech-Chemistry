@@ -12,13 +12,17 @@ import static cc.aoii.chemistry.reaction.ReactionCatalog.Method.RULE;
 import static cc.aoii.chemistry.reaction.ReactionCatalog.Route.run;
 import static java.util.List.of;
 
-/** Shared GT8 feeds for the cyanide salts and chelating agent routes. */
+/** GT8 medicinal ingredients, cyanide salts and chelating agent feeds. */
 final class AntidoteIntermediates {
     private static final Species CYANIDE = gas("hydrogen_cyanide", "HCN");
 
     private AntidoteIntermediates() {}
 
     static void register(ReactionCatalog.Builder catalog) {
+        // GT8's pack_paracetamol canner turns sixteen dusts into sixteen pills.
+        catalog.add("antidote/paracetamol", RULE, balance(of(ACETIC_ANHYDRIDE, liquid("aminophenol", "C6H7NO")),
+                        of(dust("paracetamol", 1, "C8H9NO2"), ACETIC_ACID)),
+                run(REACTOR, "paracetamol", 100, 30));
         potassium(catalog);
         nitriles(catalog);
     }
