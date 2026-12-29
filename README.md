@@ -556,8 +556,15 @@ The dedicated Desulfurizer uses 30 EU/t for 120 ticks without hydrogen.
 Crack any of seven light hydrocarbons with hydrogen or steam on circuit 2. Heavy fuel,
 light fuel, naphtha and refinery gas each offer mild treatment on circuit 1, severe hydrogen
 treatment on circuit 2 and severe steam treatment on circuit 3. The basic reactor recovers
-half the cracked feed. The Cracker recovers the full volume. The Steam Cracker separately
-adjusts the mild and severe fractions with its temperature and warm-up progress.
+half the cracked feed. The Cracker recovers the full volume.
+
+For the Steam Cracker, fit two fluid outlets. At 450 K the entire return is mild.
+At 1,200 K or above it is severe. Between these limits each fraction needs its own
+outlet. At 835 K a cold batch of 1,000 mB yields 205 mB severe and 195 mB mild.
+Keep the feed and utilities flowing. The next batch returns 410 mB in total,
+and after 40 uninterrupted batches the yield holds at 950 mB per bucket. Stopping
+resets the warmup. A paid batch keeps its original split. Standalone Chemistry
+uses the Heated Reactor's coils for the same program.
 
 For ethylene, try severely steam-cracked naphtha. The tower returns 500 mB ethylene from
 1,000 mB of this feed. Distillery circuit 10 isolates the ethylene. Both machines have a

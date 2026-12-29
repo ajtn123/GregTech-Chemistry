@@ -14,6 +14,7 @@ import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.CoilWorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
+import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
@@ -134,8 +135,16 @@ public final class StandaloneProcessing {
         @Override
         public void afterWorking() {
             super.afterWorking();
-            if (getRecipeType() == TYPES.get(STEAM_CRACKING).get()) cracker.finish();
+            if (getRecipeType() == TYPES.get(STEAM_CRACKING).get()) cracker.finish(getRecipeLogic());
             else cracker.reset();
+        }
+
+        @Override
+        public void recipeLogicStatusChanged(RecipeLogic.Status oldStatus, RecipeLogic.Status newStatus) {
+            super.recipeLogicStatusChanged(oldStatus, newStatus);
+            if (oldStatus == RecipeLogic.Status.WORKING && getRecipeType() == TYPES.get(STEAM_CRACKING).get()) {
+                cracker.stop(getRecipeLogic());
+            }
         }
 
         @Override

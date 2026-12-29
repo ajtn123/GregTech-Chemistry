@@ -352,7 +352,7 @@ final class RefineryStructures {
                         .or(abilities(parts.ability(Ability.HEAT_CONDUCTION)).setExactLimit(1).setPreviewCount(1))
                         .or(machines(GTMachines.ITEM_IMPORT_BUS[GTValues.ULV].get()).setMaxGlobalLimited(1).setPreviewCount(1))
                         .or(abilities(parts.ability(Ability.STEAM_IMPORT_FLUIDS)).setMaxGlobalLimited(2).setPreviewCount(1))
-                        .or(abilities(parts.ability(Ability.STEAM_EXPORT_FLUIDS)).setMaxGlobalLimited(2).setPreviewCount(1)))
+                        .or(abilities(parts.ability(Ability.STEAM_EXPORT_FLUIDS)).setMaxGlobalLimited(2).setPreviewCount(2)))
                 .where('B', blocks(GTBlocks.BRONZE_HULL.get()))
                 .where('C', blocks(GTBlocks.FIREBOX_BRONZE.get()))
                 .where(' ', air());

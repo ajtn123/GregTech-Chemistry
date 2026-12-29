@@ -26,10 +26,11 @@ public final class Refinery {
         var split = curve.split((long) severe + light, temperature, batches);
         if (split == null) return null;
         var changed = new ArrayList<Content>(2);
+        // The split already has exact mB. Scaling 200 mB by 410 / 200 would truncate to 409.
         if (split.severe() > 0) changed.add(products.getFirst().copy(cap,
-                ContentModifier.multiplier((double) split.severe() / severe)));
+                ContentModifier.addition(split.severe() - severe)));
         if (split.light() > 0) changed.add(products.getLast().copy(cap,
-                ContentModifier.multiplier((double) split.light() / light)));
+                ContentModifier.addition(split.light() - light)));
         var result = recipe.copy();
         result.outputs.put(cap, changed);
         return result;
