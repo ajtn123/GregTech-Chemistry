@@ -20,6 +20,16 @@ class ProcessBlendsTest {
     }
 
     @Test
+    void oneChargeTreatsSixteenSeedsForTheIncubator() {
+        var seeds = mix("essence_seed");
+        assertEquals(Map.of(Species.item("minecraft:beetroot_seeds"), 16, Species.item(PackFixture.id(ESSENCE)), 1,
+                DISTILLED_WATER, 1000, CARBON_DIOXIDE, 1000), seeds.batch().inputs());
+        assertEquals(Map.of(Species.item(PackFixture.id(ESSENCE_SEED)), 16), seeds.batch().outputs());
+        assertEquals(400, seeds.route().cost().ticks());
+        assertEquals(120, seeds.route().cost().euPerTick());
+    }
+
+    @Test
     void twoBatchesOfAstatidesReturnOnlyTheSuppliedAcid() {
         var astatide = mix("astatide_solution").equation().times(6);
         var salt = mix("mixed_astatide_salts_dust").equation().times(2);
