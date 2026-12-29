@@ -296,6 +296,17 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
         return orders.resolve(id == null && jobs[slot] != null ? jobs[slot].id : id);
     }
 
+    /**
+     * Physical ports routed to an open chamber preview, including a linked intermediate buffer.
+     * A null result means the supplies cannot be pooled. Callers must only inspect known local storage.
+     */
+    public List<MultiblockPartMachine> previewInputs(int slot) {
+        if (slot < 0 || slot >= installed || isRemote()) return null;
+        int source = sources[slot];
+        if (source != 0 && (source > installed || !layout.acceptsSource(slot, source))) return null;
+        return ports.previewInputs(slot, sharedInputs, sharedOutputs, source);
+    }
+
     public ChamberProgram.Preview preview(int slot) {
         var source = nextTemplate(slot);
         var program = program(source);

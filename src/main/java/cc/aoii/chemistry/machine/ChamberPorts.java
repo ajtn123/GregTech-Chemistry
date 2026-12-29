@@ -188,6 +188,37 @@ final class ChamberPorts {
         return 0;
     }
 
+    /** Read the current paint without rebuilding live scheduler views while a panel is open. */
+    List<MultiblockPartMachine> previewInputs(int slot, int sharedInputs, int sharedOutputs, int source) {
+        var result = new ArrayList<MultiblockPartMachine>();
+        boolean linked = source == 0;
+        for (var port : ports) {
+            if (!port.material) continue;
+            int paint = port.colorNow();
+            if (paint == IPaintable.UNPAINTED_COLOR) {
+                if (!shared(port, slot, sharedInputs, sharedOutputs)) continue;
+            } else {
+                int address = address(port, paint);
+                if (source > 0 && address == source - 1 && port.buffer != null && port.buffer.available()) {
+                    linked = true;
+                    if (!result.contains(port.part)) result.add(port.part);
+                }
+                if (address != slot) continue;
+            }
+            if (!port.source.getHandlerIO().support(IO.IN)) continue;
+            // Separate distinct groups and virtual supplies cannot be pooled into an exact count.
+            if (port.part == null || port.part.isRemoved() || port.source.isDistinct()) return null;
+            if (!result.contains(port.part)) result.add(port.part);
+        }
+        return linked ? List.copyOf(result) : null;
+    }
+
+    private static boolean shared(Port port, int slot, int inputs, int outputs) {
+        var io = port.source.getHandlerIO();
+        return (!io.support(IO.IN) || (inputs & (1 << slot)) != 0)
+                && (!io.support(IO.OUT) || (outputs & (1 << slot)) != 0);
+    }
+
     void rebuild(int sharedInputs, int sharedOutputs, int[] sources) {
         for (var view : views) view.reset();
         // Prefer an explicit intermediate feed over dedicated inputs and shared stock.
@@ -211,10 +242,7 @@ final class ChamberPorts {
             if (port.material && port.paint != IPaintable.UNPAINTED_COLOR) continue;
             var list = new LocalList(port.source, false);
             for (int i = 0; i < views.length; i++) {
-                if (port.material) {
-                    if (list.getHandlerIO().support(IO.IN) && (sharedInputs & (1 << i)) == 0) continue;
-                    if (list.getHandlerIO().support(IO.OUT) && (sharedOutputs & (1 << i)) == 0) continue;
-                }
+                if (port.material && !shared(port, i, sharedInputs, sharedOutputs)) continue;
                 views[i].addHandlerList(list);
             }
         }
