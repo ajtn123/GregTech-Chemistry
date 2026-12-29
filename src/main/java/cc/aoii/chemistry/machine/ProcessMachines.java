@@ -37,7 +37,7 @@ public final class ProcessMachines {
                     () -> new RecipeConditionType<>(VesselCondition::new, VesselCondition.CODEC));
     static final RegistryEntry<RecipeConditionType<?>, RecipeConditionType<ThermalTower.Baths>> THERMAL_BATHS =
             OWNER.simple("thermal_baths", GTRegistries.Keys.RECIPE_CONDITION,
-                    () -> new RecipeConditionType<>(ThermalTower.Baths::new,
+                    () -> new RecipeConditionType<ThermalTower.Baths>(ThermalTower.Baths::new,
                             RecipeCondition.simpleCodec(ThermalTower.Baths::new)));
 
     public static final GTRecipeTypeEntry RETORT = OWNER.recipeType("retort", GTRecipeTypes.ELECTRIC)
