@@ -66,6 +66,7 @@ public final class Refinery {
         return recipe -> {
             var heated = recipe.copy();
             heated.tickInputs.remove(EURecipeCapability.CAP);
+            heated.conditions.add(new ThermalTower.Baths());
             heated.duration = Math.max(1, (int) (recipe.duration * multiplier));
             return heated.copy(); // Recompute the cached EU/t after switching to thermal power.
         };

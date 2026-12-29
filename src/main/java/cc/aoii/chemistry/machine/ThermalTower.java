@@ -2,8 +2,13 @@
 package cc.aoii.chemistry.machine;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
+import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
+import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.RecipeCondition;
+import com.gregtechceu.gtceu.api.recipe.condition.RecipeConditionType;
 import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.DistillationTowerMachine;
+import net.minecraft.network.chat.Component;
 
 /** Two separate heat contacts drive a distillation column without EU. */
 public class ThermalTower extends DistillationTowerMachine {
@@ -23,6 +28,8 @@ public class ThermalTower extends DistillationTowerMachine {
         super.formStructure(name);
         condenser = reboiler = null;
         if (!isFormed()) return;
+        // The same contact can be replenished without restarting a paid distillation run.
+        getRecipeLogic().setRegressWhenWaiting(false);
         int high = Integer.MIN_VALUE;
         int low = Integer.MAX_VALUE;
         for (var part : getParts()) {
@@ -61,8 +68,23 @@ public class ThermalTower extends DistillationTowerMachine {
                 getRecipeLogic().getTotalContinuousRunningTime());
     }
 
-    @Override
-    public boolean onWorking() {
-        return connected() && Refinery.canDistill(condenser.temperature(), reboiler.temperature()) && super.onWorking();
+    /** GT checks conditions before advancing each tick. A drained bath pauses the paid run. */
+    static final class Baths extends RecipeCondition<Baths> {
+        Baths() {}
+        Baths(boolean reversed) { super(reversed); }
+
+        @Override public RecipeConditionType<Baths> getType() { return ProcessMachines.THERMAL_BATHS.value(); }
+        @Override public Baths createTemplate() { return new Baths(); }
+
+        @Override
+        public Component getTooltips() {
+            return Component.translatable("gregtech_chemistry.thermal_tower.baths");
+        }
+
+        @Override
+        protected boolean testCondition(GTRecipe recipe, RecipeLogic logic) {
+            return logic.getMachine() instanceof ThermalTower tower && tower.connected() &&
+                    Refinery.canDistill(tower.condenser.temperature(), tower.reboiler.temperature());
+        }
     }
 }

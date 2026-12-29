@@ -125,6 +125,7 @@
   "gregtech_chemistry.reactor.temperature": "温度（K）",
   "gregtech_chemistry.reactor.title": "反应釜工况",
   "gregtech_chemistry.reactor.walls": "剩余钢制外壳 · %s",
+  "gregtech_chemistry.thermal_tower.baths": "每个导热仓需至少装有 1,000 mB 流体，底部导热仓温度需达到 400 K。",
   "gregtech_chemistry.vessel.cold": "温度过低",
   "gregtech_chemistry.vessel.fastest": "%s 最快设置为 %s K、%s kPa",
   "gregtech_chemistry.vessel.high_pressure": "压力过高",

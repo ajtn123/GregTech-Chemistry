@@ -125,6 +125,7 @@
   "gregtech_chemistry.reactor.temperature": "Temperature (K)",
   "gregtech_chemistry.reactor.title": "Reactor settings",
   "gregtech_chemistry.reactor.walls": "Steel wall casings left · %s",
+  "gregtech_chemistry.thermal_tower.baths": "Keep at least 1,000 mB in each heat hatch and the lower bath at 400 K or hotter.",
   "gregtech_chemistry.vessel.cold": "Too cold",
   "gregtech_chemistry.vessel.fastest": "%s fastest at %s K and %s kPa",
   "gregtech_chemistry.vessel.high_pressure": "Pressure high",

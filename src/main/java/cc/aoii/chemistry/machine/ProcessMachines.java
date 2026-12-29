@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.SimpleTieredMachine;
+import com.gregtechceu.gtceu.api.recipe.RecipeCondition;
 import com.gregtechceu.gtceu.api.recipe.condition.RecipeConditionType;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
@@ -34,6 +35,10 @@ public final class ProcessMachines {
     static final RegistryEntry<RecipeConditionType<?>, RecipeConditionType<VesselCondition>> CONDITION =
             OWNER.simple("vessel_window", GTRegistries.Keys.RECIPE_CONDITION,
                     () -> new RecipeConditionType<>(VesselCondition::new, VesselCondition.CODEC));
+    static final RegistryEntry<RecipeConditionType<?>, RecipeConditionType<ThermalTower.Baths>> THERMAL_BATHS =
+            OWNER.simple("thermal_baths", GTRegistries.Keys.RECIPE_CONDITION,
+                    () -> new RecipeConditionType<>(ThermalTower.Baths::new,
+                            RecipeCondition.simpleCodec(ThermalTower.Baths::new)));
 
     public static final GTRecipeTypeEntry RETORT = OWNER.recipeType("retort", GTRecipeTypes.ELECTRIC)
             .setMaxIOSize(1, 1, 1, 2).setEUIO(IO.IN)
