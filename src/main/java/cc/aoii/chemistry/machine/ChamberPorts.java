@@ -168,6 +168,25 @@ final class ChamberPorts {
         return false;
     }
 
+    private int address(Port port, int paint) {
+        for (int color = 0; color < COLORS.length; color++) {
+            if (paint == COLORS[color].getMapColor().col) return layout.address(color, port.depth);
+        }
+        return -1;
+    }
+
+    /** Read live routing even if the controller is stopped and has not rebuilt its views yet. */
+    int inputs(MultiblockPartMachine part, int sharedInputs) {
+        for (var port : ports) {
+            if (port.part != part || !port.material || !port.source.getHandlerIO().support(IO.IN)) continue;
+            int paint = port.colorNow();
+            if (paint == IPaintable.UNPAINTED_COLOR) return sharedInputs;
+            int slot = address(port, paint);
+            return slot < 0 ? 0 : 1 << slot;
+        }
+        return 0;
+    }
+
     void rebuild(int sharedInputs, int sharedOutputs, int[] sources) {
         for (var view : views) view.reset();
         // Prefer an explicit intermediate feed over dedicated inputs and shared stock.
@@ -175,11 +194,7 @@ final class ChamberPorts {
             port.paint = port.colorNow();
             port.address = -1;
             if (!port.material || port.paint == IPaintable.UNPAINTED_COLOR) continue;
-            for (int color = 0; color < COLORS.length; color++) {
-                if (port.paint != COLORS[color].getMapColor().col) continue;
-                port.address = layout.address(color, port.depth);
-                break;
-            }
+            port.address = address(port, port.paint);
             if (port.address < 0 || port.buffer == null) continue;
             for (int slot = 0; slot < views.length; slot++) {
                 if (sources[slot] == port.address + 1 && layout.acceptsSource(slot, sources[slot])) {

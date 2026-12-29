@@ -45,8 +45,10 @@ final class ChamberOrders {
     }
 
     GTRecipe resolve(String name) {
-        if (name.isEmpty()) return null;
-        var id = Identifier.tryParse(name);
+        return name.isEmpty() ? null : resolve(Identifier.tryParse(name));
+    }
+
+    GTRecipe resolve(Identifier id) {
         if (id == null) return null;
         var entry = logic.getRecipeManager().recipeMap().byKey(ResourceKey.create(Registries.RECIPE, id));
         return entry != null && entry.value() instanceof GTRecipe recipe && logic.supports(recipe) ? recipe : null;

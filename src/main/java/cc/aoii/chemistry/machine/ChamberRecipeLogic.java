@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.IRecipeCapabilityHolder;
 import com.gregtechceu.gtceu.api.machine.multiblock.CoilWorkableElectricMultiblockMachine;
+import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
@@ -20,6 +21,7 @@ import com.gregtechceu.gtceu.api.sync_system.ClassSyncData;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.google.common.math.LongMath;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
 
 import java.util.ArrayList;
@@ -63,7 +65,7 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
     private final ChamberOrders orders = new ChamberOrders(this);
     private final GTRecipe[] jobs;
     private final GTRecipe[] originals;
-    private final GTRecipe[] previews;
+    private final Identifier[] previews;
     private final Demand[] demands;
     private final Limit[] limits;
     private final Component[] details;
@@ -107,7 +109,7 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
         sources = new int[size];
         jobs = new GTRecipe[size];
         originals = new GTRecipe[size];
-        previews = new GTRecipe[size];
+        previews = new Identifier[size];
         demands = new Demand[size];
         limits = new Limit[size];
         details = new Component[size];
@@ -154,14 +156,14 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
         Arrays.fill(originals, null);
         Arrays.fill(limits, Limit.NONE);
         Arrays.fill(details, null);
-        for (int slot = 0; slot < layout.size; slot++) previews[slot] = orders.resolve(lock(slot));
+        Arrays.fill(previews, null);
         int first = -1;
         for (var job : paid) {
             int slot = job.data.getIntOr(SLOT, -1);
             if (slot < 0 || slot >= layout.size || jobs[slot] != null) continue;
             if (first < 0 || slot == displayed) first = slot;
             jobs[slot] = job;
-            originals[slot] = orders.resolve(job.id.toString());
+            originals[slot] = orders.resolve(job.id);
             demands[slot] = Demand.atPressure(job.parallels, job.getInputEUt().getTotalEU(),
                     job.data.getIntOr("vessel_kpa", 0));
         }
@@ -189,6 +191,18 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
         return types[index >= 0 && index < types.length ? index : 0];
     }
 
+    /** Recipe maps reachable from a physical inlet, including paused chambers that can resume. */
+    public List<GTRecipeType> inputTypes(MultiblockPartMachine part) {
+        int mask = ports.inputs(part, sharedInputs);
+        var types = new ArrayList<GTRecipeType>();
+        for (int slot = 0; slot < installed; slot++) {
+            if ((mask & (1 << slot)) == 0) continue;
+            var type = programType(slot);
+            if (!types.contains(type)) types.add(type);
+        }
+        return types;
+    }
+
     boolean supports(GTRecipe recipe) {
         for (var type : plant().getRecipeTypes()) if (recipe.getType() == type) return true;
         return false;
@@ -198,7 +212,7 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
         if (isRemote() || layout != ChamberLayout.COMPLEX || value < 0 || value > plant().getRecipeTypes().length
                 || modes[slot] == value) return;
         modes[slot] = value;
-        previews[slot] = orders.resolve(lock(slot));
+        previews[slot] = null;
         changed(false);
     }
 
@@ -272,11 +286,14 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
                 recipe.data.getStringOr("chemistry_direction", ""));
     }
 
-    /** Unmodified registry entry for read-only display. The running order may already be parallelized. */
+    /** A paused chamber may not search again after a datapack reload. Quote the live entry by ID
+     * without replacing the paid job or the original recipe used by its probe. */
     public GTRecipe nextTemplate(int slot) {
-        if (slot >= installed) return null;
-        var source = previews[slot];
-        return source == null && lock(slot).isEmpty() ? originals[slot] : source;
+        if (slot >= installed || isRemote()) return null;
+        var name = lock(slot);
+        if (!name.isEmpty()) return orders.resolve(name);
+        var id = previews[slot];
+        return orders.resolve(id == null && jobs[slot] != null ? jobs[slot].id : id);
     }
 
     public ChamberProgram.Preview preview(int slot) {
@@ -346,7 +363,7 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
         useView(slot, null);
         try {
             locks.set(slot, clear ? "" : orders.nextLock(lock(slot), jobs[slot]));
-            previews[slot] = orders.resolve(lock(slot));
+            previews[slot] = null;
             if (jobs[slot] == null) details[slot] = null;
         } finally {
             releaseView();
@@ -387,7 +404,7 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
     @Override public void setupRecipe(GTRecipe recipe) {
         // External callers may pass a modified copy. Reapply this chamber's own caps to the registry recipe.
         if (isRemote() || dispatching || recipe == null || recipe.id == null) return;
-        checkMatchedRecipeAvailable(orders.resolve(recipe.id.toString()));
+        checkMatchedRecipeAvailable(orders.resolve(recipe.id));
     }
 
     private boolean needsTick() {
@@ -488,7 +505,7 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
         try {
             offer = orders.prepare(lock(slot), explicit, rating, kelvin[slot], kpa[slot], availablePower,
                     availableNitrogen, availableVacuum);
-            if (explicit == null || orders.origin != null) previews[slot] = orders.origin;
+            if (explicit == null || orders.origin != null) previews[slot] = orders.origin == null ? null : orders.origin.id;
             limits[slot] = orders.limit;
             details[slot] = orders.detail;
             blocked = orders.obstruction;
