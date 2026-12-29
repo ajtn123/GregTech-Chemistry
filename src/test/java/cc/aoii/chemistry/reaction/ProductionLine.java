@@ -11,14 +11,23 @@ import static cc.aoii.chemistry.reaction.Reactions.CATALOG;
 
 /** Run complete charges in order. Credit only guaranteed products and keep startup stock separate from net use. */
 final class ProductionLine {
+    private final ReactionCatalog catalog;
     final Map<Species, Integer> net = new HashMap<>();
     final Map<Species, Integer> startup = new HashMap<>();
     final Map<Species, Integer> losses = new HashMap<>();
     long ticks;
     long eu;
 
+    ProductionLine() {
+        this(CATALOG);
+    }
+
+    ProductionLine(ReactionCatalog catalog) {
+        this.catalog = catalog;
+    }
+
     ProductionLine run(int count, Equipment machine, String path) {
-        var plan = CATALOG.find(machine, path);
+        var plan = catalog.find(machine, path);
         for (int i = 0; i < count; i++) {
             charge(plan.batch(), plan.route().cost());
         }
