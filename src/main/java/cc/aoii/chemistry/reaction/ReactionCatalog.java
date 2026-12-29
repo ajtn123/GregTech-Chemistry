@@ -32,7 +32,7 @@ public final class ReactionCatalog {
     }
 
     public enum Equipment {
-        REACTOR, LARGE_REACTOR, MIXER, FERMENTER, CENTRIFUGE, EXTRACTOR, ELECTROLYZER, DISTILLATION, BLAST_FURNACE,
+        REACTOR, LARGE_REACTOR, MIXER, FERMENTER, BREWER, CENTRIFUGE, EXTRACTOR, ELECTROLYZER, DISTILLATION, BLAST_FURNACE,
         REACTION_FURNACE, GAS_COMPRESSOR, COMPACT_GAS_COMPRESSOR, FILTER_PRESS, VACUUM_FREEZER, DISTILLERY,
         FLUID_HEATER, DEHYDRATOR, VACUUM_DRYER, CRYSTALLIZER, FLOTATION_CELL, EVAPORATION_PLANT,
         SIFTER, CHEMICAL_BATH, AUTOCLAVE, THERMAL_CENTRIFUGE, CHEMICAL_VAPOR_DEPOSITION, BIOCHEMICAL_REACTOR,
@@ -355,6 +355,7 @@ public final class ReactionCatalog {
                 case DISTILLATION -> validateTower(batch, route);
                 case DISTILLERY -> validateSlots(batch, route, 1, 1, 1, 1);
                 case FERMENTER -> validateSlots(batch, route, 1, 1, 1, 1);
+                case BREWER -> validateSlots(batch, route, 1, 0, 1, 1);
                 case LARGE_REACTOR -> validateSlots(batch, route, 3, 3, 5, 4);
                 case POLYMERIZER -> validateSlots(batch, route, 2, 1, 3, 2);
             }

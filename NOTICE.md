@@ -83,6 +83,8 @@ paper, concrete, tungsten and quench recipes from `ChemicalBathRecipes`, with ex
 adapt the fuel and antidote charges from `FuelRecipeChains` and `AntidoteRecipes` at the same revision.
 [GrowthMediumReactions](src/main/java/cc/aoii/chemistry/reaction/GrowthMediumReactions.java)
 preserves the game ingredients, sterile rooms and machine settings of `GrowthMediumRecipes`.
+[BreweryReactions](src/main/java/cc/aoii/chemistry/reaction/BreweryReactions.java) adapts
+the fixed brewery charges from `BrewingRecipes` and `GrowthMediumRecipes` at that revision.
 The carbon oxide pair adapts `ReactorRecipes`. Both installations with Chemistry use the formate sequence
 from GregTech Odyssey in place of the direct formic acid recipe from `AntidoteRecipes`.
 The four sludge treatment and separation routes in
