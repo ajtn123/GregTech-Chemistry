@@ -16,6 +16,7 @@ import java.util.List;
 import static cc.aoii.chemistry.material.ChemicalFlags.*;
 import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags.DISABLE_DECOMPOSITION;
 import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags.DISABLE_MATERIAL_RECIPES;
+import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags.GENERATE_FOIL;
 import static com.gregtechceu.gtceu.api.data.chemical.material.properties.HazardProperty.HazardTrigger.*;
 import static com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey.*;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
@@ -53,6 +54,8 @@ public final class ChemicalExtensions {
     }
 
     private static void forms() {
+        // The nanotube electrode needs foil even without Core's titanium fine wire.
+        Titanium.value().addFlags(GENERATE_FOIL);
         for (var material : List.of(Actinium, Selenium, Praseodymium, Gadolinium, Terbium, Dysprosium, Holmium,
                 Erbium, Thulium, Ytterbium, Scandium, Promethium, Protactinium, Neptunium, Rubidium, Francium,
                 Strontium, Zirconium, Radium, Tellurium, Rutherfordium, Thallium, Meitnerium)) {
