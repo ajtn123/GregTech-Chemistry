@@ -32,6 +32,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static cc.aoii.chemistry.machine.water.TreatmentSupplies.grade;
 
@@ -45,6 +46,9 @@ public abstract class TreatmentUnit extends WorkableMultiblockMachine {
     @SaveField private long eut;
     @SaveField protected long inputCount;
     @SaveField protected int chance;
+    // Each entry represents one already-paid outlet. A single hatch can accept waste before water.
+    @SaveField private final List<GTRecipe> pending = new ArrayList<>();
+    private boolean collecting;
     private GTRecipe prepared;
 
     protected TreatmentUnit(BlockEntityCreationInfo info, Purification.Stage stage) {
@@ -54,8 +58,11 @@ public abstract class TreatmentUnit extends WorkableMultiblockMachine {
     }
 
     public final boolean isRunning() {
-        return isFormed() && (getRecipeLogic().isWorking() || getRecipeLogic().isWaiting());
+        return isFormed() && (getRecipeLogic().isWorking() ||
+                getRecipeLogic().isWaiting() && getRecipeLogic().getLastRecipe() != null);
     }
+
+    public final boolean hasPendingOutputs() { return !pending.isEmpty(); }
 
     public final long powerUsage() { return eut; }
     public final int getUnitParallel() { return unitParallel; }
@@ -74,6 +81,7 @@ public abstract class TreatmentUnit extends WorkableMultiblockMachine {
     /** Reserve the feed and optional boosters together. Setup performs the actual drain. */
     public final long prepare(long availableEU) {
         prepared = null;
+        if (hasPendingOutputs() || isRunning()) return 0;
         eut = 0;
         inputCount = 0;
         if (!ready()) return 0;
@@ -168,14 +176,14 @@ public abstract class TreatmentUnit extends WorkableMultiblockMachine {
         int hot = (int) Math.min(Purification.HELIUM_PLASMA_LIMIT, fluidAmount(plasma));
         if (inputFluid(liquid, cold)) {
             state = state.cool(cold, GTValues.RNG.nextDouble());
-            outputFluid(exhaust, cold);
+            recoverFluid(exhaust, cold);
         }
         if (inputFluid(plasma, hot)) {
             state = state.heat(hot, GTValues.RNG.nextDouble());
-            outputFluid(exhaust, hot);
+            recoverFluid(exhaust, hot);
         }
         if (state.overheated()) {
-            outputFluid(IndustrialGases.SupercriticalSteam.getFluid(), 9 * inputCount);
+            recoverFluid(IndustrialGases.SupercriticalSteam.getFluid(), 9 * inputCount);
             inputCount = 0;
         }
         return state.finishTick();
@@ -226,18 +234,50 @@ public abstract class TreatmentUnit extends WorkableMultiblockMachine {
         return amount > 0 && handle(GTRecipeBuilder.ofRaw().inputFluids(stack(fluid, amount)).build(), IO.IN);
     }
 
+    private void queueFluid(Fluid fluid, long amount) {
+        while (amount > 0) {
+            var portion = stack(fluid, amount);
+            pending.add(GTRecipeBuilder.ofRaw().outputFluids(portion).build());
+            amount -= portion.getAmount();
+        }
+        setChanged();
+    }
+
+    /** Coolant returns and boiled water are paid for during the cycle, independently of its final yield. */
+    private void recoverFluid(Fluid fluid, long amount) {
+        if (amount > Integer.MAX_VALUE || !outputFluid(fluid, amount)) queueFluid(fluid, amount);
+    }
+
     protected final boolean outputFluid(Fluid fluid, long amount) {
-        return amount <= 0 || handle(GTRecipeBuilder.ofRaw().outputFluids(stack(fluid, amount)).build(), IO.OUT);
+        if (amount <= 0) return true;
+        if (!collecting) return handle(GTRecipeBuilder.ofRaw().outputFluids(stack(fluid, amount)).build(), IO.OUT);
+        queueFluid(fluid, amount);
+        return true;
     }
 
     protected final boolean outputItem(Item item, int count) {
-        return count <= 0 || handle(GTRecipeBuilder.ofRaw().outputItems(new ItemStack(item, count)).build(), IO.OUT);
+        if (count <= 0) return true;
+        var product = GTRecipeBuilder.ofRaw().outputItems(new ItemStack(item, count)).build();
+        if (!collecting) return handle(product, IO.OUT);
+        pending.add(product);
+        return true;
     }
 
     /** Satellites are driven by the plant, including pause, abort and single-cycle mode. */
     private static final class UnitLogic extends RecipeLogic {
-        @Override public void serverTick() {}
+        @Override public void serverTick() {
+            var unit = (TreatmentUnit) getMachine();
+            if (!isSuspend() && unit.isFormed() && unit.hasPendingOutputs()) deliver(unit);
+        }
         @Override public void findAndHandleRecipe() {}
+
+        @Override public void setupRecipe(GTRecipe recipe) {
+            var unit = (TreatmentUnit) getMachine();
+            if (!unit.hasPendingOutputs() && isIdle()) super.setupRecipe(recipe);
+        }
+
+        // GT's default interruption calls afterWorking, which would roll the upper stages early.
+        @Override public void interruptRecipe() { resetRecipeLogic(); }
 
         @Override
         public void resetRecipeLogic() {
@@ -247,13 +287,43 @@ public abstract class TreatmentUnit extends WorkableMultiblockMachine {
 
         @Override
         public void onRecipeFinish() {
-            getRLMachine().afterWorking();
-            if (lastRecipe != null) handleRecipeIO(lastRecipe, IO.OUT);
-            lastRecipe = null;
-            setStatus(suspendAfterFinish ? Status.SUSPEND : Status.IDLE);
-            suspendAfterFinish = false;
-            progress = duration = 0;
-            isActive = false;
+            var unit = (TreatmentUnit) getMachine();
+            if (lastRecipe == null || duration <= 0 || progress < duration) return;
+            // Capture late stage rolls exactly once. Clarification and ozonation rolled at admission.
+            unit.collecting = true;
+            try {
+                unit.afterWorking();
+            } finally {
+                unit.collecting = false;
+            }
+            if (!lastRecipe.outputs.isEmpty()) unit.pending.add(lastRecipe);
+            lastRecipe = null; // no further cycle ticks or finish callbacks during delivery
+            unit.setChanged();
+            deliver(unit);
+        }
+
+        private void deliver(TreatmentUnit unit) {
+            for (var it = unit.pending.iterator(); it.hasNext();) {
+                var product = it.next();
+                var space = RecipeHelper.handleRecipe(unit, product, IO.OUT, product.outputs, Map.of(), false, true);
+                var result = space.isSuccess() ? handleRecipeIO(product, IO.OUT) : space;
+                if (result.isSuccess()) {
+                    it.remove();
+                    unit.setChanged();
+                } else if (lastRecipe == null && !isWaiting()) {
+                    // Stop-after-one takes effect after all the outlets have drained.
+                    boolean stop = suspendAfterFinish;
+                    suspendAfterFinish = false;
+                    setWaiting(result.reason());
+                    suspendAfterFinish = stop;
+                }
+            }
+            if (lastRecipe != null || unit.hasPendingOutputs()) return;
+            super.resetRecipeLogic();
+            if (suspendAfterFinish) {
+                suspendAfterFinish = false;
+                setStatus(Status.SUSPEND);
+            }
         }
     }
 }

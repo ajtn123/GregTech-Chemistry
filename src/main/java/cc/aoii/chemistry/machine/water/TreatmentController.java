@@ -40,11 +40,12 @@ public final class TreatmentController<U extends TreatmentUnit> {
             entry.setValue(false);
             U unit = entry.getKey();
             var logic = unit.getRecipeLogic();
+            // A fresh plant cycle cannot certify an orphan's work. Only finish() settles a paid cycle.
             if (unit.isRunning()) {
-                if (logic.getLastRecipe() == null) logic.resetRecipeLogic();
-                else logic.onRecipeFinish();
+                logic.resetRecipeLogic();
+                continue;
             }
-            if (!logic.isIdle()) continue;
+            if (!logic.isIdle() || unit.hasPendingOutputs()) continue;
             long cost = unit.prepare(remaining);
             if (cost <= 0 || cost > remaining) continue;
             remaining -= cost;
@@ -71,6 +72,10 @@ public final class TreatmentController<U extends TreatmentUnit> {
             if (!entry.getBooleanValue()) continue;
             var unit = entry.getKey();
             var logic = unit.getRecipeLogic();
+            if (logic.getLastRecipe() == null) {
+                entry.setValue(false);
+                continue;
+            }
             if (logic.isWaiting()) logic.setStatus(RecipeLogic.Status.WORKING);
             unit.onCycleTick();
             logic.setProgress(progress);
@@ -90,7 +95,8 @@ public final class TreatmentController<U extends TreatmentUnit> {
         for (var entry : units.object2BooleanEntrySet()) {
             if (!entry.getBooleanValue()) continue;
             var logic = entry.getKey().getRecipeLogic();
-            if (success && logic.getLastRecipe() != null) logic.onRecipeFinish();
+            if (success && logic.getLastRecipe() != null && logic.getMaxProgress() > 0 &&
+                    logic.getProgress() >= logic.getMaxProgress()) logic.onRecipeFinish();
             else logic.resetRecipeLogic();
             entry.setValue(false);
         }
