@@ -670,6 +670,11 @@ nanotube precursors before you have a nanotube catalyst. The electrode consumes
 16 titanium foils and keeps the 16 platinum foils. Run each precursor dust with
 576 mB oxygen in the Arc Furnace to make titanium dioxide nanotube dust.
 
+With Core, mix 1,000 mB each of silver nitrate solution and chloroauric acid to supply
+two amber gold bath charges. Each bucket of silver solution contains one silver equivalent.
+One gold ingot supplies 4,000 mB of acid, enough for four mixer runs. The resulting
+8,000 mB of premix stays together until the bath consumes it. Automatic decomposition is disabled.
+
 | First feed | Second feed | Membrane | Products |
 | --- | --- | --- | --- |
 | 2,000 mB hydrogen | 1,000 mB oxygen | Proton | 1,000 mB water |
@@ -1133,8 +1138,8 @@ The generator pass supplies current fuel values for oxidation recipes on each re
 The pack catalog covers 1,527 transformations on 1,574 complete routes before native GT8 copies.
 These include 670 equation routes, 354 formulations, 545 recoveries and five isotope selections.
 The [recipe book](src/main/java/cc/aoii/chemistry/recipe/RecipeBook.java) selects the standalone
-catalog by default. Its 1,345 routes include four standalone alternatives. Core adds 233
-routes to the 1,341 common entries through `Reactions.withPackMaterials`, using 203 material
+catalog by default. Its 1,344 routes include four standalone alternatives. Core adds 234
+routes to the 1,340 common entries through `Reactions.withPackMaterials`, using 203 material
 and item keys. If either optional item is absent, omit the Soul Crystal formulation. The shared entries, including
 sand, bone meal and sphalerite, retain the same quantities in both catalogs. The 17 resin
 carriers have separate engraving recipes for each installation. Another 21 electrode templates

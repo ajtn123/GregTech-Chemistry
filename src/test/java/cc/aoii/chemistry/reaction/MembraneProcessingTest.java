@@ -154,13 +154,22 @@ class MembraneProcessingTest {
         var salt = shared(CHEMICAL_REACTIONS.run(LARGE_REACTOR, electrolyte, 400, 1920));
         assertEquals(Map.of(PHOSPHORUS, 1, METHANOL, 4000, AMMONIA, 1000, FLUORINE, 6000), salt.inputs());
         assertEquals(Map.of(stream(electrolyte, DUST), 10, HYDROGEN, 2000), salt.outputs());
+    }
+
+    @Test
+    void fourPackMixerChargesContainOneGoldAndFourSilverEquivalents() {
         String premix = "tetrachloroauric_acid_silver_nitrate_premix_solution";
-        var mix = shared(MIXING.run(MIXER, premix, 200, 30));
-        assertInstanceOf(Equation.class, mix);
+        assertNull(Reactions.standalone().find(MIXER, premix));
+        var mix = assertInstanceOf(Equation.class, pack(MIXING.run(MIXER, premix, 200, 30)));
         assertEquals(List.of("silver_nitrate_solution", "chloroauric_acid"),
                 mix.inputs().keySet().stream().map(Species::path).toList());
         assertEquals(List.of(1000, 1000), List.copyOf(mix.inputs().values()));
-        assertEquals(2000, mix.outputs().values().iterator().next());
+        assertEquals(List.of(1000, 4000), mix.inputs().keySet().stream().map(Species::units).toList());
+        var batch = mix.outputs().keySet().iterator().next();
+        assertEquals(premix, batch.path());
+        assertEquals(8000, batch.units());
+        assertEquals(Map.of("Au", 1, "Ag", 4, "Cl", 4, "N", 4, "H", 9, "O", 16), batch.atoms());
+        assertEquals(Map.of(batch, 8000), mix.times(4).outputs());
     }
 
     @Test

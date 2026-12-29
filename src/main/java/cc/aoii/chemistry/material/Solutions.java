@@ -247,9 +247,11 @@ public final class Solutions {
     public static final MaterialRegistryEntry TetrachloroauricAcidSilverNitratePremixSolution = OWNER.material("tetrachloroauric_acid_silver_nitrate_premix_solution", b -> b
             .liquid()
             .color(0xf6f75b)
-            .components(Gold, 1, Chlorine, 4, Silver, 1, Nitrogen, 1, Oxygen, 3)
+            // This composition covers 8,000 mB. Automatic electrolysis assumes a full unit in every bucket.
+            .components(InorganicCompounds.ChloroauricAcid, 1, SilverNitrateSolution, 4)
+            .flags(DISABLE_DECOMPOSITION)
             .iconSet(DULL)
-            .formula("HAuCl4·AgNO3"));
+            .formula("HAuCl4(AgNO3)4(aq)"));
 
     public static final MaterialRegistryEntry ClearAmmoniaSolution = OWNER.material("clear_ammonia_solution", b -> b
             .fluid()

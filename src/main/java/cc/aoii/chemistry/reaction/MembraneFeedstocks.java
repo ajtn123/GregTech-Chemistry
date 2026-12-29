@@ -44,13 +44,6 @@ final class MembraneFeedstocks {
         catalog.add("membrane/dioxane", RULE,
                 balance(of(ETHYLENE_GLYCOL), of(DIOXANE, WATER)).discard(WATER, 1000).consumeAid(magnesium.amount(1)),
                 CHEMICAL_REACTIONS.run(REACTOR, DIOXANE.path(), 200, 480));
-        var silver = Species.solution("gregtech_chemistry:silver_nitrate_solution", 1000,
-                salt("silver_nitrate", 5, "AgNO3"), WATER);
-        var gold = reagent("chloroauric_acid", "HAuCl4");
-        var premix = Species.solution("gregtech_chemistry:tetrachloroauric_acid_silver_nitrate_premix_solution",
-                2000, silver, gold);
-        catalog.add("membrane/metal_premix", RULE, balance(of(silver, gold), of(premix)),
-                MIXING.run(MIXER, premix.path(), 200, 30));
     }
 
     private static void salts(Builder catalog) {
@@ -111,6 +104,16 @@ final class MembraneFeedstocks {
         var cryolite = Species.of(keys.id(PackReagent.CRYOLITE), DUST, 10, "Na3AlF6");
         catalog.add("membrane/cryolite", RULE, balance(of(SODIUM, ALUMINIUM, FLUORINE), of(cryolite)),
                 CHEMICAL_REACTIONS.run(LARGE_REACTOR, "cryolite", 240, 480));
+
+        // Core supplies both silver solution routes and the amber gold bath. Each bucket contains one
+        // silver equivalent. One gold ingot supplies four buckets of acid, enough for four mixer charges.
+        var silver = Species.solution("gregtech_chemistry:silver_nitrate_solution", 1000,
+                salt("silver_nitrate", 5, "AgNO3"), WATER);
+        var gold = Species.of("gregtech_chemistry:chloroauric_acid", LIQUID, 4000, "HAuCl4");
+        var premix = Species.solution("gregtech_chemistry:tetrachloroauric_acid_silver_nitrate_premix_solution",
+                8000, silver, silver, silver, silver, gold);
+        catalog.add("membrane/metal_premix", RULE, balance(of(silver, gold), of(premix)).portion(4),
+                MIXING.run(MIXER, premix.path(), 200, 30));
     }
 
     static Species stream(String path, Species.Form form) {
