@@ -53,6 +53,7 @@ public record PairedReaction(GTRecipe left, GTRecipe right, GTRecipe combined) {
         long duration = charging ? 20 : work / Math.max(1, Math.addExact(u, v) / 2);
         long draw = charging ? 2 : Math.addExact(u / x, v / y);
         var output = type.recipeBuilder(Chemistry.id("paired/" + left.id.getPath() + "/" + right.id.getPath()))
+                .addData(GTRecipe.WAIT_FOR_OUTPUTS, true)
                 .duration(Math.max(1, (int) (duration * membrane.durationMultiplier())))
                 .EUt(Math.max(1, (long) ((draw / 2) * membrane.euMultiplier())));
 

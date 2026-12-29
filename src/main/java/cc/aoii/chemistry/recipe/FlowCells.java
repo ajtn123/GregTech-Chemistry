@@ -8,6 +8,7 @@ import cc.aoii.chemistry.electrochemistry.IonAmount;
 import cc.aoii.chemistry.electrochemistry.Ions;
 import cc.aoii.chemistry.fluid.ChemicalPhases;
 import cc.aoii.chemistry.machine.ProcessLimits;
+import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
 
 import java.util.LinkedHashMap;
@@ -46,6 +47,7 @@ public final class FlowCells {
                     .addData(energyKey, density)
                     .EUt(1).duration(20).save(book.output());
             book.recipe(release, id + "_release")
+                    .addData(GTRecipe.WAIT_FOR_OUTPUTS, true)
                     .inputFluids(fluid.getFluid(ChemicalPhases.ENERGY_STORAGE, 200))
                     .outputFluids(fluid.getFluid(ChemicalPhases.ENERGY_RELEASE, 190))
                     .EUt(-density).duration(200).save(book.output());
