@@ -20,6 +20,7 @@ import static java.util.List.of;
 final class PhaseChanges {
     static final Species CLOUD_SEED = fluid("cloud_seed");
     static final Species HOOTCH = fluid("hootch");
+    static final Species FINE_TUBING = Species.item("gregtech_chemistry:fullerene_polymer_matrix_fine_tubing");
     private static final Species ICE = WATER.grade("gtceu:ice", LIQUID, 1000);
     private static final Species LIQUID_HELIUM = HELIUM.grade(HELIUM.id(), LIQUID, 1000);
 
@@ -108,7 +109,7 @@ final class PhaseChanges {
                 Group.COOLING.run(VACUUM_FREEZER, "frozen_pearl", 600, 120));
         catalog.formulate("cooling/fullerene_polymer_matrix_fine_tubing", Blending.blend(
                         "One soft tube sets into one fine tube.",
-                        Species.item("gregtech_chemistry:fullerene_polymer_matrix_fine_tubing").amount(1),
+                        FINE_TUBING.amount(1),
                         Species.item("gregtech_chemistry:fullerene_polymer_matrix_soft_tubing").amount(1)),
                 Group.COOLING.run(VACUUM_FREEZER, "fullerene_polymer_matrix_fine_tubing", 240, 500));
         catalog.formulate("cooling/cold_ice_casing", Blending.blend(

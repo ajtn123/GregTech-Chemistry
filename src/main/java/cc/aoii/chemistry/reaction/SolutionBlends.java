@@ -14,17 +14,21 @@ import static java.util.List.of;
 
 /** Mixer charges whose composition follows the measured salts or the absorbed gases. */
 final class SolutionBlends {
+    static final Species PIRANHA = Species.solution("gregtech_chemistry:piranha_solution", 2000,
+            HYDROGEN_PEROXIDE, SULFURIC_ACID);
+    static final Species IRIDIUM_TRICHLORIDE = reagent("iridium_trichloride_solution", "IrCl3");
+    static final Species GLUCOSE = salt("glucose", 24, "C6H12O6");
+
     private SolutionBlends() {}
 
     static void register(ReactionCatalog.Builder catalog) {
-        var acid = Species.solution("gregtech_chemistry:piranha_solution", 2000, HYDROGEN_PEROXIDE, SULFURIC_ACID);
-        catalog.add("mix/piranha_solution", RULE, balance(of(HYDROGEN_PEROXIDE, SULFURIC_ACID), of(acid)),
-                MIXING.run(MIXER, acid.path(), 50, 30).inCleanroom());
+        catalog.add("mix/piranha_solution", RULE, balance(of(HYDROGEN_PEROXIDE, SULFURIC_ACID), of(PIRANHA)),
+                MIXING.run(MIXER, PIRANHA.path(), 50, 30).inCleanroom());
         catalog.add("mix/pyrosulfate", RULE,
                 balance(of(dust("potassium", 1, "K"), SULFUR, OXYGEN), of(salt("potassium_pyrosulfate", 11, "K2S2O7"))),
                 MIXING.run(MIXER, "potassium_pyrosulfate_dust", 120, 120));
         catalog.add("mix/iridium_chloride", HANDWRITTEN, balance(of(dust("iridium_chloride", 4, "IrCl3")),
-                        of(reagent("iridium_trichloride_solution", "IrCl3")))
+                        of(IRIDIUM_TRICHLORIDE))
                         .consumeAid(HYPOCHLOROUS_ACID.amount(1000)).consumeAid(NITRIC_ACID.amount(1000)),
                 MIXING.run(MIXER, "iridium_trichloride_solution", 360, 1920));
 
@@ -40,9 +44,8 @@ final class SolutionBlends {
                         amounts(HighTemperatureReactions.MIXED_ASTATIDES.amount(7), DILUTED_SULFURIC.amount(4500))),
                 MIXING.run(MIXER, "mixed_astatide_salts_dust", 400, 122880));
 
-        var glucose = salt("glucose", 24, "C6H12O6");
-        catalog.add("mix/glucose_iron", RULE, balance(of(glucose, IRON_CHLORIDE),
-                        of(Species.solution("gregtech_chemistry:glucose_iron_solution", 1000, glucose, IRON_CHLORIDE))),
+        catalog.add("mix/glucose_iron", RULE, balance(of(GLUCOSE, IRON_CHLORIDE),
+                        of(Species.solution("gregtech_chemistry:glucose_iron_solution", 1000, GLUCOSE, IRON_CHLORIDE))),
                 MIXING.run(MIXER, "glucose_iron_solution", 80, 30));
         catalog.add("mix/alanate", RULE, balance(of(salt("aluminium_hydride", 4, "AlH3"), salt("sodium_hydride", 2, "NaH")),
                         of(salt("sodium_aluminium_hydride", 6, "NaAlH4"))),

@@ -197,6 +197,9 @@ public final class ReactionRecipes {
             case ORE -> TagPrefix.ore;
             case CRUSHED_ORE -> TagPrefix.crushed;
             case PURIFIED_ORE -> TagPrefix.crushedPurified;
+            case ROCK -> TagPrefix.rock;
+            case DYE -> TagPrefix.dye;
+            case FRAME -> TagPrefix.frameGt;
             case CATALYST -> ChemicalForms.CATALYST;
             case ROD -> TagPrefix.rod;
             case LONG_ROD -> TagPrefix.rodLong;

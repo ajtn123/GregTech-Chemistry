@@ -294,7 +294,6 @@ public final class ReactionCatalog {
     /** The batch is already oriented for this route. Never apply the reverse flag a second time. */
     public record Plan(String reaction, Method method, Batch batch, Route route) {
         public Plan {
-            if (route.equipment == Equipment.DISTILLATION) validateTower(batch, route);
             var catalysts = route.conditions.catalysts;
             for (var catalyst : catalysts) {
                 var tool = catalyst.species();
@@ -319,15 +318,24 @@ public final class ReactionCatalog {
                 }
                 case ELECTROLYZER -> validateSlots(batch, route, 2, 6, 1, 6);
                 case CHEMICAL_BATH -> validateSlots(batch, route, 1, 6, 2, 1);
+                // Both the standalone setup and Core add the wet sifter inlet.
+                case SIFTER -> validateSlots(batch, route, 1, 6, 1, 0);
                 case CENTRIFUGE -> validateSlots(batch, route, 2, 6, 2, 6);
+                case THERMAL_CENTRIFUGE -> validateSlots(batch, route, 1, 3, 0, 0);
                 case ELECTROMAGNETIC_SEPARATOR -> validateSlots(batch, route, 1, 3, 0, 0);
                 case EXTRACTOR -> validateSlots(batch, route, 1, 1, 0, 1);
+                case SOLIDIFIER -> validateSlots(batch, route, 1, 1, 1, 0);
                 case RARE_EARTH_CENTRIFUGE -> validateSlots(batch, route, 1, 17, 1, 1);
                 case BLAST_FURNACE -> validateSlots(batch, route, 3, 3, 1, 1);
                 case REACTION_FURNACE -> validateSlots(batch, route, 3, 3, 3, 3);
                 case DIGESTION -> validateSlots(batch, route, 1, 1, 1, 1);
                 case DISSOLUTION -> validateSlots(batch, route, 2, 2, 2, 1);
                 case DEHYDRATOR -> validateSlots(batch, route, 2, 6, 2, 2);
+                case RETORT -> validateSlots(batch, route, 1, 1, 1, 2);
+                case FILTER_PRESS -> validateSlots(batch, route, 0, 1, 1, 1);
+                case EVAPORATOR -> validateSlots(batch, route, 0, 1, 1, 2);
+                case EVAPORATION_PLANT, GAS_COMPRESSOR, COMPACT_GAS_COMPRESSOR ->
+                        validateSlots(batch, route, 0, 0, 1, 1);
                 case VACUUM_FREEZER -> validateSlots(batch, route, 1, 1, 2, 1);
                 case VACUUM_DRYER -> validateSlots(batch, route, 0, 9, 1, 2);
                 case CRYSTALLIZER -> validateSlots(batch, route, 3, 1, 2, 0);
@@ -336,11 +344,14 @@ public final class ReactionCatalog {
                 case FLOTATION_CELL -> validateSlots(batch, route, 2, 0, 2, 1);
                 case ARC_GENERATOR -> validateSlots(batch, route, 6, 1, 6, 1);
                 case CRACKER -> validateSlots(batch, route, 1, 0, 2, 2);
+                case DESULFURIZER -> validateSlots(batch, route, 0, 1, 1, 1);
+                case PETROCHEMICAL_PLANT -> validateSlots(batch, route, 0, 0, 2, 12);
+                case STEAM_CRACKER -> validateSlots(batch, route, 0, 0, 1, 2);
+                case DISTILLATION -> validateTower(batch, route);
                 case DISTILLERY -> validateSlots(batch, route, 1, 1, 1, 1);
                 case FERMENTER -> validateSlots(batch, route, 1, 1, 1, 1);
                 case LARGE_REACTOR -> validateSlots(batch, route, 3, 3, 5, 4);
                 case POLYMERIZER -> validateSlots(batch, route, 2, 1, 3, 2);
-                default -> {}
             }
         }
 

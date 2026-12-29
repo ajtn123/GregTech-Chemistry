@@ -39,6 +39,7 @@ public final class Reactions {
         CrystalReactions.pack(catalog, keys);
         FuelBlends.pack(catalog, keys);
         PhaseChanges.pack(catalog, keys);
+        IndustrialBaths.pack(catalog, keys);
         new PowderBlends(catalog).pack(keys);
         AdvancedBlends.register(catalog, keys);
         PackBlends.register(catalog, keys);
@@ -58,6 +59,7 @@ public final class Reactions {
         InorganicReactions.register(catalog);
         PhaseChanges.register(catalog);
         BathReactions.register(catalog);
+        IndustrialBaths.register(catalog);
         HeatRecovery.register(catalog);
         SeparationReactions.register(catalog);
         new BulkSeparation(catalog).register();
@@ -80,6 +82,7 @@ public final class Reactions {
         OrganicReactions.register(catalog);
         SolventReactions.register(catalog);
         OrganicIntermediates.register(catalog);
+        HalogenIntermediates.register(catalog);
         ReactorFeeds.register(catalog);
         Chlorosilanes.register(catalog);
         AromaticReactions.register(catalog);

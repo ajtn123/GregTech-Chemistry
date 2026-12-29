@@ -24,6 +24,21 @@ class SeparationReactionsTest {
     }
 
     @Test
+    void separationPlansMustFitTheReceivingMachine() {
+        var salt = CATALOG.find(EVAPORATOR, "salt_crystals");
+        var wet = CATALOG.find(SIFTER, "diluted_monazite_slurry3");
+        assertEquals(2, salt.batch().outputs().size());
+        assertEquals(1, wet.batch().inputs().size());
+        assertThrows(IllegalArgumentException.class, () -> new ReactionCatalog.Plan(salt.reaction(), salt.method(),
+                salt.batch(), Group.BASE.run(FILTER_PRESS, "missing_second_tank", 40, 16)));
+        assertThrows(IllegalArgumentException.class, () -> new ReactionCatalog.Plan(wet.reaction(), wet.method(),
+                wet.batch(), Group.RARE_EARTH.run(THERMAL_CENTRIFUGE, "no_wet_inlet", 400, 120)));
+        var powder = CATALOG.find(FILTER_PRESS, "salt_crystals");
+        assertThrows(IllegalArgumentException.class, () -> new ReactionCatalog.Plan(powder.reaction(), powder.method(),
+                powder.batch(), Group.BRINE.run(EVAPORATION_PLANT, "no_solid_outlet", 600, 30)));
+    }
+
+    @Test
     void pressingCrystalsReturnsOneUnchangedBucketOfMotherLiquor() {
         var nitrate = Species.of("gregtech_chemistry:sodium_nitrate", DUST, 5, "NaNO3");
         for (var mineral : List.of(SALT, nitrate)) {
