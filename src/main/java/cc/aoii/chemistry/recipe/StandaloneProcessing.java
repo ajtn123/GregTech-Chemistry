@@ -98,6 +98,7 @@ public final class StandaloneProcessing {
     private static final MachineEntry<MultiblockMachineDefinition> CELL = OWNER
             .multiblock("electrochemical_cell", info -> new ElectrochemicalCell(info, TYPES::get))
             .rotationState(RotationState.NON_Y_AXIS).allowExtendedFacing(false)
+            .regressWhenWaiting(false) // A full dynamo cannot undo the EU already released.
             .recipeTypes(types(ELECTROPLATING, FUEL_CELL_ENERGY_ABSORPTION, FUEL_CELL_ENERGY_RELEASE))
             .recipeModifier((machine, recipe) -> ModifierFunction.IDENTITY, false)
             .appearanceBlock(CASING_PTFE_INERT)

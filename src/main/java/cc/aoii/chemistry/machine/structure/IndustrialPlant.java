@@ -180,6 +180,8 @@ public enum IndustrialPlant {
     public <T extends MultiblockControllerMachine> MultiblockMachineBuilder<T> create(
             GTRegistrate owner, MachineInstanceFactory<T> controller, Platform platform) {
         var builder = owner.multiblock(id, controller);
+        // Discharge pays out every tick. Replaying paid ticks after the dynamo fills would create EU.
+        if (this == FUEL_CELL_GENERATOR) builder.regressWhenWaiting(false);
         builder.recipeTypes(modes.apply(platform::type));
         builder.pattern(definition -> platform.assemble(layout.apply(definition, platform), definition));
         return builder;
