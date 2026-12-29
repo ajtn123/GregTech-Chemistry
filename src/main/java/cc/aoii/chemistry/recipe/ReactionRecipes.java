@@ -70,6 +70,7 @@ public final class ReactionRecipes {
             case ELECTROMAGNETIC_SEPARATOR -> ELECTROMAGNETIC_SEPARATOR_RECIPES;
             case SIFTER -> SIFTER_RECIPES;
             case CHEMICAL_BATH -> CHEMICAL_BATH_RECIPES;
+            case AUTOCLAVE -> AUTOCLAVE_RECIPES;
             case CRACKER -> CRACKING_RECIPES;
             case DIGESTION -> book.machine(ChemicalProcess.DIGESTION_TREATMENT);
             case DISSOLUTION -> book.machine(ChemicalProcess.DISSOLUTION_TREATMENT);
