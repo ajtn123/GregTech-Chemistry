@@ -33,6 +33,16 @@ class ProcessingTest {
     }
 
     @Test
+    void electrodeBanksNeedRepresentableWholeStacks() {
+        assertTrue(ReactionBalance.fitsStack(1, Integer.MAX_VALUE));
+        assertTrue(ReactionBalance.fitsStack(1_000, 2_147_483));
+        assertFalse(ReactionBalance.fitsStack(1_000, 2_147_484));
+        assertFalse(ReactionBalance.fitsStack(1_000, Long.MAX_VALUE));
+        assertFalse(ReactionBalance.fitsStack(1, 0));
+        assertFalse(ReactionBalance.fitsStack(0, 1));
+    }
+
+    @Test
     void electrodeRatiosAndChargeRounding() {
         assertEquals(new ReactionBalance(2, 1), ReactionBalance.cross(2, -4));
         assertNull(ReactionBalance.cross(2, 3));

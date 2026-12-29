@@ -8,6 +8,11 @@ import java.math.BigInteger;
 public record ReactionBalance(long firstMultiplier, long secondMultiplier) {
     public record Charge(ReactionBalance balance, int millibuckets) {}
 
+    /** A GT stack must be able to hold the entire charge before its contents are copied. */
+    public static boolean fitsStack(int amount, long batches) {
+        return amount > 0 && batches > 0 && batches <= Integer.MAX_VALUE / amount;
+    }
+
     public static ReactionBalance cross(long left, long right) {
         if (left == 0 || right == 0 || (left ^ right) >= 0 ||
                 left == Long.MIN_VALUE || right == Long.MIN_VALUE) return null;
