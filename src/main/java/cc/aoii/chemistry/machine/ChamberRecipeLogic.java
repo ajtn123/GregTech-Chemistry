@@ -16,6 +16,7 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
+import com.gregtechceu.gtceu.api.sync_system.ClassSyncData;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.google.common.math.LongMath;
 import net.minecraft.network.chat.Component;
@@ -33,6 +34,14 @@ import java.util.Map;
 public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSchedule.Jobs {
     public static final int MAX_PARALLELS = 65536;
     private static final String SLOT = "chemical_chamber";
+
+    static {
+        // GT copies the parent's save map for each class. Keep the client fields and the shared
+        // transformers intact. The paid list already contains the exact job, including its rolls.
+        ClassSyncData.getClassData(ChamberRecipeLogic.class).getServerSaveFields().keySet()
+                .removeAll(List.of("lastRecipe", "lastUnrolledRecipe", "lastOriginRecipe"));
+    }
+
     private final ChamberLayout layout;
     @SaveField private int enabled;
     @SaveField private int sharedInputs;
@@ -45,6 +54,7 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
     @SaveField private int[] sources;
     @SaveField private int nextChamber;
     @SaveField private int nextPaid;
+    @SaveField private int displayed = -1;
     @SaveField private final List<String> locks = new ArrayList<>();
     @SaveField private final List<GTRecipe> paid = new ArrayList<>();
 
@@ -145,20 +155,25 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
         Arrays.fill(limits, Limit.NONE);
         Arrays.fill(details, null);
         for (int slot = 0; slot < layout.size; slot++) previews[slot] = orders.resolve(lock(slot));
+        int first = -1;
         for (var job : paid) {
             int slot = job.data.getIntOr(SLOT, -1);
             if (slot < 0 || slot >= layout.size || jobs[slot] != null) continue;
+            if (first < 0 || slot == displayed) first = slot;
             jobs[slot] = job;
             originals[slot] = orders.resolve(job.id.toString());
             demands[slot] = Demand.atPressure(job.parallels, job.getInputEUt().getTotalEU(),
                     job.data.getIntOr("vessel_kpa", 0));
         }
+        // Suspended controllers may wait indefinitely for a falling redstone edge. Restore the
+        // probe immediately without dispatching a job or changing the saved suspension state.
+        if (mirror(first)) getSyncDataHolder().resyncAllFields();
         schedule.restore(nextChamber, nextPaid);
     }
 
     @Override public void onMachineLoad() {
         super.onMachineLoad();
-        if (!isRemote() && installed > 0) restore();
+        if (!isRemote() && (installed > 0 || !paid.isEmpty())) restore();
     }
 
     public GTRecipeType scopedType() { return selectedType; }
@@ -416,6 +431,20 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
         }
     }
 
+    /** Update the GT probe from a paid slot without advancing the scheduler. */
+    private boolean mirror(int slot) {
+        var shown = slot < 0 ? null : jobs[slot];
+        boolean switched = shown != lastRecipe;
+        displayed = slot;
+        isActive = shown != null;
+        lastRecipe = shown;
+        lastUnrolledRecipe = shown;
+        lastOriginRecipe = slot < 0 ? null : originals[slot];
+        progress = slot < 0 ? 0 : elapsed[slot];
+        duration = shown == null ? 0 : shown.duration;
+        return switched;
+    }
+
     /** Keep one stable representative for GT probes and the pack's machine access link. */
     private void publish(boolean tick) {
         int running = -1;
@@ -426,14 +455,7 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
             if (running == -1 && state(i) == State.RUNNING) running = i;
         }
         int first = explicit != null && admitted >= 0 ? admitted : running >= 0 ? running : waiting;
-        var shown = first < 0 ? null : jobs[first];
-        boolean switched = shown != lastRecipe;
-        isActive = shown != null;
-        lastRecipe = shown;
-        lastUnrolledRecipe = shown;
-        lastOriginRecipe = first < 0 ? null : originals[first];
-        progress = first < 0 ? 0 : elapsed[first];
-        duration = first < 0 ? 0 : shown.duration;
+        boolean switched = mirror(first);
         if (tick && schedule.drawn() > 0) totalContinuousRunningTime++;
         if (suspendAfterFinish && running < 0) {
             suspendAfterFinish = false;
