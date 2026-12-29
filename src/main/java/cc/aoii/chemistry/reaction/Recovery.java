@@ -7,10 +7,15 @@ import java.util.Objects;
 
 /**
  * One-way separation of a mixture with no fixed assay. The machine receives an ordered set of
- * guaranteed products, then independent solid rolls. Two rolls for the same material stay distinct.
+ * guaranteed products and independent solid rolls. Two rolls for the same material stay distinct.
  */
 public record Recovery(Map<Species, Integer> inputs, Map<Species, Integer> outputs,
-                       List<Roll> rolls, String assayNote, Map<Species, Integer> losses) implements Batch {
+                       List<Roll> rolls, String assayNote, Map<Species, Integer> losses, int trailingSolids) implements Batch {
+    public Recovery(Map<Species, Integer> inputs, Map<Species, Integer> outputs, List<Roll> rolls,
+                    String assayNote, Map<Species, Integer> losses) {
+        this(inputs, outputs, rolls, assayNote, losses, 0);
+    }
+
     /** The stored numerator and denominator match GT's recipe content, including exact fractions. */
     public record Roll(Species product, int count, int chance, int maxChance) {
         public Roll(Species product, int count, int chance) {
@@ -32,6 +37,11 @@ public record Recovery(Map<Species, Integer> inputs, Map<Species, Integer> outpu
         inputs = Equation.streams(inputs);
         outputs = outputs.isEmpty() ? Map.of() : Equation.streams(outputs);
         rolls = List.copyOf(rolls);
+        if (trailingSolids < 0 || trailingSolids > outputs.size() || trailingSolids > 0 &&
+                (rolls.isEmpty() || outputs.keySet().stream().skip(outputs.size() - trailingSolids)
+                        .anyMatch(product -> !product.form().solid()))) {
+            throw new IllegalArgumentException("Expected guaranteed solid products after the independent rolls");
+        }
         losses = losses.isEmpty() ? Map.of() : Equation.streams(losses);
         if (outputs.isEmpty() && rolls.isEmpty()) throw new IllegalArgumentException("Missing separation products");
         if (assayNote.isBlank() || inputs.keySet().stream().noneMatch(Species::unassayed)

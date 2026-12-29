@@ -65,6 +65,14 @@ The source paths below are relative to `com.gtocore`. The new packages are under
 
 ## GregTech CEu and integrations
 
+The GregTech CEu team and contributors provide the [GT8 material recipe handlers](https://github.com/ajtn123/GregTech-Modern/tree/f013911b33680b6b3c1fe3462c74bfc2d659634d/src/main/java/com/gregtechceu/gtceu/data/recipe/generated)
+under LGPL-3.0-only. `recipe/MaterialTreatments` binds the material properties and grades
+at each reload. `reaction/MaterialDecomposition` adapts `DecompositionRecipeHandler`
+with exact dust reduction and bounded costs. `reaction/MaterialPhases` adapts the
+crystallization and cooling rules in `MaterialRecipeHandler` and records water and helium
+losses. `reaction/MaterialSeparation` adapts `OreRecipeHandler` with distinct feed grades,
+ordered slots and independent byproduct rolls.
+
 The remaining base processing groups and common recipes in [recipe/base](src/main/java/cc/aoii/chemistry/recipe/base)
 adapt the [native chemical recipes](https://github.com/ajtn123/GregTech-Modern/tree/f013911b33680b6b3c1fe3462c74bfc2d659634d/src/main/java/com/gregtechceu/gtceu/data/recipe/serialized/chemistry)
 by the GregTech CEu team and contributors under LGPL-3.0-only. Chemistry maintains its own entry point and

@@ -4,10 +4,12 @@ package cc.aoii.chemistry;
 import cc.aoii.chemistry.integration.stellaris.StellarisIntegration;
 import cc.aoii.chemistry.machine.LargeReactorMachine;
 import cc.aoii.chemistry.machine.ReactorLogic;
+import cc.aoii.chemistry.recipe.MaterialTreatments;
 import cc.aoii.chemistry.recipe.ReactorCrafts;
 import cc.aoii.chemistry.recipe.StandaloneProcessing;
 import cc.aoii.chemistry.recipe.base.BaseChemistry;
 import com.gregtechceu.gtceu.api.addon.GTAddon;
+import com.gregtechceu.gtceu.api.addon.MaterialChemistry;
 import com.gregtechceu.gtceu.api.addon.ChemistryProvider;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
@@ -43,6 +45,11 @@ public final class ChemistryAddon implements ChemistryProvider {
     @Override
     public void addChemicalRecipes(RecipeOutput output) {
         BaseChemistry.init(output);
+    }
+
+    @Override
+    public MaterialChemistry materialChemistry(RecipeOutput output) {
+        return new MaterialTreatments(output);
     }
 
     @Override

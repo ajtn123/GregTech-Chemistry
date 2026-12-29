@@ -22,4 +22,9 @@ public sealed interface Batch permits Equation, Formulation, Recovery, IsotopeSe
     default List<Recovery.Roll> rolls() {
         return List.of();
     }
+
+    /** Guaranteed item slots that follow the rolls, such as the stone from untreated ore. */
+    default int trailingSolids() {
+        return 0;
+    }
 }

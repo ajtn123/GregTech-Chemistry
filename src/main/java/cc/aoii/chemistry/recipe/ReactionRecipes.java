@@ -6,10 +6,12 @@ import cc.aoii.chemistry.fluid.ChemicalPhases;
 import cc.aoii.chemistry.item.ChemicalForms;
 import cc.aoii.chemistry.machine.ProcessMachines;
 import cc.aoii.chemistry.machine.VesselCondition;
+import cc.aoii.chemistry.reaction.ReactionCatalog;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Equipment;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Plan;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Route;
+import cc.aoii.chemistry.reaction.Recovery;
 import cc.aoii.chemistry.reaction.Species;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
@@ -20,6 +22,7 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.TagPrefixEntry;
+import com.gregtechceu.gtceu.common.data.GTRecipeCategories;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -27,9 +30,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 import static cc.aoii.chemistry.reaction.Reactions.CATALOG;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
@@ -37,6 +42,11 @@ import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
 /** Bind the same validated plans to the native recipe pass and the pack's reload-scoped recipe book. */
 public final class ReactionRecipes {
     private ReactionRecipes() {}
+
+    /** The installation's named catalog plus the grades actually registered by GT and its addons. */
+    public static List<Plan> plans(ReactionCatalog named) {
+        return Stream.concat(named.plans().stream(), MaterialTreatments.catalog().plans().stream()).toList();
+    }
 
     public static void base(RecipeOutput output) {
         for (var plan : CATALOG.group(Group.BASE)) {
@@ -47,6 +57,13 @@ public final class ReactionRecipes {
             write(plan, recipe, output, ReactionRecipes::itemPrefix);
         }
         ProcessMachines.crafting(output);
+    }
+
+    static void material(Plan plan, RecipeOutput output) {
+        var route = plan.route();
+        var recipe = machine(route.equipment(), null).recipeBuilder(route.path());
+        if (route.equipment() == Equipment.CHEMICAL_BATH) recipe.category(GTRecipeCategories.ORE_BATHING);
+        write(plan, recipe, output, ReactionRecipes::itemPrefix);
     }
 
     static void industrial(RecipeBook book, Group group) {
@@ -120,8 +137,19 @@ public final class ReactionRecipes {
             }
         }
         inputs(recipe, plan.batch().inputs(), plan.batch().inputChances(), prefixes);
-        outputs(recipe, plan.batch().outputs(), prefixes);
-        for (var roll : plan.batch().rolls()) {
+        var batch = plan.batch();
+        int beforeRolls = batch.outputs().size() - batch.trailingSolids();
+        for (var product : batch.outputs().entrySet()) {
+            if (beforeRolls-- == 0) rolls(recipe, batch.rolls(), prefixes);
+            output(recipe, product.getKey(), product.getValue(), prefixes);
+        }
+        if (batch.trailingSolids() == 0) rolls(recipe, batch.rolls(), prefixes);
+        recipe.save(output);
+    }
+
+    private static void rolls(GTRecipeBuilder recipe, List<Recovery.Roll> rolls,
+                              Function<Species.Form, TagPrefixEntry> prefixes) {
+        for (var roll : rolls) {
             var product = roll.product();
             var stack = product.form() == Species.Form.ITEM ? item(product, roll.count()) :
                     ChemicalHelper.get(prefixes.apply(product.form()), material(product), roll.count());
@@ -131,7 +159,6 @@ public final class ReactionRecipes {
                 recipe.chancedOutput(stack, roll.chance() + "/" + roll.maxChance());
             }
         }
-        recipe.save(output);
     }
 
     static void prepare(GTRecipeBuilder recipe, String reaction, Route route) {
@@ -178,20 +205,18 @@ public final class ReactionRecipes {
     }
 
     public static void outputs(GTRecipeBuilder recipe, Map<Species, Integer> outputs) {
-        outputs(recipe, outputs, ReactionRecipes::itemPrefix);
+        outputs.forEach((species, amount) -> output(recipe, species, amount, ReactionRecipes::itemPrefix));
     }
 
-    private static void outputs(GTRecipeBuilder recipe, Map<Species, Integer> outputs,
-                                Function<Species.Form, TagPrefixEntry> prefixes) {
-        outputs.forEach((species, amount) -> {
-            if (species.form() == Species.Form.ITEM) {
-                recipe.outputItems(item(species, amount));
-                return;
-            }
-            var material = material(species);
-            if (species.form().solid()) recipe.outputItems(prefixes.apply(species.form()), material, amount);
-            else recipe.outputFluids(fluid(material, species, amount));
-        });
+    private static void output(GTRecipeBuilder recipe, Species species, int amount,
+                               Function<Species.Form, TagPrefixEntry> prefixes) {
+        if (species.form() == Species.Form.ITEM) {
+            recipe.outputItems(item(species, amount));
+            return;
+        }
+        var material = material(species);
+        if (species.form().solid()) recipe.outputItems(prefixes.apply(species.form()), material, amount);
+        else recipe.outputFluids(fluid(material, species, amount));
     }
 
     public static TagPrefixEntry itemPrefix(Species.Form form) {
@@ -199,9 +224,12 @@ public final class ReactionRecipes {
             case DUST -> TagPrefix.dust;
             case SMALL_DUST -> TagPrefix.dustSmall;
             case TINY_DUST -> TagPrefix.dustTiny;
+            case IMPURE_DUST -> TagPrefix.dustImpure;
+            case PURE_DUST -> TagPrefix.dustPure;
             case ORE -> TagPrefix.ore;
             case CRUSHED_ORE -> TagPrefix.crushed;
             case PURIFIED_ORE -> TagPrefix.crushedPurified;
+            case REFINED_ORE -> TagPrefix.crushedRefined;
             case ROCK -> TagPrefix.rock;
             case DYE -> TagPrefix.dye;
             case FRAME -> TagPrefix.frameGt;
@@ -209,6 +237,9 @@ public final class ReactionRecipes {
             case ROD -> TagPrefix.rod;
             case LONG_ROD -> TagPrefix.rodLong;
             case GEM -> TagPrefix.gem;
+            case CHIPPED_GEM -> TagPrefix.gemChipped;
+            case FLAWED_GEM -> TagPrefix.gemFlawed;
+            case FLAWLESS_GEM -> TagPrefix.gemFlawless;
             case EXQUISITE_GEM -> TagPrefix.gemExquisite;
             case INGOT -> TagPrefix.ingot;
             case NUGGET -> TagPrefix.nugget;
