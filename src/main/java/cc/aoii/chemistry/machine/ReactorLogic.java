@@ -6,13 +6,11 @@ import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widgets.layout.Flow;
 import cc.aoii.chemistry.reaction.OperatingWindow.Limit;
 import cc.aoii.chemistry.reaction.OperatingWindow.Rating;
-import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine.RecipePreparation;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.trait.feature.IAttachConfiguratorsTrait;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
-import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -20,7 +18,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 
 import java.util.Locale;
-import java.util.Map;
 
 /** One regulated batch in an ordinary GT reactor. Native recipe locks always hold the unmodified source. */
 public final class ReactorLogic extends RecipeLogic implements RecipePreparation, IAttachConfiguratorsTrait {
@@ -90,14 +87,9 @@ public final class ReactorLogic extends RecipeLogic implements RecipePreparation
     }
 
     @Override
-    public void onRecipeFinish() {
-        // A destination may have filled while the reactor was working or been replaced during repair.
-        if (lastRecipe != null && !RecipeHelper.handleRecipe(getRLMachine(), lastRecipe, IO.OUT,
-                lastRecipe.outputs, Map.of(), false, true).isSuccess()) {
-            if (!isWaiting()) setWaiting(Component.translatable("gtceu.recipe_logic.insufficient_out"));
-            return;
-        }
-        super.onRecipeFinish();
+    protected boolean requiresOutputSpace(GTRecipe recipe) {
+        // A lining repair can replace a destination even for a recipe supplied by another mod.
+        return true;
     }
 
     public int kelvin() { return kelvin; }

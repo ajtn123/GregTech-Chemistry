@@ -16,6 +16,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
+import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.TagPrefixEntry;
@@ -129,6 +130,7 @@ public final class ReactionRecipes {
     }
 
     static void prepare(GTRecipeBuilder recipe, String reaction, Route route) {
+        recipe.addData(GTRecipe.WAIT_FOR_OUTPUTS, true);
         recipe.addData("chemistry_reaction", reaction);
         recipe.addData("chemistry_direction", route.direction().name().toLowerCase(Locale.ROOT));
         if (route.conditions().steel()) recipe.addData("chemistry_steel", true);
