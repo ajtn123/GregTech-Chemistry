@@ -662,6 +662,14 @@ Cell combines **two** electrode recipes in the same medium. The pack's Electropl
 their inputs on opposite sides. The Giant Electrochemical Workstation pools them. Supply enough
 material for the smallest whole pair and leave space for every product.
 
+In standalone Chemistry, assemble a catalyst base from one dense steel plate, 16 steel
+bolts, eight steel foils and 576 mB stainless steel. In a cleanroom, combine the base
+with 16 palladium dusts. Use this catalyst, 16 polyacrylic acid foils, a sponge and
+144 mB polycaprolactam for your first proton membrane. This lets the cell supply
+nanotube precursors before you have a nanotube catalyst. The electrode consumes
+16 titanium foils and keeps the 16 platinum foils. Run each precursor dust with
+576 mB oxygen in the Arc Furnace to make titanium dioxide nanotube dust.
+
 | First feed | Second feed | Membrane | Products |
 | --- | --- | --- | --- |
 | 2,000 mB hydrogen | 1,000 mB oxygen | Proton | 1,000 mB water |
@@ -1122,11 +1130,12 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The pack catalog covers 1,371 transformations on 1,418 complete routes before native GT8 copies.
-These include 616 equation routes, 261 formulations, 536 recoveries and five isotope selections.
+The pack catalog covers 1,527 transformations on 1,574 complete routes before native GT8 copies.
+These include 670 equation routes, 354 formulations, 545 recoveries and five isotope selections.
 The [recipe book](src/main/java/cc/aoii/chemistry/recipe/RecipeBook.java) selects the standalone
-catalog by default, including four extra alternatives. Core adds 211 routes to the 1,207 common entries through `Reactions.withPackMaterials`
-using 181 material and item keys. If either optional item is absent, omit the Soul Crystal formulation. The shared entries, including
+catalog by default. Its 1,345 routes include four standalone alternatives. Core adds 233
+routes to the 1,341 common entries through `Reactions.withPackMaterials`, using 203 material
+and item keys. If either optional item is absent, omit the Soul Crystal formulation. The shared entries, including
 sand, bone meal and sphalerite, retain the same quantities in both catalogs. The 17 resin
 carriers have separate engraving recipes for each installation. Another 21 electrode templates
 combine at run time. The catalog checks their ion transfers at startup. For pairs with two
@@ -1138,7 +1147,14 @@ the opposite electrode and installed membranes after lookup and considers each c
 
 Reactor circuit 3 neutralizes sodium or potassium hydroxide with hydrochloric acid. Mixer circuit 7
 dilutes hydrochloric, sulfuric or hydrofluoric acid with water. The tower recovers the acid and
-solvent. Other recipe groups still use their existing builders.
+solvent. Both installations prime the peroxide bath in the Arc Furnace. Each coke gem and
+400 mB oxygen yields 100 mB anthracene in 400 ticks at 120 EU/t. Ten charges fill the
+1,000 mB bath. The oxidation step keeps it and returns the quinone to hydrogenation.
+
+The base loaders retain 22 named builders plus dynamic recipes and crafts. The industrial
+book retains 117 fixed reactor jobs, 24 membrane jobs, eight water previews and one
+evaporation job. A fixed job can require a special item, a pack gate or a yield with no
+validated formula. Keep those details when moving the job into the catalog.
 
 ## Optional integrations
 
