@@ -191,6 +191,12 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
         return types[index >= 0 && index < types.length ? index : 0];
     }
 
+    /** A physical inlet can still be addressed when distinct supplies preclude a pooled preview. */
+    public boolean routesInput(int slot, MultiblockPartMachine part) {
+        return slot >= 0 && slot < installed && !isRemote() && part != null && !part.isRemoved()
+                && (ports.inputs(part, sharedInputs) & (1 << slot)) != 0;
+    }
+
     /** Recipe maps reachable from a physical inlet, including paused chambers that can resume. */
     public List<GTRecipeType> inputTypes(MultiblockPartMachine part) {
         int mask = ports.inputs(part, sharedInputs);
