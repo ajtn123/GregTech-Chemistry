@@ -320,6 +320,7 @@ public final class ReactionCatalog {
                 case ELECTROLYZER -> validateSlots(batch, route, 2, 6, 1, 6);
                 case CHEMICAL_BATH -> validateSlots(batch, route, 1, 6, 2, 1);
                 case CENTRIFUGE -> validateSlots(batch, route, 2, 6, 2, 6);
+                case ELECTROMAGNETIC_SEPARATOR -> validateSlots(batch, route, 1, 3, 0, 0);
                 case EXTRACTOR -> validateSlots(batch, route, 1, 1, 0, 1);
                 case RARE_EARTH_CENTRIFUGE -> validateSlots(batch, route, 1, 17, 1, 1);
                 case BLAST_FURNACE -> validateSlots(batch, route, 3, 3, 1, 1);
@@ -327,6 +328,7 @@ public final class ReactionCatalog {
                 case DIGESTION -> validateSlots(batch, route, 1, 1, 1, 1);
                 case DISSOLUTION -> validateSlots(batch, route, 2, 2, 2, 1);
                 case DEHYDRATOR -> validateSlots(batch, route, 2, 6, 2, 2);
+                case VACUUM_FREEZER -> validateSlots(batch, route, 1, 1, 2, 1);
                 case VACUUM_DRYER -> validateSlots(batch, route, 0, 9, 1, 2);
                 case CRYSTALLIZER -> validateSlots(batch, route, 3, 1, 2, 0);
                 case FUEL_REFINERY -> validateSlots(batch, route, 3, 0, 6, 1);

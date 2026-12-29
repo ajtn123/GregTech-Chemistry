@@ -22,13 +22,13 @@ The source paths below are relative to `com.gtocore`. The new packages are under
 | `machine/structure/` | `common/data/machines/` | Adapt Java layouts and process choices to shared plant definitions. Fit the leaching and drying upgrades in the base vessels. The pack supplies its own structure files and flotation extension. |
 | `recipe/` | `common/data/GTORecipeTypes`, `data/recipe/classified/`, `processing/` and `generated/PetrochemRecipes` | Port the chemical processes to GT8's recipe builder, inject the machine types and reload output, and resolve ingredients through GT materials. |
 | `reaction/InorganicReactions` | `data/recipe/MiscRecipe`, `data/recipe/processing/PlatGroupMetals`, `data/recipe/classified/GasCompressor` and `data/recipe/classified/ReactionFurnace` | Retain gas compression, magnesite roasting and the formate route to formic acid, including their circuit selections and costs. |
-| `reaction/PhaseChanges` and `recipe/Heating` | `data/recipe/classified/Vacuum` and `FluidHeater` | Express cooling and heating as explicit phase, pressure and purity grades. Preserve both cleanroom requirements and the rhenium charge. |
+| `reaction/PhaseChanges` and `recipe/Heating` | `data/recipe/classified/Vacuum` and `FluidHeater` | Express cooling and heating as explicit phase, pressure and purity grades. Preserve both cleanroom requirements and the rhenium charge. Bind the industrial casts, hot ingots, casings and coolant cells only in the pack. |
 | `reaction/HighTemperatureReactions`, `reaction/TriniumReactions` and `reaction/PackFurnace` | `data/recipe/classified/` loaders `ReactionFurnace` and `ChemicaRreactor` | Preserve coil and power requirements for heated workpieces. Reconcile trinium, actinium and borocarbide charges with the materials. Keep isotope and plasma grades distinct. |
 | `reaction/HeatRecovery` and `recipe/HeatExchange` | `data/recipe/classified/HeatExchanger` | Separate the returned coolant from the two alternative steam grades. Preserve charge size, heat and cycle time. |
 | `reaction/SolutionBlends`, `reaction/ProcessBlends`, `reaction/PowderBlends`, `reaction/SpecialtyAlloys`, `reaction/AdvancedBlends` and `reaction/PackBlends` | `data/recipe/classified/Mixer` | Separate measured mixtures from balanced powders and solutions. Account for acid dilution, cerium sulfate, quarter dusts, gravity, fluid grades and moss consumption. |
 | `reaction/FuelBlends` and `recipe/FuelRefining` | `data/recipe/classified/FuelRefining` and `Mixer` | Keep the twelve heated refinery charges and cryogenic fuel mixer. Use Blue Ice in the pack. |
 | `reaction/BrineReactions` | `data/recipe/processing/BrineRecipes` and `data/recipe/classified/` loaders `Distillery`, `ChemicaRreactor` and `Centrifuge` | Preserve brine and iodide yields and identify the streams with unspecified composition. |
-| `reaction/IndustrialCentrifuges` | `data/recipe/classified/Centrifuge` | Keep the gas, solution and dust separations. Match the Jupiter ammonia output to its registered 16 parts. |
+| `reaction/IndustrialCentrifuges` | `data/recipe/classified/Centrifuge` | Keep the gas, solution and dust separations. Match the Jupiter ammonia output to its registered 16 parts. Account for discarded plasma in the pack's sterile separation. |
 | `reaction/Leaching` | `data/recipe/classified/DissolutionTreatment` | Move all five batches into the catalog. Resolve the cosmic dust and bedrock feeds through pack keys. |
 | `reaction/RefineryFinishing` and `reaction/ResinFeedstocks` | `data/recipe/classified/` loaders `DigestionTeatment`, `Cracking`, `Mixer`, `Dehydrator` and `ChemicaRreactor` | Split the mixed loader by machine. Retain the plasma phase, cut order, cleanrooms, consumed supports and reusable feeds across Radox, fuel, flotation and urethane processing. |
 | `reaction/SeparationReactions` and `reaction/SolutionReactions` | `data/recipe/processing/StoneDustProcess`, `data/recipe/classified/Mixer` and `Dehydrator` | Retain the mineral, dissolution and drying quantities and add filtration and solvent recovery alternatives. |
@@ -54,7 +54,7 @@ The source paths below are relative to `com.gtocore`. The new packages are under
 
 ## GregTech CEu and integrations
 
-The 11 base processing groups and the common recipes in [recipe/base](src/main/java/cc/aoii/chemistry/recipe/base)
+The remaining base processing groups and common recipes in [recipe/base](src/main/java/cc/aoii/chemistry/recipe/base)
 adapt the [native chemical recipes](https://github.com/ajtn123/GregTech-Modern/tree/f013911b33680b6b3c1fe3462c74bfc2d659634d/src/main/java/com/gregtechceu/gtceu/data/recipe/serialized/chemistry)
 by the GregTech CEu team and contributors under LGPL-3.0-only. Chemistry maintains its own entry point and
 implementations. The original sources remain the standalone fallback in GT8. The material units
@@ -64,7 +64,12 @@ explicit equipment options for heating, cooling and separation. The electrolyzer
 adapt `SeparationRecipes`, `NuclearRecipes` and `PlatGroupMetalsRecipes` from that revision,
 including the vanilla feed items and probabilistic gallium output. The furnace and chloride steps
 in [MetallurgyReactions](src/main/java/cc/aoii/chemistry/reaction/MetallurgyReactions.java)
-adapt `TitaniumRecipes` from that revision, correcting the off-gas and rutile amount. The carbon
+adapt `TitaniumRecipes` from that revision, correcting the off-gas and rutile amount.
+[BauxiteReactions](src/main/java/cc/aoii/chemistry/reaction/BauxiteReactions.java) adapts its
+two slurry grades, cracker, digestion, slag and sludge recoveries, including the separate gallium rolls.
+[BathReactions](src/main/java/cc/aoii/chemistry/reaction/BathReactions.java) adapts the fixed
+paper, concrete, tungsten and quench recipes from `ChemicalBathRecipes`, with explicit water losses.
+The carbon
 oxide pair adapts `ReactorRecipes`. Both installations with Chemistry use the formate sequence
 from GregTech Odyssey in place of the direct formic acid recipe from `AntidoteRecipes`.
 The four sludge treatment and separation routes in

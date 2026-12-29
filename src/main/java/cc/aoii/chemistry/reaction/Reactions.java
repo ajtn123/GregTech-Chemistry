@@ -47,6 +47,7 @@ public final class Reactions {
         FlotationFeed.pack(catalog, keys, treatments);
         DryingReactions.pack(catalog, keys);
         IndustrialCentrifuges.pack(catalog, keys);
+        new Fractionation(catalog).pack(keys);
         Leaching.pack(catalog, keys);
         RefineryFinishing.pack(catalog, keys);
         return catalog.build();
@@ -56,6 +57,7 @@ public final class Reactions {
         var catalog = new ReactionCatalog.Builder();
         InorganicReactions.register(catalog);
         PhaseChanges.register(catalog);
+        BathReactions.register(catalog);
         HeatRecovery.register(catalog);
         SeparationReactions.register(catalog);
         new BulkSeparation(catalog).register();
@@ -67,6 +69,7 @@ public final class Reactions {
         BrineReactions.register(catalog);
         ElectrolysisReactions.register(catalog);
         MetallurgyReactions.register(catalog);
+        BauxiteReactions.register(catalog);
         RareEarthReactions.register(catalog);
         PlatinumReactions.register(catalog);
         NaquadahReactions.register(catalog);

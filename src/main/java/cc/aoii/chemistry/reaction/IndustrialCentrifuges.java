@@ -2,6 +2,7 @@
 // Adapted for GT8 from GTOCore 4c4e354d (GregTech Odyssey contributors). See NOTICE.md.
 package cc.aoii.chemistry.reaction;
 
+import java.util.List;
 import java.util.Map;
 
 import static cc.aoii.chemistry.reaction.IndustrialSalts.salt;
@@ -13,6 +14,7 @@ import static cc.aoii.chemistry.reaction.PackReagent.*;
 import static cc.aoii.chemistry.reaction.RareEarthReactions.solution;
 import static cc.aoii.chemistry.reaction.ReactionCatalog.Equipment.CENTRIFUGE;
 import static cc.aoii.chemistry.reaction.ReactionCatalog.Group.CENTRIFUGATION;
+import static cc.aoii.chemistry.reaction.ReactionCatalog.Room.STERILE;
 import static cc.aoii.chemistry.reaction.Recovery.roll;
 import static cc.aoii.chemistry.reaction.Species.Form.*;
 import static cc.aoii.chemistry.reaction.Species.amounts;
@@ -59,6 +61,16 @@ final class IndustrialCentrifuges {
     }
 
     static void pack(ReactionCatalog.Builder catalog, PackReagent.Keys keys) {
+        var plasma = keys.liquid(BLOOD_PLASMA);
+        catalog.recover("bulk/blood", Recovery.of("The two unassayed fractions split the charge equally.",
+                        Map.of(keys.liquid(BLOOD), 1000), amounts(keys.liquid(BLOOD_CELLS).amount(500), plasma.amount(500))),
+                CENTRIFUGATION.run(CENTRIFUGE, "blood", 200, 480).inRoom(STERILE));
+        catalog.recover("bulk/blood_plasma", new Recovery(Map.of(plasma, 1000),
+                        amounts(solution("catalase").amount(200), keys.liquid(BASIC_FIBROBLAST_GROWTH_FACTOR).amount(200),
+                                keys.liquid(EPIDERMAL_GROWTH_FACTOR).amount(200)), List.of(),
+                        "The three measured cuts leave 400 mB of unrecovered plasma.", Map.of(plasma, 400)),
+                CENTRIFUGATION.run(CENTRIFUGE, "blood_plasma", 50, 480).inRoom(STERILE));
+
         var soot = Species.stream(keys.id(BEDROCK_SOOT_SOLUTION), LIQUID);
         var clean = Species.stream(keys.id(CLEAN_BEDROCK_SOLUTION), LIQUID);
         var enriched = new Species("gtceu:enriched_naquadah", TINY_DUST, 9, Map.of("Nq-1", 1), 0);

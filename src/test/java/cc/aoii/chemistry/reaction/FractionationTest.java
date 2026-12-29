@@ -10,13 +10,71 @@ import java.util.Map;
 
 import static cc.aoii.chemistry.reaction.InorganicSpecies.*;
 import static cc.aoii.chemistry.reaction.OrganicSpecies.*;
+import static cc.aoii.chemistry.reaction.PackFixture.id;
+import static cc.aoii.chemistry.reaction.PackReagent.*;
 import static cc.aoii.chemistry.reaction.ReactionCatalog.Equipment.*;
+import static cc.aoii.chemistry.reaction.ReactionCatalog.Group.CENTRIFUGATION;
+import static cc.aoii.chemistry.reaction.ReactionCatalog.Group.FERMENTATION;
+import static cc.aoii.chemistry.reaction.ReactionCatalog.Room.STERILE;
 import static cc.aoii.chemistry.reaction.ReactionCatalog.Route.run;
 import static cc.aoii.chemistry.reaction.Reactions.CATALOG;
 import static cc.aoii.chemistry.reaction.Species.Form.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FractionationTest {
+    @Test
+    void twoSterileChargesSupplyBothDownstreamRecipesAndLoseOnlyTheUnrecoveredPlasma() {
+        var pack = PackFixture.CATALOG;
+        var first = pack.find(CENTRIFUGE, "blood");
+        var second = pack.find(CENTRIFUGE, "blood_plasma");
+        assertNull(Reactions.standalone().find(CENTRIFUGE, "blood"));
+        assertNull(Reactions.standalone().find(CENTRIFUGE, "blood_plasma"));
+        assertEquals(CENTRIFUGATION.run(CENTRIFUGE, "blood", 200, 480).inRoom(STERILE), first.route());
+        assertEquals(CENTRIFUGATION.run(CENTRIFUGE, "blood_plasma", 50, 480).inRoom(STERILE), second.route());
+
+        var blood = Species.stream(id(BLOOD), LIQUID);
+        var cells = Species.stream(id(BLOOD_CELLS), LIQUID);
+        var plasma = Species.stream(id(BLOOD_PLASMA), LIQUID);
+        assertEquals(Map.of(blood, 1000), first.batch().inputs());
+        assertEquals(List.of(Map.entry(cells, 500), Map.entry(plasma, 500)),
+                List.copyOf(first.batch().outputs().entrySet()));
+        assertTrue(first.batch().losses().isEmpty() && first.batch().rolls().isEmpty());
+        var mixer = pack.find(MIXER, "bacterial_growth_medium");
+        assertEquals(2 * first.batch().outputs().get(cells), mixer.batch().inputs().get(cells));
+        assertEquals(Map.of(plasma, 2 * first.batch().outputs().get(plasma)), second.batch().inputs());
+        var cuts = assertInstanceOf(Recovery.class, second.batch());
+        assertEquals(List.of(Map.entry(Species.stream("gregtech_chemistry:catalase", LIQUID), 200),
+                        Map.entry(Species.stream(id(BASIC_FIBROBLAST_GROWTH_FACTOR), LIQUID), 200),
+                        Map.entry(Species.stream(id(EPIDERMAL_GROWTH_FACTOR), LIQUID), 200)),
+                List.copyOf(cuts.outputs().entrySet()));
+        assertTrue(cuts.rolls().isEmpty());
+        assertEquals(Map.of(plasma, 400), cuts.losses());
+        assertEquals(cuts.inputs().get(plasma), cuts.losses().get(plasma) +
+                cuts.outputs().values().stream().mapToInt(Integer::intValue).sum());
+    }
+
+    @Test
+    void packFermentationUsesRawBiomassAndConnectsBothHeaterRoutes() {
+        var pack = PackFixture.CATALOG;
+        var seed = pack.find(FERMENTER, "cloud_seed_concentrated");
+        var hootch = pack.find(FERMENTER, "hootch");
+        assertNull(Reactions.standalone().find(FERMENTER, "cloud_seed_concentrated"));
+        assertNull(Reactions.standalone().find(FERMENTER, "hootch"));
+        assertEquals(FERMENTATION.run(FERMENTER, "cloud_seed_concentrated", 400, 480), seed.route());
+        assertEquals(FERMENTATION.run(FERMENTER, "hootch", 400, 120), hootch.route());
+
+        var cloud = Species.stream("gregtech_chemistry:cloud_seed", LIQUID);
+        assertEquals(Map.of(cloud, 1000), pack.find(FLUID_HEATER, "cloud_seed").batch().outputs());
+        assertEquals(Map.of(Species.item(id(ESSENCE)), 1, cloud, 1000), seed.batch().inputs());
+        assertEquals(Map.of(Species.stream("gregtech_chemistry:cloud_seed_concentrated", LIQUID), 1000),
+                seed.batch().outputs());
+        assertEquals(Map.of(Species.item(id(RED_ALGAE)), 4, feed("biomass", LIQUID), 1000), hootch.batch().inputs());
+        var fuel = Species.stream("gregtech_chemistry:hootch", LIQUID);
+        assertEquals(Map.of(fuel, 1000), hootch.batch().outputs());
+        assertEquals(1000, pack.find(FLUID_HEATER, "fire_water").batch().inputs().get(fuel));
+        assertTrue(seed.batch().inputChances().isEmpty() && hootch.batch().inputChances().isEmpty());
+    }
+
     @Test
     void eachAirMatchesItsFreezerAndNeedsTheWholeTower() {
         record Air(String name, int volume, int cuts, String dust, int chance) {}

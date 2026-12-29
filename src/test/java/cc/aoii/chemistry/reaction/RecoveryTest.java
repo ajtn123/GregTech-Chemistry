@@ -46,6 +46,22 @@ class RecoveryTest {
     }
 
     @Test
+    void magneticSeparationCountsEachRollAgainstThreeSlotsAndHasNoFluidTanks() {
+        var builder = new ReactionCatalog.Builder();
+        var route = BASE.run(ELECTROMAGNETIC_SEPARATOR, "slag", 50, 120);
+        var trace = roll(CARBON, 1, 1000);
+        var full = Recovery.of("slag", FEED, Map.of(SALT, 1), trace, trace);
+        assertThrows(IllegalArgumentException.class, () -> builder.recover("slag", full, route.circuit(1)));
+        assertThrows(IllegalArgumentException.class, () -> builder.recover("slag",
+                Recovery.of("slag", FEED, Map.of(SALT, 1), trace, trace, trace), route));
+        assertThrows(IllegalArgumentException.class, () -> builder.recover("slag",
+                Recovery.of("slag", Map.of(ORE, 1, WATER, 250), Map.of(SALT, 1)), route));
+        assertThrows(IllegalArgumentException.class, () -> builder.recover("slag",
+                Recovery.of("slag", FEED, Map.of(WATER, 250)), route));
+        builder.recover("slag", full, route);
+    }
+
+    @Test
     void recoveriesRejectInversionScalingAndConflictingRollBindings() {
         var batch = Recovery.of("ore", FEED, Map.of(CARBON, 2));
         var route = BASE.run(CENTRIFUGE, "ore", 20, 30);

@@ -43,6 +43,18 @@ final class Fractionation {
         stills();
     }
 
+    void pack(PackReagent.Keys keys) {
+        var concentrated = Species.stream("gregtech_chemistry:cloud_seed_concentrated", LIQUID);
+        catalog.formulate("fermentation/cloud_seed_concentrated", Blending.blend(
+                        "Spend one Essence per bucket of cloud seed.", concentrated.amount(1000),
+                        keys.item(PackReagent.ESSENCE).amount(1), PhaseChanges.CLOUD_SEED.amount(1000)),
+                FERMENTATION.run(FERMENTER, "cloud_seed_concentrated", 400, 480));
+        catalog.formulate("fermentation/hootch", Blending.blend(
+                        "Four Red Algae ferment a bucket of raw biomass.", PhaseChanges.HOOTCH.amount(1000),
+                        keys.item(PackReagent.RED_ALGAE).amount(4), BIOMASS.amount(1000)),
+                FERMENTATION.run(FERMENTER, "hootch", 400, 120));
+    }
+
     private void biomass() {
         catalog.formulate("fermentation/biomass", new Formulation("One equal volume of conditioned biomass.",
                         amounts(BIOMASS.amount(100)), amounts(FERMENTED.amount(100))),

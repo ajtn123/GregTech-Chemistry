@@ -106,7 +106,7 @@ final class BulkSeparation {
                 roll(dust("certus_quartz", 1, "SiO2"), 1, 2500));
         recover("endstone_separation", 320, 20, "Helium and heavy traces occur in crushed end stone.",
                 feed("endstone", DUST).amount(1), amounts(HELIUM.amount(120)), roll(SAND, 1, 9000),
-                roll(feed("tungstate", DUST), 1, 445), roll(dust("platinum", 1, "Pt"), 1, 80));
+                roll(BathReactions.TUNGSTATE, 1, 445), roll(dust("platinum", 1, "Pt"), 1, 80));
         recover("netherrack_separation", 160, 20, "Netherrack has several mineral inclusions.",
                 feed("netherrack", DUST).amount(1), Map.of(), roll(feed("redstone", DUST), 1, 700),
                 roll(GOLD, 1, 75), roll(SULFUR, 1, 2500), roll(feed("coal", DUST), 1, 700));
