@@ -4,7 +4,6 @@ package cc.aoii.chemistry.reaction;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Route;
 import org.junit.jupiter.api.Test;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -77,34 +76,37 @@ class BauxiteReactionsTest {
                 roll(dust("niobium", 1, "Nb"), 1, 50));
     }
 
-    // These streams have no fixed assay. Count only guaranteed GT quantities across whole machine runs.
-    private static void account(Map<Species, Integer> net, int runs, Batch batch) {
-        batch.inputs().forEach((s, n) -> net.merge(s, -runs * n, Integer::sum));
-        batch.outputs().forEach((s, n) -> net.merge(s, runs * n, Integer::sum));
-        net.values().removeIf(n -> n == 0);
-    }
-
     @Test
     void fullCrackerChargeClosesEightSolvayCyclesAndFourAcidRegenerations() {
-        var solvay = Equation.combine(CATALOG.find(RETORT, "quicklime_from_calcite").equation(),
-                CATALOG.find(REACTOR, "sodium_bicarbonate_from_salt").equation().times(2),
-                CATALOG.find(RETORT, "soda_ash_from_bicarbonate").equation(),
-                CATALOG.find(REACTOR, "calcium_chloride_from_quicklime").equation());
-        assertEquals(CATALOG.find(BLAST_FURNACE, "soda_ash_from_calcite").equation(), solvay);
         for (var ore : List.of(CRUSHED, WASHED)) {
-            var net = new HashMap<Species, Integer>();
-            account(net, 8, solvay);
+            var solvay = new ProductionLine();
+            for (int cycle = 0; cycle < 8; cycle++) solvay.solvay();
+            var blast = new ProductionLine().run(8, BLAST_FURNACE, "soda_ash_from_calcite");
+            assertEquals(blast.net, solvay.net);
             var grade = ore == CRUSHED ? "crushed" : "washed";
-            account(net, 4, CATALOG.find(MIXER, "bauxite_slurry_from_" + grade + "_bauxite").batch());
-            account(net, 1, CATALOG.find(CRACKER, "cracked_bauxite_slurry").batch());
-            account(net, 4, CATALOG.find(LARGE_REACTOR, "bauxite_sludge_from_slurry").batch());
-            account(net, 32, CATALOG.find(ELECTROMAGNETIC_SEPARATOR, "bauxite_slag_separation").batch());
-            account(net, 20, CATALOG.find(DISTILLERY, "bauxite_sludge_decalcification").batch());
-            account(net, 40, CATALOG.find(CENTRIFUGE, "bauxite_sludge_centrifuge").batch());
-            assertEquals(Map.of(ore, -128, STEAM, -1000, SULFURIC_ACID, -4000, ALUMINIUM, 96, RUTILE, 80,
-                    WATER, 6000, SULFUR_TRIOXIDE, 4000), net);
-            account(net, 4, CATALOG.find(REACTOR, "sulfuric_acid_from_trioxide").batch());
-            assertEquals(Map.of(ore, -128, STEAM, -1000, ALUMINIUM, 96, RUTILE, 80, WATER, 2000), net);
+            for (var line : List.of(solvay, blast)) {
+                line.run(4, MIXER, "bauxite_slurry_from_" + grade + "_bauxite")
+                        .run(1, CRACKER, "cracked_bauxite_slurry")
+                        .run(4, LARGE_REACTOR, "bauxite_sludge_from_slurry")
+                        .run(32, ELECTROMAGNETIC_SEPARATOR, "bauxite_slag_separation")
+                        .run(20, DISTILLERY, "bauxite_sludge_decalcification")
+                        .run(40, CENTRIFUGE, "bauxite_sludge_centrifuge");
+                assertEquals(Map.of(ore, -128, STEAM, -1000, SULFURIC_ACID, -4000, ALUMINIUM, 96, RUTILE, 80,
+                        WATER, 6000, SULFUR_TRIOXIDE, 4000), line.net);
+                line.run(4, REACTOR, "sulfuric_acid_from_trioxide");
+                assertEquals(Map.of(ore, -128, STEAM, -1000, ALUMINIUM, 96, RUTILE, 80, WATER, 2000), line.net);
+                assertEquals(40, line.startup.get(CALCITE));
+                assertEquals(32, line.startup.get(SALT));
+                assertEquals(4000, line.startup.get(SULFURIC_ACID));
+                assertTrue(line.losses.isEmpty());
+            }
+            // Reuse the two buckets returned by Solvay when charging the four mixers in sequence.
+            assertEquals(4000, solvay.startup.get(WATER));
+            assertEquals(4000, blast.startup.get(WATER));
+            assertEquals(22500, solvay.ticks);
+            assertEquals(4175680, solvay.eu);
+            assertEquals(13700, blast.ticks);
+            assertEquals(3191680, blast.eu);
         }
     }
 }
