@@ -86,6 +86,10 @@ public final class Reactions {
         HydrideReactions.register(catalog);
         SoapReactions.register(catalog);
         FlowElectrolytes.register(catalog);
+        DieneReactions.register(catalog);
+        CyanideReactions.register(catalog);
+        HydroxylamineSalts.register(catalog);
+        AromaticFeedstocks.register(catalog);
         ReactorFeeds.register(catalog);
         Chlorosilanes.register(catalog);
         AromaticReactions.register(catalog);

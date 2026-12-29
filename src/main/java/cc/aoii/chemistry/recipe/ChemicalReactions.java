@@ -36,30 +36,6 @@ public final class ChemicalReactions {
     public static void register(RecipeBook book) {
         ReactionRecipes.industrial(book, Group.CHEMICAL_REACTIONS);
         reactions(book);
-        book.recipe(CHEMICAL_RECIPES, "propadiene")
-                .inputFluids(GTMaterials.Butene, 1000)
-                .inputFluids(GTMaterials.Propene, 1000)
-                .outputFluids(GTMaterials.Butane.getFluid(1000))
-                .outputFluids(Propadiene.getFluid(1000))
-                .EUt(480)
-                .duration(240)
-                .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "gold_cyanide")
-                .inputItems(TagPrefix.dust, GTMaterials.Sodium)
-                .inputFluids(GoldCyanide, 1000)
-                .outputItems(TagPrefix.dust, GTMaterials.Gold)
-                .outputFluids(SodiumCyanide.getFluid(1000))
-                .EUt(1920)
-                .duration(140)
-                .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "gold_depleted_molybdenite_dust")
-                .inputItems(TagPrefix.dust, GTMaterials.Molybdenite, 3)
-                .inputFluids(SodiumCyanide, 1000)
-                .outputItems(TagPrefix.dust, GoldDepletedMolybdenite, 3)
-                .outputFluids(GoldCyanide.getFluid(1000))
-                .EUt(7680)
-                .duration(100)
-                .save(book.output());
         book.recipe(CHEMICAL_RECIPES, "bismuth_tellurite_dust")
                 .inputItems(TagPrefix.dust, GTMaterials.Bismuth, 2)
                 .inputItems(TagPrefix.dust, GTMaterials.Tellurium, 3)
@@ -117,14 +93,6 @@ public final class ChemicalReactions {
                 .EUt(30)
                 .duration(160)
                 .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "pyromellitic_dianhydride_dust")
-                .inputItems(TagPrefix.dust, Durene, 24)
-                .inputFluids(GTMaterials.Oxygen, 12000)
-                .outputItems(TagPrefix.dust, PyromelliticDianhydride, 18)
-                .outputFluids(GTMaterials.Water.getFluid(6000))
-                .EUt(120)
-                .duration(150)
-                .save(book.output());
         book.recipe(CHEMICAL_RECIPES, "uranium_sulfate_waste_solution")
                 .inputItems(TagPrefix.dustImpure, GTMaterials.Uraninite)
                 .inputFluids(GTMaterials.SulfuricAcid, 1000)
@@ -168,15 +136,6 @@ public final class ChemicalReactions {
                 .outputItems(TagPrefix.dust, DibismuthHydroborate, 4)
                 .EUt(90)
                 .duration(590)
-                .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "sodium_cyanide")
-                .inputItems(TagPrefix.dust, GTMaterials.Sodium, 2)
-                .inputFluids(GTMaterials.HydrogenCyanide, 2000)
-                .inputFluids(GTMaterials.Oxygen, 1000)
-                .outputFluids(SodiumCyanide.getFluid(2000))
-                .outputFluids(GTMaterials.Water.getFluid(1000))
-                .EUt(1920)
-                .duration(12)
                 .save(book.output());
         book.recipe(CHEMICAL_RECIPES, "californium_cyclopentadienide")
                 .inputItems(TagPrefix.dust, CaliforniumTrichloride, 4)
@@ -235,23 +194,6 @@ public final class ChemicalReactions {
                 .EUt(480)
                 .duration(260)
                 .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "potassium_hydroxylaminedisulfonate_dust")
-                .inputItems(TagPrefix.dust, PotassiumBisulfite, 12)
-                .inputFluids(NitrousAcid, 1000)
-                .outputItems(TagPrefix.dust, PotassiumHydroxylaminedisulfonate, 13)
-                .outputFluids(GTMaterials.Water.getFluid(1000))
-                .EUt(1920)
-                .duration(200)
-                .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "hydroxylammonium_sulfate_dust")
-                .inputItems(TagPrefix.dust, PotassiumHydroxylaminedisulfonate, 26)
-                .inputFluids(GTMaterials.Water, 4000)
-                .outputItems(TagPrefix.dust, HydroxylammoniumSulfate, 17)
-                .outputItems(TagPrefix.dust, GTMaterials.PotassiumSulfate, 14)
-                .outputFluids(GTMaterials.SulfuricAcid.getFluid(1000))
-                .EUt(1920)
-                .duration(200)
-                .save(book.output());
         book.recipe(CHEMICAL_RECIPES, "fuming_nitric_acid")
                 .inputFluids(GTMaterials.NitrogenDioxide, 1000)
                 .inputFluids(GTMaterials.NitricAcid, 1000)
@@ -268,14 +210,6 @@ public final class ChemicalReactions {
                 .EUt(1920)
                 .duration(300)
                 .cleanroom(CleanroomType.CLEANROOM)
-                .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "dimethylnaphthalene")
-                .inputFluids(GTMaterials.Methanol, 2000)
-                .inputFluids(GTMaterials.Naphthalene, 1000)
-                .outputFluids(Dimethylnaphthalene.getFluid(1000))
-                .outputFluids(GTMaterials.Water.getFluid(2000))
-                .EUt(120)
-                .duration(200)
                 .save(book.output());
         book.recipe(CHEMICAL_RECIPES, "boron_francium_carbide_dust")
                 .inputItems(TagPrefix.dust, FranciumCarbide, 8)
@@ -301,13 +235,6 @@ public final class ChemicalReactions {
                 .EUt(30)
                 .duration(120)
                 .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "molybdenum_concentrate_dust")
-                .inputItems(TagPrefix.dust, GoldDepletedMolybdenite, 3)
-                .inputFluids(GTMaterials.Iron3Chloride, 250)
-                .outputItems(TagPrefix.dust, MolybdenumConcentrate, 4)
-                .EUt(1920)
-                .duration(10)
-                .save(book.output());
         book.recipe(CHEMICAL_RECIPES, "lithium_cyclopentadienide")
                 .inputFluids(ButylLithium, 1000)
                 .inputFluids(Dimethoxyethane, 500)
@@ -316,21 +243,6 @@ public final class ChemicalReactions {
                 .outputFluids(GTMaterials.Butane.getFluid(1000))
                 .EUt(10000)
                 .duration(460)
-                .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "durene_dust")
-                .inputFluids(GTMaterials.Chloromethane, 2000)
-                .inputFluids(GTMaterials.Dimethylbenzene, 1000)
-                .outputItems(TagPrefix.dust, Durene, 24)
-                .outputFluids(GTMaterials.HydrochloricAcid.getFluid(2000))
-                .EUt(120)
-                .duration(150)
-                .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "sodium_thiocyanate")
-                .inputItems(TagPrefix.dust, GTMaterials.Sulfur)
-                .inputFluids(SodiumCyanide, 1000)
-                .outputFluids(SodiumThiocyanate.getFluid(1000))
-                .EUt(120)
-                .duration(100)
                 .save(book.output());
         book.recipe(CHEMICAL_RECIPES, "krypton_difluoride")
                 .notConsumable(GTItems.BLACKLIGHT.asItem())
@@ -348,13 +260,6 @@ public final class ChemicalReactions {
                 .outputFluids(GTMaterials.Hydrogen.getFluid(1000))
                 .EUt(120)
                 .duration(110)
-                .save(book.output());
-        book.recipe(CHEMICAL_RECIPES, "cyclooctadiene")
-                .inputItems(ChemicalForms.CATALYST, GTMaterials.Nickel)
-                .inputFluids(GTMaterials.Butadiene, 2000)
-                .outputFluids(Cyclooctadiene.getFluid(1000))
-                .EUt(30720)
-                .duration(200)
                 .save(book.output());
         book.recipe(CHEMICAL_RECIPES, "hexabenzylhexaazaisowurtzitane_dust")
                 .inputItems(TagPrefix.dust, Acetonitrile, 6)
@@ -1039,15 +944,6 @@ public final class ChemicalReactions {
                 .EUt(31457280)
                 .duration(100)
                 .cleanroom(CleanroomType.CLEANROOM)
-                .save(book.output());
-        book.recipe(LARGE_CHEMICAL_RECIPES, "cyclopentadienyl_titanium_trichloride_dust")
-                .inputFluids(GTMaterials.TitaniumTetrachloride, 1000)
-                .inputFluids(Propadiene, 2000)
-                .inputFluids(Acetylene, 2000)
-                .outputItems(TagPrefix.dust, CyclopentadienylTitaniumTrichloride, 23)
-                .outputFluids(GTMaterials.HydrochloricAcid.getFluid(2000))
-                .EUt(7680)
-                .duration(780)
                 .save(book.output());
         book.recipe(LARGE_CHEMICAL_RECIPES, "photopolymer")
                 .inputItems(TagPrefix.dust, CyclopentadienylTitaniumTrichloride, 69)
