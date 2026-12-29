@@ -50,9 +50,18 @@ class FactoryChoicesTest {
             assertEquals(6000, first.startup.get(gas));
             assertEquals(1600, first.ticks);
             assertEquals(148800, first.eu);
+            // A second monomer batch supplies the remaining resin for twelve 144 mB ingots.
+            int charges = oxygen ? 8 : 12;
+            first.run(2, REACTOR, "chloroform").run(1, REACTOR, "tetrafluoroethylene_from_chloroform")
+                    .run(charges - 6, REACTOR, path);
+            assertEquals(12 * 144, first.net.get(resin));
+            assertEquals(oxygen ? 848 : 272, first.net.get(TETRAFLUOROETHYLENE));
+            assertEquals(1000 * charges, first.startup.get(gas));
+            assertEquals(oxygen ? 2560 : 3200, first.ticks);
+            assertEquals(oxygen ? 278400 : 297600, first.eu);
             // Carry the remainder into the next charge. 18 buckets feed exactly 125 charges.
-            first.run(34, REACTOR, "chloroform").run(17, REACTOR, "tetrafluoroethylene_from_chloroform")
-                    .run(119, REACTOR, path);
+            first.run(32, REACTOR, "chloroform").run(16, REACTOR, "tetrafluoroethylene_from_chloroform")
+                    .run(125 - charges, REACTOR, path);
             assertFalse(first.net.containsKey(TETRAFLUOROETHYLENE));
             assertFalse(first.startup.containsKey(TETRAFLUOROETHYLENE));
             assertFalse(first.startup.containsKey(CHLOROFORM));
