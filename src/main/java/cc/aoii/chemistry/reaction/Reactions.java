@@ -98,6 +98,10 @@ public final class Reactions {
         CyanideReactions.register(catalog);
         HydroxylamineSalts.register(catalog);
         AromaticFeedstocks.register(catalog);
+        MetalFeedstocks.register(catalog);
+        OxidationReactions.register(catalog);
+        OrganicCondensations.register(catalog);
+        TetraceneReactions.register(catalog);
         ReactorFeeds.register(catalog);
         Chlorosilanes.register(catalog);
         AromaticReactions.register(catalog);
