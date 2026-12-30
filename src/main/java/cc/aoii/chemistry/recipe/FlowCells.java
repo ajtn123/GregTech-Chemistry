@@ -14,6 +14,9 @@ import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import static cc.aoii.chemistry.reaction.SpecialReaction.Process.FLOW_CHARGE;
+import static cc.aoii.chemistry.reaction.SpecialReaction.Process.FLOW_DISCHARGE;
+import static cc.aoii.chemistry.recipe.SpecialRecipe.special;
 import static cc.aoii.chemistry.material.Electrolytes.*;
 import static com.gregtechceu.gtceu.api.GTValues.*;
 
@@ -39,18 +42,18 @@ public final class FlowCells {
         densities.forEach((fluid, density) -> {
             if (density <= 0) throw new IllegalArgumentException("Invalid energy density for " + fluid.getId());
             String id = fluid.getId().getPath();
-            book.recipe(absorb, id + "_charge")
-                    .addData(HalfReaction.KEY, HalfReaction.encode(ElectrolyteType.WATER, false,
+            special(FLOW_CHARGE, absorb, id + "_charge", 20, 1)
+                    .parameter(HalfReaction.KEY, HalfReaction.encode(ElectrolyteType.WATER, false,
                             new IonAmount(Ions.HYDROXIDE, 1)))
-                    .inputFluids(fluid.getFluid(ChemicalPhases.ENERGY_RELEASE, 1))
-                    .outputFluids(fluid.getFluid(ChemicalPhases.ENERGY_STORAGE, 1))
-                    .addData(energyKey, density)
-                    .EUt(1).duration(20).save(book.output());
-            book.recipe(release, id + "_release")
-                    .addData(GTRecipe.WAIT_FOR_OUTPUTS, true)
-                    .inputFluids(fluid.getFluid(ChemicalPhases.ENERGY_STORAGE, 200))
-                    .outputFluids(fluid.getFluid(ChemicalPhases.ENERGY_RELEASE, 190))
-                    .EUt(-density).duration(200).save(book.output());
+                    .feed(fluid.getFluid(ChemicalPhases.ENERGY_RELEASE, 1))
+                    .yieldFluid(fluid.getFluid(ChemicalPhases.ENERGY_STORAGE, 1))
+                    .parameter(energyKey, density.longValue())
+                    .register(book);
+            special(FLOW_DISCHARGE, release, id + "_release", 200, -density)
+                    .parameter(GTRecipe.WAIT_FOR_OUTPUTS, true)
+                    .feed(fluid.getFluid(ChemicalPhases.ENERGY_STORAGE, 200))
+                    .yieldFluid(fluid.getFluid(ChemicalPhases.ENERGY_RELEASE, 190))
+                    .register(book);
         });
     }
 

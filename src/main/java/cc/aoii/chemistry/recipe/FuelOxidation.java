@@ -8,7 +8,6 @@ import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
-import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -25,6 +24,8 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.function.Consumer;
 
+import static cc.aoii.chemistry.reaction.SpecialReaction.Process.FUEL_OXIDATION;
+import static cc.aoii.chemistry.recipe.SpecialRecipe.special;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.COMBUSTION_GENERATOR_FUELS;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.GAS_TURBINE_FUELS;
@@ -89,22 +90,22 @@ public final class FuelOxidation {
         var half = HalfReaction.builder(ElectrolyteType.WATER).fuel(true)
                 .ions(new IonAmount(Ions.PROTON, fuel.protons()));
         if (fuel.chlorine() > 0) half.ions(new IonAmount(Ions.CHLORIDE, fuel.chlorine()));
-        GTRecipeBuilder recipe = book.recipe(type, fuel.fluidId().replace(':', '_'))
-                .addData(HalfReaction.KEY, HalfReaction.encode(half.build()))
-                .inputFluids(new FluidStack(fluid, Math.toIntExact(fuel.amount())))
-                .addData(energyKey, energy).EUt(1).duration(20);
+        var recipe = special(FUEL_OXIDATION, type, fuel.fluidId().replace(':', '_'), 20, 1)
+                .parameter(HalfReaction.KEY, HalfReaction.encode(half.build()))
+                .feed(new FluidStack(fluid, Math.toIntExact(fuel.amount())))
+                .parameter(energyKey, energy);
         long water = fuel.water();
-        if (water > 0) recipe.inputFluids(Water.getFluid(Math.toIntExact(water * 100)));
-        if (water < 0) recipe.outputFluids(Water.getFluid(Math.toIntExact(-water * 100)));
-        if (fuel.carbon() > 0) recipe.outputFluids(CarbonDioxide.getFluid(Math.toIntExact(fuel.carbon() * 100)));
-        if (fuel.sulfur() > 0) recipe.outputFluids(SulfurDioxide.getFluid(Math.toIntExact(fuel.sulfur() * 100)));
-        if (fuel.nitrogen() > 0) recipe.outputFluids(Nitrogen.getFluid(Math.toIntExact(fuel.nitrogen() * 50)));
-        if (fuel.helium() > 0) recipe.outputFluids(Helium.getFluid(Math.toIntExact(fuel.helium() * 100)));
+        if (water > 0) recipe.feed(Water.getFluid(Math.toIntExact(water * 100)));
+        if (water < 0) recipe.yieldFluid(Water.getFluid(Math.toIntExact(-water * 100)));
+        if (fuel.carbon() > 0) recipe.yieldFluid(CarbonDioxide.getFluid(Math.toIntExact(fuel.carbon() * 100)));
+        if (fuel.sulfur() > 0) recipe.yieldFluid(SulfurDioxide.getFluid(Math.toIntExact(fuel.sulfur() * 100)));
+        if (fuel.nitrogen() > 0) recipe.yieldFluid(Nitrogen.getFluid(Math.toIntExact(fuel.nitrogen() * 50)));
+        if (fuel.helium() > 0) recipe.yieldFluid(Helium.getFluid(Math.toIntExact(fuel.helium() * 100)));
         switch (fuel.fluidId()) {
-            case "gtceu:coal_gas" -> recipe.outputFluids(Creosote.getFluid(Math.toIntExact(fuel.amount() / 25)));
+            case "gtceu:coal_gas" -> recipe.yieldFluid(Creosote.getFluid(Math.toIntExact(fuel.amount() / 25)));
             case "gregtech_chemistry:explosivehydrazine" ->
-                    recipe.outputItems(TagPrefix.dustTiny, Saltpeter, Math.toIntExact(fuel.amount() * 2 / 1000));
+                    recipe.yieldItem(TagPrefix.dustTiny, Saltpeter, Math.toIntExact(fuel.amount() * 2 / 1000));
         }
-        recipe.save(book.output());
+        recipe.register(book);
     }
 }

@@ -2,25 +2,20 @@
 // Adapted for GT8 from GTOCore 4c4e354d (GregTech Odyssey contributors). See NOTICE.md.
 package cc.aoii.chemistry.recipe;
 
-import com.gregtechceu.gtceu.common.data.GTMaterials;
+import static cc.aoii.chemistry.reaction.SpecialReaction.Process.EVAPORATION;
+import static cc.aoii.chemistry.recipe.SpecialRecipe.special;
+import static com.gregtechceu.gtceu.common.data.GTMaterials.SaltWater;
+import static com.gregtechceu.gtceu.common.data.GTMaterials.Water;
 
-import static com.gregtechceu.gtceu.api.GTValues.*;
-import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
-import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
-import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
-
+/** A historical salt-water yield from the whole evaporator charge, with no separately recoverable vapor. */
 public final class Evaporation {
     private Evaporation() {}
 
     public static void register(RecipeBook book) {
-        var EVAPORATION_RECIPES = book.machine(ChemicalProcess.EVAPORATION);
-        if (EVAPORATION_RECIPES != null) {
-            book.recipe(EVAPORATION_RECIPES, "salt_water")
-                    .inputFluids(GTMaterials.Water, 50000)
-                    .outputFluids(GTMaterials.SaltWater.getFluid(1000))
-                    .EUt(30)
-                    .duration(600)
-                    .save(book.output());
-        }
+        var plant = book.machine(ChemicalProcess.EVAPORATION);
+        if (plant != null) special(EVAPORATION, plant, "salt_water", 600, 30)
+                .feedFluid(Water, 50000)
+                .yieldFluid(SaltWater.getFluid(1000))
+                .register(book);
     }
 }

@@ -8,6 +8,9 @@ import cc.aoii.chemistry.reaction.HeatRecovery;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.recipe.gui.RecipeUIModifier;
 
+import static cc.aoii.chemistry.reaction.SpecialReaction.Process.HEAT_TRANSFER;
+import static cc.aoii.chemistry.recipe.SpecialRecipe.special;
+
 public final class HeatExchange {
     public static final String PROGRAM = "chemistry_heat_exchange";
 
@@ -17,11 +20,10 @@ public final class HeatExchange {
         var type = book.machine(ChemicalProcess.HEAT_EXCHANGER);
         if (type == null) return;
         for (var cycle : book.catalog().exchanges()) {
-            var recipe = book.recipe(type, cycle.path()).duration(HeatRecovery.CYCLE_TICKS)
-                    .addData("eu", HeatRecovery.HEAT).addData(PROGRAM, cycle.path());
-            ReactionRecipes.inputs(recipe, cycle.inputs());
-            ReactionRecipes.outputs(recipe, cycle.preview());
-            recipe.save(book.output());
+            special(HEAT_TRANSFER, type, cycle.path(), HeatRecovery.CYCLE_TICKS, 0)
+                    .feeds(cycle.inputs()).products(cycle.preview())
+                    .parameter("eu", HeatRecovery.HEAT).parameter(PROGRAM, cycle.path())
+                    .register(book);
         }
     }
 

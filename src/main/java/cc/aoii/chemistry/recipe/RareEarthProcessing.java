@@ -6,7 +6,10 @@ import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
 import cc.aoii.chemistry.reaction.ResinColumn;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.TagPrefixEntry;
-import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
+import java.util.Map;
+
+import static cc.aoii.chemistry.reaction.SpecialReaction.Process.RESIN_ENGRAVING;
+import static cc.aoii.chemistry.recipe.SpecialRecipe.special;
 
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
@@ -21,24 +24,21 @@ public final class RareEarthProcessing {
 
     private static void engraving(RecipeBook book, Inputs inputs) {
         for (var column : book.catalog().resins()) {
-            String path = column.engravingPath();
             if (inputs == null) {
-                engrave(book.recipe(LARGE_CHEMICAL_RECIPES, path).inputItems(dust, Carbon), column)
-                        .save(book.output());
+                engraving(LARGE_CHEMICAL_RECIPES, dust, column).register(book);
             } else {
-                engrave(book.recipe(LASER_ENGRAVER_RECIPES, path).inputItems(inputs.nanites(), Carbon), column)
-                        .addData("special", true).save(book.output());
-                engrave(book.recipe(inputs.engravingArray(), path).inputItems(inputs.nanites(), Carbon), column)
-                        .save(book.output());
+                engraving(LASER_ENGRAVER_RECIPES, inputs.nanites(), column).parameter("special", true).register(book);
+                engraving(inputs.engravingArray(), inputs.nanites(), column).register(book);
             }
         }
     }
 
-    private static GTRecipeBuilder engrave(GTRecipeBuilder recipe, ResinColumn column) {
-        recipe.notConsumable(lens, NetherStar, 1);
-        ReactionRecipes.inputs(recipe, column.engravingFeeds());
-        ReactionRecipes.outputs(recipe, java.util.Map.of(column.fresh(), 1000));
-        return recipe.duration(ResinColumn.ENGRAVING.ticks()).EUt(ResinColumn.ENGRAVING.euPerTick());
+    private static SpecialRecipe engraving(GTRecipeTypeEntry type, TagPrefixEntry carrier, ResinColumn column) {
+        return special(RESIN_ENGRAVING, type, column.engravingPath(),
+                        ResinColumn.ENGRAVING.ticks(), ResinColumn.ENGRAVING.euPerTick())
+                .feed(carrier, Carbon).using(lens, NetherStar)
+                .feeds(column.engravingFeeds())
+                .products(Map.of(column.fresh(), 1000));
     }
 
     public interface Inputs {
