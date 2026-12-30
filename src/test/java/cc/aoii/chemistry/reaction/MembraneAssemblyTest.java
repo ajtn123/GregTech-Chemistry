@@ -14,8 +14,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class MembraneAssemblyTest {
     @Test
     void everyGradeHasOneConsumedCatalystAndOneMatchingMembrane() {
-        var shared = Reactions.standalone().group(MEMBRANE_ASSEMBLY);
-        var pack = PackFixture.CATALOG.group(MEMBRANE_ASSEMBLY);
+        var shared = Reactions.standalone().group(MEMBRANE_ASSEMBLY).stream()
+                .filter(p -> p.reaction().startsWith("membrane/assembly/")).toList();
+        var pack = PackFixture.CATALOG.group(MEMBRANE_ASSEMBLY).stream()
+                .filter(p -> p.reaction().startsWith("membrane/assembly/")).toList();
         assertEquals(8, shared.size());
         assertEquals(20, pack.size());
         assertTrue(pack.containsAll(shared));

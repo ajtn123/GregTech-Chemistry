@@ -260,6 +260,8 @@ public final class ReactionRecipes {
             case NUGGET -> TagPrefix.nugget;
             case HOT_INGOT -> TagPrefix.ingotHot;
             case PLATE -> TagPrefix.plate;
+            case DENSE_PLATE -> TagPrefix.plateDense;
+            case BOLT -> TagPrefix.bolt;
             case FOIL -> TagPrefix.foil;
             case FLAKE, MILLED, CRYSTAL_SEED, ARTIFICIAL_GEM ->
                     throw new IllegalStateException("The pack must supply its prefix for " + form);

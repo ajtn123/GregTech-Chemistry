@@ -90,6 +90,7 @@ public final class Reactions {
         ResinFeedstocks.register(catalog);
         PolymerReactions.register(catalog);
         MembraneFeedstocks.register(catalog);
+        CatalystAssembly.register(catalog);
         MembraneAssembly.register(catalog);
         MembranePolymers.register(catalog);
         OrganicReactions.register(catalog);

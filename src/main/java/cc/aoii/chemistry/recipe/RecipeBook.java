@@ -4,7 +4,6 @@ package cc.aoii.chemistry.recipe;
 import cc.aoii.chemistry.reaction.ReactionCatalog;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Conditions;
 import cc.aoii.chemistry.reaction.ReactionCatalog.Route;
-import cc.aoii.chemistry.reaction.Reactions;
 import cc.aoii.chemistry.reaction.Species;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.TagPrefixEntry;
@@ -29,7 +28,7 @@ public record RecipeBook(RecipeOutput output, String namespace, Function<Chemica
     public RecipeBook(RecipeOutput output, String namespace, Function<ChemicalProcess, GTRecipeTypeEntry> machines) {
         this(output, namespace, machines, (machine, id, recipe, conditions) -> {
             if (conditions.zeroGravity()) throw new IllegalStateException("Missing gravity integration for " + id);
-        }, Reactions.standalone(), ReactionRecipes::itemPrefix);
+        }, InstalledCatalysts.standalone(), ReactionRecipes::itemPrefix);
     }
 
     public GTRecipeTypeEntry machine(ChemicalProcess machine) {

@@ -457,7 +457,7 @@ public final class ReactionCatalog {
         public Builder() {}
 
         /** Share the immutable batches and rebuild the indexes with the supplied workpieces. */
-        Builder(ReactionCatalog common) {
+        public Builder(ReactionCatalog common) {
             for (var plan : common.plans) {
                 definitions.computeIfAbsent(plan.reaction, ignored -> new ArrayList<>()).add(plan);
             }
@@ -558,6 +558,7 @@ public final class ReactionCatalog {
         }
     }
 
+    private final Map<Binding, Species> bindings;
     private final Map<Binding, List<Plan>> byInput = new HashMap<>();
     private final List<Plan> plans;
     private final List<ElectrodeProgram> electrodes;
@@ -572,7 +573,7 @@ public final class ReactionCatalog {
         resins = List.copyOf(columns);
         electrodes = List.copyOf(electrodeDefinitions.values());
         byElectrode = Map.copyOf(electrodeDefinitions);
-        Map<Binding, Species> species = new HashMap<>();
+        var species = new HashMap<Binding, Species>();
         for (var plan : plans) {
             var route = plan.route;
             byGroup.computeIfAbsent(route.group, ignored -> new ArrayList<>()).add(plan);
@@ -592,6 +593,7 @@ public final class ReactionCatalog {
         }
         for (var column : resins) checkBindings(species, List.of(column.engravingFeeds()));
         for (var cycle : exchanges) checkBindings(species, List.of(cycle.inputs(), cycle.preview()));
+        bindings = Map.copyOf(species);
         validateCells();
         routes.forEach((machine, entries) -> byEquipment.put(machine, List.copyOf(entries.values())));
         validateDistilleries();
@@ -688,6 +690,12 @@ public final class ReactionCatalog {
 
     public ElectrodeProgram electrode(String path) {
         return Objects.requireNonNull(byElectrode.get(path), "Unknown electrode " + path);
+    }
+
+    /** Keep the installed assay for a measured workpiece, using an open grade only for a new binding. */
+    public Species grade(String id, Species.Form form) {
+        var known = bindings.get(new Binding(id, form));
+        return known != null ? known : Species.stream(id, form);
     }
 
     public List<Plan> plans() {
