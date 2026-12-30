@@ -1090,6 +1090,7 @@ affects the next charge.
 | Leaching, reagents and selective extraction | [RareEarthLeaching](src/main/java/cc/aoii/chemistry/reaction/RareEarthLeaching.java), [RareEarthReagents](src/main/java/cc/aoii/chemistry/reaction/RareEarthReagents.java) and [ResinColumn](src/main/java/cc/aoii/chemistry/reaction/ResinColumn.java) |
 | Electrolyzer routes and custom feeds | [ElectrolysisReactions](src/main/java/cc/aoii/chemistry/reaction/ElectrolysisReactions.java) |
 | Electrode templates, membrane rules and workpieces | [ElectrodeReactions](src/main/java/cc/aoii/chemistry/reaction/ElectrodeReactions.java), [IonTransfer](src/main/java/cc/aoii/chemistry/electrochemistry/IonTransfer.java) and [Electroplating](src/main/java/cc/aoii/chemistry/recipe/Electroplating.java) |
+| Special workpieces, controller cycles and separate chance rolls | [SpecialReaction](src/main/java/cc/aoii/chemistry/reaction/SpecialReaction.java) and [SpecialRecipe](src/main/java/cc/aoii/chemistry/recipe/SpecialRecipe.java) |
 | GT recipe output for the catalog | [ReactionRecipes](src/main/java/cc/aoii/chemistry/recipe/ReactionRecipes.java) |
 | Compact equipment, controls and batch admission | [ProcessMachines](src/main/java/cc/aoii/chemistry/machine/ProcessMachines.java), [VesselPanel](src/main/java/cc/aoii/chemistry/machine/VesselPanel.java) and [VesselMachine](src/main/java/cc/aoii/chemistry/machine/VesselMachine.java) |
 | Slurry materials and formulas | [ProcessSlurries](src/main/java/cc/aoii/chemistry/material/ProcessSlurries.java) |
@@ -1142,15 +1143,21 @@ The generator pass supplies current fuel values for oxidation recipes on each re
    the converter's ownership list when replacing a Core builder. The `chemistry_reactions`
    GameTest checks the resulting recipe map, the carbonate cycle and the salt recovery line.
 
-The named pack catalog covers 1,527 transformations on 1,574 routes before native GT8 copies.
-These include 670 equation routes, 354 formulations, 545 recoveries and five isotope selections.
-The [recipe book](src/main/java/cc/aoii/chemistry/recipe/RecipeBook.java) selects the standalone
-catalog by default. Both installations share 1,338 routes. Standalone adds four alternatives
-and uses Neutronium for the neutronate powder and reinforced foil, for 1,344 routes in total.
-Core supplies 204 material and item keys through `Reactions.withPackMaterials` and adds 236
-routes, including its two versions of these jobs. They use Amprosium in both the native and
-industrial passes. The same metal feeds cosmic dust dispersal, nanotubes, Neutronium boules
+### Named routes and installed grades
+
+The common catalog contains 1,460 routes. Standalone selects six more, including the
+Neutronium powder and foil programs. The 29 standalone catalyst grades bring this to
+1,495 named routes. Core supplies 224 material and item keys through
+`Reactions.withPackMaterials`. With both optional items and Core's flotation treatments,
+the pack has 1,725 named routes before loading catalysts. Core uses Amprosium for the
+powder and foil. The same metal feeds cosmic dust dispersal, nanotubes, Neutronium boules
 and uranium activation. Using the later metal here would lock the first high-temperature coils.
+
+[InstalledCatalysts](src/main/java/cc/aoii/chemistry/recipe/InstalledCatalysts.java) adds
+one formulation for each eligible dust and catalyst pair. Mass sets the duration. In the
+tested pack, 39 pairs bring the total to 1,764 routes for 1,717 transformations. These are
+743 equations, 468 formulations, 548 recoveries and five isotope selections. GT8 also
+makes 480 large reactor copies and 265 separate distillery cuts.
 If either optional item is absent, omit the Soul Crystal formulation. The shared entries, including
 sand, bone meal and sphalerite, retain the same quantities in both catalogs. The 17 resin
 carriers have separate engraving recipes for each installation. Another 21 electrode templates
@@ -1180,10 +1187,34 @@ solvent. Both installations prime the peroxide bath in the Arc Furnace. Each cok
 400 mB oxygen yields 100 mB anthracene in 400 ticks at 120 EU/t. Ten charges fill the
 1,000 mB bath. The oxidation step keeps it and returns the quinone to hydrogenation.
 
-The base loaders retain 22 named builders plus dynamic recipes and crafts. The industrial
-book retains 117 fixed reactor jobs, 24 membrane jobs, eight water previews and one
-evaporation job. A fixed job can require a special item, a pack gate or a yield with no
-validated formula. Keep those details when moving the job into the catalog.
+### Declaring a special reaction
+
+Use a special reaction for a workpiece, a tagged feed, a series of chance rolls or a
+controller program that cannot be described by a chemical equation or a measured family.
+Declare the process, machine, ID, ticks and EU/t with the actual charges. For example,
+the sapling recipe accepts every member of the sapling tag.
+
+```java
+special(BREWING, BREWING_RECIPES, "biomass_from_sapling", 800, 3)
+        .feed(ItemTags.SAPLINGS)
+        .feed(Water.getFluid(100))
+        .yieldFluid(Biomass.getFluid(100))
+        .register(provider);
+```
+
+Use `register(book)` in industrial groups so the installation supplies its namespace
+and machine requirements. Use `using` for a retained tool or fluid. A selector occupies
+a real input slot. Keep each `recover` or `consumeChance` roll separate, with its chance
+in parts per 10,000. A tagged ingredient, a workpiece with data components and an
+ordinary material grade retain their own matching rules.
+
+The compiler checks ports against the installed machine before writing the GT recipe.
+A special reaction has the key `special/<machine>/<path>`, a forward direction and
+a `chemistry_special` process. It never generates a reverse route. Only a powered
+specimen extractor can use a reusable sample as its entire feed. Electrode and fuel
+programs must declare their ion transfer. For those programs the opposite electrode
+can supply the only material product. Charging stores the declared energy per mB.
+Discharging 200 mB returns 190 mB and waits for output space.
 
 ## Optional integrations
 
