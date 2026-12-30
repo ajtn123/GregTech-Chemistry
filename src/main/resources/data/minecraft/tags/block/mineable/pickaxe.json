@@ -19,8 +19,12 @@
       "required": false
     },
     {
-      "id": "gregtech_chemistry:catalyst_hatch",
+      "id": "gregtech_chemistry:electrochemical_cell",
       "required": false
-    }
+    },
+    "gregtech_chemistry:catalyst_hatch",
+    "gregtech_chemistry:advanced_catalyst_hatch",
+    "gregtech_chemistry:semipermeable_membrane_hatch",
+    "gregtech_chemistry:advanced_semipermeable_membrane_hatch"
   ]
 }

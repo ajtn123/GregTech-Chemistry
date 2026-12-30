@@ -1004,6 +1004,7 @@
   "material.gregtech_chemistry.zirconium_oxide": "Zirconium Oxide",
   "material.gregtech_chemistry.znfealcl": "Znfealcl",
   "material.gregtech_chemistry.zylon": "Zylon",
+  "pack.gregtech_chemistry.standalone": "GregTech Chemistry standalone controllers",
   "recipe_type.gregtech_chemistry.arc_generator": "Arc Generator",
   "recipe_type.gregtech_chemistry.biochemical_extraction": "Biochemical Extraction",
   "recipe_type.gregtech_chemistry.biochemical_reaction": "Biochemical Reaction",

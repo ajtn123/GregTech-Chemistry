@@ -1004,6 +1004,7 @@
   "material.gregtech_chemistry.zirconium_oxide": "二氧化锆",
   "material.gregtech_chemistry.znfealcl": "锌-铁-铝-氯混合",
   "material.gregtech_chemistry.zylon": "柴隆纤维",
+  "pack.gregtech_chemistry.standalone": "格雷科技化工独立版控制器",
   "recipe_type.gregtech_chemistry.arc_generator": "电弧发生器",
   "recipe_type.gregtech_chemistry.biochemical_extraction": "生化提取",
   "recipe_type.gregtech_chemistry.biochemical_reaction": "生化反应",

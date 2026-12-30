@@ -11,11 +11,16 @@ import cc.aoii.chemistry.material.ChemicalExtensions;
 import cc.aoii.chemistry.material.ChemicalMaterials;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackSource;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
 
 @Mod(Chemistry.ID)
 public final class Chemistry {
@@ -27,6 +32,10 @@ public final class Chemistry {
         boolean standalone = !ModList.get().isLoaded("gtoceum_core");
         ChemicalEquipment.register(standalone);
         if (standalone) {
+            // GT8 resolves every machine model against the registry, even for blocks absent from the world.
+            bus.addListener((AddPackFindersEvent event) -> event.addPackFinders(id("standalone"),
+                    PackType.CLIENT_RESOURCES, Component.translatable("pack.gregtech_chemistry.standalone"),
+                    PackSource.BUILT_IN, true, Pack.Position.BOTTOM));
             // Core supplies the wet Sifter inlet and combines the lining hint with the plant guide.
             bus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> {
                 GTRecipeTypes.SIFTER_RECIPES.get().maxInputs.mergeInt(FluidRecipeCapability.CAP, 1, Math::max);
