@@ -31,6 +31,7 @@ public final class ChemicalEquipment {
                 .icon(() -> Component.CATALYST_BASE.entry.asStack())
                 .displayItems(new GTCreativeModeTabs.RegistrateDisplayItemsGenerator("equipment", OWNER)))
                 .register();
+        // Keep this tab selected. GT8 creates the hatch and controller items later, in the machine registry event.
         OWNER.creativeModeTab(tab);
         Casing.values();
         Glass.values();
@@ -38,7 +39,6 @@ public final class ChemicalEquipment {
         ChemicalHatches.register();
         ProcessMachines.register();
         if (standalone) StandaloneProcessing.register();
-        OWNER.resetCreativeModeTab();
     }
 
     public enum Casing {
