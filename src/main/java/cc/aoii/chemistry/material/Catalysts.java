@@ -36,7 +36,7 @@ public final class Catalysts {
     public static final MaterialRegistryEntry RhodiumTriphenylphosphineChloride = OWNER.material("rhodium_triphenylphosphine_chloride", b -> b
             .dust()
             .color(0x776715)
-            .components(Rhodium, 1, Chlorine, 1, Carbon, 18, Hydrogen, 15, Phosphorus, 1)
+            .components(Rhodium, 1, Chlorine, 1, Carbon, 54, Hydrogen, 45, Phosphorus, 3)
             .flags(DISABLE_DECOMPOSITION, GENERATE_CATALYST)
             .iconSet(DULL));
 

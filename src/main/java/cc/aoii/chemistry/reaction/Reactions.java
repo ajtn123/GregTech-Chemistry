@@ -57,6 +57,8 @@ public final class Reactions {
         IndustrialCentrifuges.pack(catalog, keys);
         new Fractionation(catalog).pack(keys);
         Leaching.pack(catalog, keys);
+        ReactorFinishing.pack(catalog, keys);
+        ReactorFormulations.pack(catalog, keys);
         RefineryFinishing.pack(catalog, keys);
         return catalog.build();
     }
@@ -86,6 +88,8 @@ public final class Reactions {
         PlatinumReactions.register(catalog);
         NaquadahReactions.register(catalog);
         PetroleumReactions.register(catalog);
+        ReactorFinishing.register(catalog);
+        ReactorFormulations.register(catalog);
         RefineryFinishing.register(catalog);
         ResinFeedstocks.register(catalog);
         PolymerReactions.register(catalog);

@@ -264,7 +264,7 @@ public final class ReactionRecipes {
             case DENSE_PLATE -> TagPrefix.plateDense;
             case BOLT -> TagPrefix.bolt;
             case FOIL -> TagPrefix.foil;
-            case FLAKE, MILLED, CRYSTAL_SEED, ARTIFICIAL_GEM ->
+            case FLAKE, MILLED, CRYSTAL_SEED, ARTIFICIAL_GEM, NANO, NANITES, PARTICLE_SOURCE ->
                     throw new IllegalStateException("The pack must supply its prefix for " + form);
             case LIQUID, GAS, PLASMA, DISCHARGED, ITEM ->
                     throw new IllegalArgumentException("Expected a material prefix, got " + form);

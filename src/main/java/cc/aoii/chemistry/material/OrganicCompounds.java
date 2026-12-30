@@ -798,7 +798,7 @@ public final class OrganicCompounds {
     public static final MaterialRegistryEntry PNitroaniline = OWNER.material("p_nitroaniline", b -> b
             .fluid()
             .color(0xcc9037)
-            .components(Carbon, 6, Hydrogen, 8, Nitrogen, 2)
+            .components(Carbon, 6, Hydrogen, 6, Nitrogen, 2, Oxygen, 2)
             .flags(DISABLE_DECOMPOSITION)
             .iconSet(DULL));
 
@@ -819,7 +819,7 @@ public final class OrganicCompounds {
     public static final MaterialRegistryEntry TerephthaloylChloride = OWNER.material("terephthaloyl_chloride", b -> b
             .dust()
             .color(0x00e60b)
-            .components(Carbon, 8, Hydrogen, 4, Chlorine, 2, Nitrogen, 2)
+            .components(Carbon, 8, Hydrogen, 4, Chlorine, 2, Oxygen, 2)
             .flags(DISABLE_DECOMPOSITION)
             .iconSet(DULL));
 
@@ -1207,7 +1207,7 @@ public final class OrganicCompounds {
             .fluid()
             .color(0x57acad)
             .iconSet(LIMPID)
-            .formula("C₂H₄O₂C₄H₂S(C₆H₆O₂S)", false));
+            .formula("C₆H₆O₂S", false));
 
     public static final MaterialRegistryEntry Dietoxythiophene = OWNER.material("dietoxythiophene", b -> b
             .fluid()
