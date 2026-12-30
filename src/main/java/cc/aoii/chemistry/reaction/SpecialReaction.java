@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+package cc.aoii.chemistry.reaction;
+
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * A one-way operation for which an atomic equation would make a false claim. A grade can be a
+ * component-bearing workpiece, a tag or a phase from the current installation. The writer binds
+ * these references at reload, after all optional ingredients have been checked by the installation.
+ *
+ * <p>Keep individual ports in order. Two rolls for the same grade are independent, and a retained
+ * fixture occupies a real input even when it never wears out. No reverse or fractional route is inferred.
+ */
+public record SpecialReaction<T, C>(String machine, String path, Process process, List<Port<T>> ports,
+                                    int circuit, int ticks, long euPerTick, List<C> requirements) {
+    public static final int CERTAIN = 10_000;
+
+    /** The physical or controller behavior that determines the yield. */
+    public enum Process {
+        WORKPIECE, DYEING, BREWING, PYROLYSIS, IRRADIATION, ISOTOPE_SEPARATION, REAGENT_PREPARATION,
+        HEAT_TRANSFER, WATER_TREATMENT, RESIN_ENGRAVING, FLOW_CHARGE, FLOW_DISCHARGE, FUEL_OXIDATION,
+        MEMBRANE_TREATMENT, DEPOSITION, FERMENTATION, CULTURE, EXTRACTION, CRYSTAL_GROWTH, ARC_TREATMENT,
+        VACUUM_DRYING, FURNACE_TREATMENT, LIQUEFACTION, WOOD_DISTILLATION, POLYMERIZATION, RECLAMATION,
+        INFUSION, CONDENSATION, LEACHING, EVAPORATION, FRACTIONATION, ELECTROLYSIS, REACTOR_TREATMENT
+    }
+
+    public enum Phase { SOLID, FLUID }
+    public enum Role { FEED, TOOL, PRODUCT }
+
+    public record Port<T>(T grade, Phase phase, Role role, int amount, int chance) {
+        public Port {
+            Objects.requireNonNull(grade);
+            Objects.requireNonNull(phase);
+            Objects.requireNonNull(role);
+            if (amount <= 0 || chance < 0 || chance > CERTAIN || (chance == 0) != (role == Role.TOOL))
+                throw new IllegalArgumentException("Invalid " + role + " charge for " + grade);
+        }
+
+        public boolean output() { return role == Role.PRODUCT; }
+        public boolean rolled() { return chance > 0 && chance < CERTAIN; }
+    }
+
+    public SpecialReaction {
+        Objects.requireNonNull(process);
+        ports = List.copyOf(ports);
+        requirements = List.copyOf(requirements);
+        if (machine.isBlank() || path.isBlank() || ticks <= 0 || circuit < 0 || circuit > 32)
+            throw new IllegalArgumentException("Invalid special route " + machine + "/" + path);
+        if (ports.stream().noneMatch(port -> port.role == Role.FEED))
+            throw new IllegalArgumentException("No feed for " + path);
+        if (ports.stream().noneMatch(Port::output) && process != Process.FUEL_OXIDATION)
+            throw new IllegalArgumentException("No product for " + path);
+        if ((euPerTick < 0) != (process == Process.FLOW_DISCHARGE))
+            throw new IllegalArgumentException("Invalid energy direction for " + path);
+        if (euPerTick == 0 && requirements.isEmpty())
+            throw new IllegalArgumentException("Non-electric work needs a controller requirement for " + path);
+    }
+
+    public String key() { return "special/" + machine + "/" + path; }
+
+    public void checkCapacity(int solidInputs, int solidOutputs, int fluidInputs, int fluidOutputs) {
+        int si = circuit == 0 ? 0 : 1, so = 0, fi = 0, fo = 0;
+        for (var port : ports) {
+            if (port.phase == Phase.SOLID) {
+                if (port.output()) so++;
+                else si++;
+            } else {
+                if (port.output()) fo++;
+                else fi++;
+            }
+        }
+        if (si > solidInputs || so > solidOutputs || fi > fluidInputs || fo > fluidOutputs)
+            throw new IllegalArgumentException(key() + " needs " + si + "/" + so + " item slots and " +
+                    fi + "/" + fo + " fluid ports, available " + solidInputs + "/" + solidOutputs +
+                    " and " + fluidInputs + "/" + fluidOutputs);
+    }
+}

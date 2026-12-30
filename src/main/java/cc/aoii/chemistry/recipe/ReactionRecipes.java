@@ -271,7 +271,7 @@ public final class ReactionRecipes {
         };
     }
 
-    private static ItemStack item(Species species, int count) {
+    static ItemStack item(Species species, int count) {
         var key = Identifier.parse(species.id());
         if (!BuiltInRegistries.ITEM.containsKey(key)) throw new IllegalStateException("Missing item " + key);
         var stack = new ItemStack(BuiltInRegistries.ITEM.getValue(key), count);
@@ -279,7 +279,7 @@ public final class ReactionRecipes {
         return stack;
     }
 
-    private static FluidStack fluid(Material material, Species species, int amount) {
+    static FluidStack fluid(Material material, Species species, int amount) {
         var phase = switch (species.form()) {
             case GAS -> FluidStorageKeys.GAS;
             case LIQUID -> FluidStorageKeys.LIQUID;
@@ -292,7 +292,7 @@ public final class ReactionRecipes {
         return fluid;
     }
 
-    private static Material material(Species species) {
+    static Material material(Species species) {
         var material = GTRegistries.MATERIALS.getValue(Identifier.parse(species.id()));
         if (material == null) throw new IllegalStateException("Unbound reaction material " + species.id());
         return material;
