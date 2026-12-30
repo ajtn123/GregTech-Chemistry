@@ -94,7 +94,7 @@ final class SeparationStructures {
                 .where('E', parts.frame(GTMaterials.HSLASteel))
                 .where('F', blocks(GTBlocks.CASING_POLYTETRAFLUOROETHYLENE_PIPE.get()))
                 .where('G', blocks(ChemicalEquipment.Casing.FLOCCULATION_CASING.entry.get()))
-                .where('H', controller(definition))
+                .where('H', machines(parts.hatch(Hatch.WASHING_SECTION)))
                 .where('I', blocks(GTBlocks.CASING_TUNGSTENSTEEL_GEARBOX.get()))
                 .where('J', parts.frame(GTMaterials.Naquadria))
                 .where('K', blocks(parts.casing(Casing.AMPROSIUM_PIPE_CASING)))

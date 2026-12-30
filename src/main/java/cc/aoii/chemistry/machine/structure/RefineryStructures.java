@@ -15,6 +15,7 @@ import com.gregtechceu.gtceu.common.data.GCYMBlocks;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
+import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 
 import static cc.aoii.chemistry.machine.structure.PlantLayout.*;
 import static com.gregtechceu.gtceu.api.machine.multiblock.PartAbility.*;
@@ -65,10 +66,10 @@ final class RefineryStructures {
 
     static PlantLayout largeCracker(MultiblockMachineDefinition definition, PlantParts parts) {
         return new PlantLayout(template("large_cracker"))
-                .where('~', controller(definition))
+                .where('~', machines(parts.hatch(Hatch.CRACKING_BANK)))
                 .where('a', blocks(GTBlocks.CASING_STAINLESS_CLEAN.get())
                         .setMinGlobalLimited(200)
-                        .or(autoAbilities(definition.getRecipeTypes()))
+                        .or(autoAbilities(GTRecipeTypes.CRACKING_RECIPES.get()))
                         .or(abilities(PARALLEL_HATCH).setMaxGlobalLimited(1))
                         .or(abilities(MAINTENANCE).setExactLimit(1)))
                 .where('b', blocks(GTBlocks.CASING_TEMPERED_GLASS.get()))
@@ -379,7 +380,7 @@ final class RefineryStructures {
                 .where('Q', blocks(parts.casing(Casing.NAQUADAH_ALLOY_CASING))
                         .or(parts.autoThreadLaserAbilities(definition))
                         .or(abilities(MAINTENANCE).setExactLimit(1)))
-                .where('R', controller(definition));
+                .where('R', machines(parts.hatch(Hatch.PYROLYSIS_SECTION)));
     }
 
     static PlantLayout heatExchanger(MultiblockMachineDefinition definition, PlantParts parts) {
