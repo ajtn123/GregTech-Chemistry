@@ -91,9 +91,9 @@ public final class FuelOxidation {
                 .ions(new IonAmount(Ions.PROTON, fuel.protons()));
         if (fuel.chlorine() > 0) half.ions(new IonAmount(Ions.CHLORIDE, fuel.chlorine()));
         var recipe = special(FUEL_OXIDATION, type, fuel.fluidId().replace(':', '_'), 20, 1)
-                .parameter(HalfReaction.KEY, HalfReaction.encode(half.build()))
+                .half(half.build().transfer())
                 .feed(new FluidStack(fluid, Math.toIntExact(fuel.amount())))
-                .parameter(energyKey, energy);
+                .energy(energyKey, energy);
         long water = fuel.water();
         if (water > 0) recipe.feed(Water.getFluid(Math.toIntExact(water * 100)));
         if (water < 0) recipe.yieldFluid(Water.getFluid(Math.toIntExact(-water * 100)));

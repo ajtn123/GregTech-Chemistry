@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 package cc.aoii.chemistry.recipe;
 
+import cc.aoii.chemistry.electrochemistry.HalfReaction;
+import cc.aoii.chemistry.electrochemistry.IonTransfer;
 import cc.aoii.chemistry.reaction.SpecialReaction;
 import cc.aoii.chemistry.reaction.Species;
 import cc.aoii.chemistry.reaction.SpecialReaction.Phase;
@@ -21,7 +23,6 @@ import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 import com.gregtechceu.gtceu.utils.TagUtil;
 import net.minecraft.core.Holder;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
@@ -33,8 +34,8 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -63,7 +64,11 @@ public final class SpecialRecipe {
     private final long eu;
     private final List<Port<Grade>> ports = new ArrayList<>();
     private final List<Requirement> requirements = new ArrayList<>();
+    private final HashSet<String> parameters = new HashSet<>();
+    private boolean halfReaction;
+    private boolean energyDensity;
     private int circuit;
+    private int circuitOffset;
 
     private SpecialRecipe(Process process, GTRecipeTypeEntry machine, Identifier id, int ticks, long eu) {
         this.process = Objects.requireNonNull(process);
@@ -175,6 +180,7 @@ public final class SpecialRecipe {
     public SpecialRecipe circuit(int selector) {
         if (selector <= 0 || circuit != 0) throw new IllegalArgumentException("Invalid circuit for " + id);
         circuit = selector;
+        circuitOffset = ports.size();
         return this;
     }
 
@@ -191,14 +197,31 @@ public final class SpecialRecipe {
     public SpecialRecipe condition(RecipeCondition<?> condition) { return require(recipe -> recipe.addCondition(condition)); }
     public SpecialRecipe dimension(ResourceKey<Level> dimension) { return require(recipe -> recipe.dimension(dimension)); }
     public SpecialRecipe mana(long perTick) { return require(recipe -> recipe.MANAt(perTick)); }
-    public SpecialRecipe parameter(String key, int value) { return require(recipe -> recipe.addData(key, value)); }
-    public SpecialRecipe parameter(String key, long value) { return require(recipe -> recipe.addData(key, value)); }
-    public SpecialRecipe parameter(String key, boolean value) { return require(recipe -> recipe.addData(key, value)); }
-    public SpecialRecipe parameter(String key, String value) { return require(recipe -> recipe.addData(key, value)); }
-    public SpecialRecipe parameter(String key, CompoundTag value) {
-        var snapshot = value.copy();
-        return require(recipe -> recipe.addData(key, snapshot));
+    private SpecialRecipe parameter(String key, Requirement requirement) {
+        if (key.isBlank() || key.equals(PROCESS) || key.equals("chemistry_reaction") ||
+                key.equals("chemistry_direction") || !parameters.add(key))
+            throw new IllegalArgumentException("Invalid or duplicate controller parameter " + key + " on " + id);
+        return require(requirement);
     }
+
+    public SpecialRecipe parameter(String key, int value) { return parameter(key, recipe -> recipe.addData(key, value)); }
+    public SpecialRecipe parameter(String key, long value) { return parameter(key, recipe -> recipe.addData(key, value)); }
+    public SpecialRecipe parameter(String key, boolean value) { return parameter(key, recipe -> recipe.addData(key, value)); }
+    public SpecialRecipe parameter(String key, String value) { return parameter(key, recipe -> recipe.addData(key, value)); }
+
+    public SpecialRecipe half(IonTransfer transfer) {
+        if (transfer.fuel() != (process == Process.FUEL_OXIDATION))
+            throw new IllegalArgumentException("Wrong electrode program for " + id);
+        halfReaction = true;
+        return parameter(HalfReaction.KEY, target -> target.addData(HalfReaction.KEY, HalfReaction.encode(transfer)));
+    }
+
+    public SpecialRecipe energy(String key, long value) {
+        if (value <= 0) throw new IllegalArgumentException("Invalid converted energy for " + id);
+        energyDensity = true;
+        return parameter(key, value);
+    }
+
     public SpecialRecipe materialInfo() { return require(recipe -> recipe.addMaterialInfo(true)); }
 
     /** Use the original registration pass, including pack-specific research and machine requirements. */
@@ -211,6 +234,9 @@ public final class SpecialRecipe {
     }
 
     private void write(GTRecipeBuilder target, RecipeOutput output) {
+        boolean absorbs = process == Process.FLOW_CHARGE || process == Process.FUEL_OXIDATION;
+        if (halfReaction != (absorbs || process == Process.ELECTRODE) || energyDensity != absorbs)
+            throw new IllegalArgumentException("Unexpected or incomplete cell requirements on " + id);
         var reaction = new SpecialReaction<>(machine.get().id.getPath(), id.getPath(), process, ports, circuit, ticks,
                 eu, requirements);
         var items = ItemRecipeCapability.CAP;
@@ -218,9 +244,15 @@ public final class SpecialRecipe {
         reaction.checkCapacity(machine.getMaxInputs(items), machine.getMaxOutputs(items),
                 machine.getMaxInputs(fluids), machine.getMaxOutputs(fluids));
         target.addData("chemistry_reaction", reaction.key()).addData("chemistry_direction", "forward")
-                .addData(PROCESS, reaction.process().name().toLowerCase(Locale.ROOT));
-        if (reaction.circuit() > 0) target.circuitMeta(reaction.circuit());
-        for (var port : reaction.ports()) bind(target, port);
+                .addData(PROCESS, reaction.process().id());
+        // Preserve the selector slot for JEI and automation, including selectors after the last feed.
+        int position = 0;
+        for (var port : reaction.ports()) {
+            if (reaction.circuit() > 0 && position == circuitOffset) target.circuitMeta(reaction.circuit());
+            bind(target, port);
+            position++;
+        }
+        if (reaction.circuit() > 0 && position == circuitOffset) target.circuitMeta(reaction.circuit());
         for (var requirement : reaction.requirements()) requirement.apply(target);
         target.duration(reaction.ticks());
         if (reaction.euPerTick() != 0) target.EUt(reaction.euPerTick());

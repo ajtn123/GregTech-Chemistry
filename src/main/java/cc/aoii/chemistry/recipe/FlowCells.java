@@ -3,8 +3,7 @@
 package cc.aoii.chemistry.recipe;
 
 import cc.aoii.chemistry.electrochemistry.ElectrolyteType;
-import cc.aoii.chemistry.electrochemistry.HalfReaction;
-import cc.aoii.chemistry.electrochemistry.IonAmount;
+import cc.aoii.chemistry.electrochemistry.IonTransfer;
 import cc.aoii.chemistry.electrochemistry.Ions;
 import cc.aoii.chemistry.fluid.ChemicalPhases;
 import cc.aoii.chemistry.machine.ProcessLimits;
@@ -14,6 +13,8 @@ import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import static cc.aoii.chemistry.reaction.SpecialReaction.RELEASE_TICKS;
+import static cc.aoii.chemistry.reaction.SpecialReaction.RETURNED_ELECTROLYTE;
 import static cc.aoii.chemistry.reaction.SpecialReaction.Process.FLOW_CHARGE;
 import static cc.aoii.chemistry.reaction.SpecialReaction.Process.FLOW_DISCHARGE;
 import static cc.aoii.chemistry.recipe.SpecialRecipe.special;
@@ -43,16 +44,15 @@ public final class FlowCells {
             if (density <= 0) throw new IllegalArgumentException("Invalid energy density for " + fluid.getId());
             String id = fluid.getId().getPath();
             special(FLOW_CHARGE, absorb, id + "_charge", 20, 1)
-                    .parameter(HalfReaction.KEY, HalfReaction.encode(ElectrolyteType.WATER, false,
-                            new IonAmount(Ions.HYDROXIDE, 1)))
+                    .half(IonTransfer.supply(ElectrolyteType.WATER, Ions.HYDROXIDE, 1))
                     .feed(fluid.getFluid(ChemicalPhases.ENERGY_RELEASE, 1))
                     .yieldFluid(fluid.getFluid(ChemicalPhases.ENERGY_STORAGE, 1))
-                    .parameter(energyKey, density.longValue())
+                    .energy(energyKey, density)
                     .register(book);
-            special(FLOW_DISCHARGE, release, id + "_release", 200, -density)
+            special(FLOW_DISCHARGE, release, id + "_release", RELEASE_TICKS, -density)
                     .parameter(GTRecipe.WAIT_FOR_OUTPUTS, true)
-                    .feed(fluid.getFluid(ChemicalPhases.ENERGY_STORAGE, 200))
-                    .yieldFluid(fluid.getFluid(ChemicalPhases.ENERGY_RELEASE, 190))
+                    .feed(fluid.getFluid(ChemicalPhases.ENERGY_STORAGE, RELEASE_TICKS))
+                    .yieldFluid(fluid.getFluid(ChemicalPhases.ENERGY_RELEASE, RETURNED_ELECTROLYTE))
                     .register(book);
         });
     }

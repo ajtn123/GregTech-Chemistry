@@ -68,7 +68,39 @@ class SpecialReactionTest {
                 FLOW_CHARGE, ports, 0, 200, -120, List.of()));
         assertThrows(IllegalArgumentException.class, () -> new SpecialReaction<>("column", "wash",
                 WATER_TREATMENT, ports, 0, 200, 0, List.of()));
-        var discharge = new SpecialReaction<>("cell", "release", FLOW_DISCHARGE, ports, 0, 200, -8_053_063_680L, List.of());
-        assertEquals(-8_053_063_680L, discharge.euPerTick());
+        assertThrows(IllegalArgumentException.class, () -> new SpecialReaction<>("cell", "release",
+                FLOW_DISCHARGE, ports, 0, 200, -120, List.of()));
+    }
+
+    @Test
+    void preserveElectrolyteLossAndFullWidthEnergy() {
+        var charged = new Port<>("charged", FLUID, FEED, 200, CERTAIN);
+        var recovered = new Port<>("spent", FLUID, PRODUCT, 190, CERTAIN);
+        var release = new SpecialReaction<>("cell", "release", FLOW_DISCHARGE, List.of(charged, recovered),
+                0, 200, -8_053_063_680L, List.of());
+        assertEquals(-8_053_063_680L, release.euPerTick());
+        for (int amount : List.of(189, 191, 200)) {
+            var wrong = new Port<>("spent", FLUID, PRODUCT, amount, CERTAIN);
+            assertThrows(IllegalArgumentException.class, () -> new SpecialReaction<>("cell", "release",
+                    FLOW_DISCHARGE, List.of(charged, wrong), 0, 200, -120, List.of()));
+        }
+        var feed = new Port<>("spent", FLUID, FEED, 1, CERTAIN);
+        var product = new Port<>("charged", FLUID, PRODUCT, 1, CERTAIN);
+        var charge = new SpecialReaction<>("cell", "charge", FLOW_CHARGE, List.of(feed, product),
+                0, 20, 1, List.of("counterelectrode"));
+        charge.checkCapacity(0, 0, 1, 1);
+        assertThrows(IllegalArgumentException.class, () -> new SpecialReaction<>("cell", "charge",
+                FLOW_CHARGE, List.of(feed, product), 0, 20, 1, List.of()));
+        assertThrows(IllegalArgumentException.class, () -> new SpecialReaction<>("cell", "charge",
+                FLOW_CHARGE, List.of(feed, product), 0, 20, 2, List.of("counterelectrode")));
+    }
+
+    @Test
+    void anIonOnlyProductRequiresAnElectrodeProgram() {
+        var feeds = List.of(WATER);
+        assertThrows(IllegalArgumentException.class, () -> new SpecialReaction<>("cell", "oxidation",
+                ELECTRODE, feeds, 0, 200, 30, List.of()));
+        var job = new SpecialReaction<>("cell", "oxidation", ELECTRODE, feeds, 0, 200, 30, List.of("ions"));
+        job.checkCapacity(0, 0, 1, 0);
     }
 }

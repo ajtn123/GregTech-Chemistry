@@ -2,6 +2,7 @@
 package cc.aoii.chemistry.reaction;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -15,14 +16,24 @@ import java.util.Objects;
 public record SpecialReaction<T, C>(String machine, String path, Process process, List<Port<T>> ports,
                                     int circuit, int ticks, long euPerTick, List<C> requirements) {
     public static final int CERTAIN = 10_000;
+    public static final int RELEASE_TICKS = 200;
+    public static final int RETURNED_ELECTROLYTE = RELEASE_TICKS * 95 / 100;
 
     /** The physical or controller behavior that determines the yield. */
     public enum Process {
         WORKPIECE, DYEING, BREWING, PYROLYSIS, IRRADIATION, ISOTOPE_SEPARATION, REAGENT_PREPARATION,
-        HEAT_TRANSFER, WATER_TREATMENT, RESIN_ENGRAVING, FLOW_CHARGE, FLOW_DISCHARGE, FUEL_OXIDATION,
+        HEAT_TRANSFER, WATER_TREATMENT, RESIN_ENGRAVING, FLOW_CHARGE, FLOW_DISCHARGE, FUEL_OXIDATION, ELECTRODE,
         MEMBRANE_TREATMENT, DEPOSITION, FERMENTATION, CULTURE, EXTRACTION, TEMPLATE_EXTRACTION, CRYSTAL_GROWTH, ARC_TREATMENT,
         DEHYDRATION, FURNACE_TREATMENT, LIQUEFACTION, WOOD_DISTILLATION, POLYMERIZATION, RECLAMATION,
-        INFUSION, CONDENSATION, LEACHING, EVAPORATION, FRACTIONATION, ELECTROLYSIS, REACTOR_TREATMENT
+        INFUSION, CONDENSATION, LEACHING, EVAPORATION, FRACTIONATION, ELECTROLYSIS, REACTOR_TREATMENT;
+
+        public String id() { return name().toLowerCase(Locale.ROOT); }
+
+        public static Process byId(String id) {
+            var process = valueOf(id.toUpperCase(Locale.ROOT));
+            if (!process.id().equals(id)) throw new IllegalArgumentException("Invalid special process " + id);
+            return process;
+        }
     }
 
     public enum Phase { SOLID, FLUID }
@@ -56,12 +67,27 @@ public record SpecialReaction<T, C>(String machine, String path, Process process
         } else if (ports.stream().noneMatch(port -> port.role == Role.FEED)) {
             throw new IllegalArgumentException("No feed for " + path);
         }
-        if (ports.stream().noneMatch(Port::output) && process != Process.FUEL_OXIDATION)
+        boolean paired = process == Process.ELECTRODE || process == Process.FUEL_OXIDATION;
+        if (ports.stream().noneMatch(Port::output) && !paired)
             throw new IllegalArgumentException("No product for " + path);
+        if ((paired || process == Process.FLOW_CHARGE) && (requirements.isEmpty() || euPerTick <= 0))
+            throw new IllegalArgumentException("No powered half reaction for " + path);
         if ((euPerTick < 0) != (process == Process.FLOW_DISCHARGE))
             throw new IllegalArgumentException("Invalid energy direction for " + path);
+        if (process == Process.FLOW_CHARGE || process == Process.FLOW_DISCHARGE) {
+            boolean charge = process == Process.FLOW_CHARGE;
+            if (ticks != (charge ? 20 : RELEASE_TICKS) || (charge && euPerTick != 1) || circuit != 0 ||
+                    ports.size() != 2 || !fluid(ports.getFirst(), Role.FEED, charge ? 1 : RELEASE_TICKS) ||
+                    !fluid(ports.getLast(), Role.PRODUCT, charge ? 1 : RETURNED_ELECTROLYTE) ||
+                    ports.getFirst().grade().equals(ports.getLast().grade()))
+                throw new IllegalArgumentException("Invalid electrolyte cycle for " + path);
+        }
         if (euPerTick == 0 && requirements.isEmpty())
             throw new IllegalArgumentException("Non-electric work needs a controller requirement for " + path);
+    }
+
+    private static boolean fluid(Port<?> port, Role role, int amount) {
+        return port.role == role && port.phase == Phase.FLUID && port.amount == amount && port.chance == CERTAIN;
     }
 
     public String key() { return "special/" + machine + "/" + path; }
