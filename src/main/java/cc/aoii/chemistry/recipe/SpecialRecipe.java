@@ -10,6 +10,7 @@ import cc.aoii.chemistry.reaction.SpecialReaction.Role;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
+import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
@@ -143,6 +144,12 @@ public final class SpecialRecipe {
     public SpecialRecipe yieldItem(ItemLike item, int count) { return yieldItem(new ItemStack(item, count)); }
     public SpecialRecipe yieldItem(ItemLike item) { return yieldItem(item, 1); }
     public SpecialRecipe yieldFluid(FluidStack stack) { return fluid(PRODUCT, stack, CERTAIN); }
+    public SpecialRecipe recover(Holder<TagPrefix> form, Holder<Material> material, int count, int chance) {
+        return recover(ChemicalHelper.get(form, material, count), chance);
+    }
+    public SpecialRecipe recover(Holder<TagPrefix> form, Holder<Material> material, int chance) {
+        return recover(form, material, 1, chance);
+    }
     public SpecialRecipe recover(ItemStack stack, int chance) { return solid(PRODUCT, stack, chance); }
     public SpecialRecipe recover(FluidStack stack, int chance) { return fluid(PRODUCT, stack, chance); }
 
