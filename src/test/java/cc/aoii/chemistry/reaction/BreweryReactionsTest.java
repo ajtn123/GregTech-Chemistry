@@ -29,7 +29,7 @@ class BreweryReactionsTest {
                 "beetroot", "kelp", "sea_pickle", "sweet_berries", "crimson_fungus", "warped_fungus",
                 "glow_berries", "pitcher_pod", "torchflower_seeds");
         for (var catalog : List.of(Reactions.standalone(), PackFixture.CATALOG)) {
-            assertEquals(20, catalog.routes(BREWER).size());
+            assertEquals(29, catalog.routes(BREWER).size());
             for (String name : plants) {
                 var path = "biomass_from_" + name;
                 var plan = catalog.find(BREWER, path);
@@ -42,6 +42,21 @@ class BreweryReactionsTest {
             assertEquals(Map.of(CHAFF, 1, WATER, 750), chaff.batch().inputs());
             assertEquals(Map.of(BIOMASS, 750), chaff.batch().outputs());
             assertNull(catalog.find(BREWER, "biomass_from_sapling"));
+        }
+    }
+
+    @Test
+    void lubricantUsesOneDustPerBucketWithNoFreeCatalyst() {
+        for (var catalog : List.of(Reactions.standalone(), PackFixture.CATALOG)) {
+            for (String stock : List.of("oil", "creosote", "seed_oil")) {
+                for (String powder : List.of("talc", "soapstone", "redstone")) {
+                    String path = "lubricant_from_" + stock + "_and_" + powder;
+                    var plan = catalog.find(BREWER, path);
+                    assertEquals(run(BREWER, path, 128, 4), plan.route());
+                    assertEquals(Map.of(feed(stock, LIQUID), 1000, feed(powder, DUST), 1), plan.batch().inputs());
+                    assertEquals(Map.of(feed("lubricant", LIQUID), 1000), plan.batch().outputs());
+                }
+            }
         }
     }
 

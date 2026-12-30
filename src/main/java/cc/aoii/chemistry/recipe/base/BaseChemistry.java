@@ -7,6 +7,8 @@ import cc.aoii.chemistry.recipe.ReactionRecipes;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Items;
 
+import static cc.aoii.chemistry.reaction.SpecialReaction.Process.*;
+import static cc.aoii.chemistry.recipe.SpecialRecipe.special;
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
@@ -34,36 +36,36 @@ public final class BaseChemistry {
     }
 
     private static void commonProcesses(RecipeOutput provider) {
-        FLUID_HEATER_RECIPES.recipeBuilder("acetone")
-                .circuitMeta(1)
-                .inputFluids(DissolvedCalciumAcetate.getFluid(200))
-                .outputFluids(Acetone.getFluid(200))
-                .duration(16).EUt(VA[LV]).save(provider);
+        special(EVAPORATION, FLUID_HEATER_RECIPES, "acetone", 16, VA[LV])
+                .circuit(1)
+                .feed(DissolvedCalciumAcetate.getFluid(200))
+                .yieldFluid(Acetone.getFluid(200))
+                .register(provider);
 
-        BLAST_RECIPES.recipeBuilder("nickel_zinc_ferrite")
-                .inputItems(dust, FerriteMixture)
-                .inputFluids(Oxygen.getFluid(2000))
-                .outputItems(ingot, NickelZincFerrite)
-                .blastFurnaceTemp(1500)
-                .duration(400).EUt(VA[MV]).save(provider);
+        special(FURNACE_TREATMENT, BLAST_RECIPES, "nickel_zinc_ferrite", 400, VA[MV])
+                .feed(dust, FerriteMixture)
+                .feed(Oxygen.getFluid(2000))
+                .yieldItem(ingot, NickelZincFerrite)
+                .kelvin(1500)
+                .register(provider);
 
-        WIREMILL_RECIPES.recipeBuilder("string_from_polycaprolactam")
-                .inputItems(ingot, Polycaprolactam)
-                .outputItems(Items.STRING, 32)
-                .duration(80).EUt(48).save(provider);
+        special(WORKPIECE, WIREMILL_RECIPES, "string_from_polycaprolactam", 80, 48)
+                .feed(ingot, Polycaprolactam)
+                .yieldItem(Items.STRING, 32)
+                .register(provider);
 
-        PYROLYSE_RECIPES.recipeBuilder("activated_carbon_from_carbon").circuitMeta(1)
-                .inputItems(dust, Carbon)
-                .inputFluids(Nitrogen.getFluid(2000))
-                .outputItems(dust, ActivatedCarbon)
-                .duration(320).EUt(64)
-                .save(provider);
+        special(PYROLYSIS, PYROLYSE_RECIPES, "activated_carbon_from_carbon", 320, 64)
+                .circuit(1)
+                .feed(dust, Carbon)
+                .feed(Nitrogen.getFluid(2000))
+                .yieldItem(dust, ActivatedCarbon)
+                .register(provider);
 
-        PYROLYSE_RECIPES.recipeBuilder("activated_carbon_from_charcoal").circuitMeta(1)
-                .inputItems(dust, Charcoal)
-                .inputFluids(Nitrogen.getFluid(2000))
-                .outputItems(dust, ActivatedCarbon)
-                .duration(640).EUt(64)
-                .save(provider);
+        special(PYROLYSIS, PYROLYSE_RECIPES, "activated_carbon_from_charcoal", 640, 64)
+                .circuit(1)
+                .feed(dust, Charcoal)
+                .feed(Nitrogen.getFluid(2000))
+                .yieldItem(dust, ActivatedCarbon)
+                .register(provider);
     }
 }

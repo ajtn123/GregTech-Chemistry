@@ -15,7 +15,7 @@ import static cc.aoii.chemistry.reaction.ReactionCatalog.Room.STERILE;
 import static cc.aoii.chemistry.reaction.ReactionCatalog.Route.run;
 import static cc.aoii.chemistry.reaction.Species.Form.*;
 
-/** Fixed GT8 brewery charges. The sapling tag and material-dependent lubricant recipes stay in the native loader. */
+/** Brewery charges with fixed grades. Tagged saplings use a separate special declaration. */
 final class BreweryReactions {
     private static final Species BIOMASS = feed("biomass", LIQUID);
     private static final Species CHAFF = Species.item("gtceu:bio_chaff");
@@ -33,6 +33,16 @@ final class BreweryReactions {
         catalog.formulate("brewery/bio_chaff", blend("Bio chaff uses the larger, faster biomass charge.",
                         BIOMASS.amount(750), CHAFF.amount(1), WATER.amount(750)),
                 run(BREWER, "biomass_from_bio_chaff", 128, 4));
+        for (String stock : List.of("oil", "creosote", "seed_oil")) {
+            for (String additive : List.of("talc", "soapstone", "redstone")) {
+                String path = "lubricant_from_" + stock + "_and_" + additive;
+                catalog.formulate("brewery/" + path,
+                        blend("The powdered additive is consumed at one dust per bucket of base oil.",
+                                feed("lubricant", LIQUID).amount(1000), feed(additive, DUST).amount(1),
+                                feed(stock, LIQUID).amount(1000)),
+                        run(BREWER, path, 128, 4));
+            }
+        }
         sterile(catalog);
     }
 
