@@ -11,7 +11,10 @@ import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
+import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
+import com.gregtechceu.gtceu.common.data.GTItems;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,6 +23,9 @@ import java.util.function.ToIntFunction;
 
 /** The two demands must remain distinct for machines with separate input hatches. */
 public record PairedReaction(GTRecipe left, GTRecipe right, GTRecipe combined) {
+    /** Marks the coating's single guaranteed bucket as the sink for any unused Animium. */
+    public static final String SPENT_ROTOR_BATH = "gregtech_chemistry:spent_rotor_bath";
+
     // GT narrows a modified amount to int. Retained tools and chanced rows are copied only once.
     private static int limit(List<Content> rows, ToIntFunction<Object> size) {
         int limit = Integer.MAX_VALUE;
@@ -48,6 +54,23 @@ public record PairedReaction(GTRecipe left, GTRecipe right, GTRecipe combined) {
             if (times < 1 || times > limit(recipe.inputs) || times > limit(recipe.outputs)) return null;
             return recipe.copy(ContentModifier.multiplier(times), false);
         }
+
+        private boolean retains(CellProducts products, Electrode other) {
+            String spent = recipe.data.getStringOr(SPENT_ROTOR_BATH, "");
+            if (spent.isEmpty() || !products.retainedByRotorBath(reaction.transfer(), other.reaction.transfer()))
+                return false;
+            var items = recipe.getOutputContents(ItemRecipeCapability.CAP);
+            var fluids = recipe.getOutputContents(FluidRecipeCapability.CAP);
+            if (items.size() != 1 || fluids.size() != 1) return false;
+            var rotor = items.getFirst();
+            var bath = fluids.getFirst();
+            var coated = SizedIngredientExtensions.getItems(ItemRecipeCapability.CAP.of(rotor.content()));
+            var waste = SizedIngredientExtensions.getFluids(FluidRecipeCapability.CAP.of(bath.content()));
+            return rotor.chance() == rotor.maxChance() && bath.chance() == bath.maxChance() &&
+                    coated.length == 1 && coated[0].getCount() == 1 && coated[0].is(GTItems.COATED_TURBINE_ROTOR.asItem()) &&
+                    waste.length == 1 && waste[0].getAmount() == 1000 &&
+                    spent.equals(BuiltInRegistries.FLUID.getKey(waste[0].getFluid()).toString());
+        }
     }
 
     public static PairedReaction pair(Electrode a, Electrode b, IonMembrane membrane, GTRecipeTypeEntry type,
@@ -67,13 +90,14 @@ public record PairedReaction(GTRecipe left, GTRecipe right, GTRecipe combined) {
         var second = b.reaction;
         ReactionBalance ratio;
         int storage = 0;
+        int percent = (int) Math.round(100 * membrane.efficiency());
         if (charging) {
             if (first.fuel() == second.fuel() || !first.permits(second, membrane.type())) return null;
             var fuel = first.fuel() ? a : b;
             var electrolyte = first.fuel() ? b : a;
             var batch = ReactionBalance.fuel(first.charge(), second.charge(), first.fuel(),
                     fuel.recipe.data.getLongOr(energyKey, 0), electrolyte.recipe.data.getLongOr(energyKey, 0),
-                    (int) Math.round(100 * membrane.efficiency()));
+                    percent);
             if (batch == null) return null;
             ratio = batch.balance();
             if (!first.canSupply(ratio.firstMultiplier(), second, ratio.secondMultiplier()) ||
@@ -105,6 +129,11 @@ public record PairedReaction(GTRecipe left, GTRecipe right, GTRecipe combined) {
         double power = (draw / 2) * membrane.euMultiplier();
         if (ticks > Integer.MAX_VALUE || power >= 0x1p63) return null;
         var products = CellProducts.collect(first.transfer(), second.transfer(), ratio, membrane.type());
+        if (charging) {
+            if (!products.storedCharge(first.transfer(), second.transfer(), ratio, percent)) return null;
+        } else if (!products.remainder().isEmpty() && !a.retains(products, b) && !b.retains(products, a)) {
+            return null;
+        }
         var streams = ElectrodeProgram.byproducts(products);
         var output = type.recipeBuilder(Chemistry.id("paired/" + left.id.getPath() + "/" + right.id.getPath()))
                 .addData(GTRecipe.WAIT_FOR_OUTPUTS, true)
