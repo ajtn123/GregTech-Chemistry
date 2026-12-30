@@ -92,6 +92,7 @@ public final class ReactionRecipes {
             case BREWER -> BREWING_RECIPES;
             case ARC_FURNACE -> ARC_FURNACE_RECIPES;
             case CENTRIFUGE -> CENTRIFUGE_RECIPES;
+            case MACERATOR -> MACERATOR_RECIPES;
             case EXTRACTOR -> EXTRACTOR_RECIPES;
             case THERMAL_CENTRIFUGE -> THERMAL_CENTRIFUGE_RECIPES;
             case ELECTROMAGNETIC_SEPARATOR -> ELECTROMAGNETIC_SEPARATOR_RECIPES;

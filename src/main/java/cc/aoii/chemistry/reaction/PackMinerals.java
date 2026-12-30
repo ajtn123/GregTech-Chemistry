@@ -36,6 +36,11 @@ final class PackMinerals {
     void register() {
         catalog.add("mineral/fluorite", RULE, balance(of(CALCIUM, FLUORINE), of(fluorite)),
                 CHEMICAL_REACTIONS.run(REACTOR, "fluorite_dust", 160, 30));
+        // Mineralogy has no tuff-host ores. Mill the rock itself without altering any ore treatments.
+        catalog.recover("mineral/tuff", Recovery.of("Crush one block of volcanic tuff to its mixed dust.",
+                        amounts(Species.item("minecraft:tuff").amount(1)),
+                        amounts(Species.stream("gtceu:tuff", DUST).amount(1))),
+                MINERAL_SEPARATION.run(MACERATOR, "tuff_dust", 150, 2));
         zircon();
         rareEarths();
         matrix();

@@ -203,6 +203,11 @@ final class NaquadahReactions {
                         amounts(grade.waste.amount(2000)), amounts(grade.solution.amount(250), Grade.ENRICHED.solution.amount(100)),
                         roll(TRINIUM_SULFIDE, 1, 8000)),
                 NAQUADAH.run(DISTILLATION, "naquadria_waste_separation", 400, 1920));
+        // Match the expected gallium yield of four native GT8 charges. Diverting the waste forfeits
+        // the tower's trinium roll and both recovered liquors. The two processes never share a charge.
+        catalog.recover("naquadah/gallium_sulfide", Recovery.of("Concentrate the sulfide sediment from four waste charges.",
+                        amounts(grade.waste.amount(8000)), amounts(dust("gallium_sulfide", 2, "GaS").amount(2))),
+                NAQUADAH.run(CENTRIFUGE, "gallium_sulfide_from_naquadria_waste", 1600, 1920));
     }
 
     private static void byproducts(ReactionCatalog.Builder catalog) {

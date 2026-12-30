@@ -117,5 +117,9 @@ final class ResidueSeparation {
                         amounts(keys.item(SATURN_RING_GRUNT).amount(1), SULFURIC_ACID.amount(100)),
                         amounts(keys.dust(ASTEROID_FRAGMENT).amount(1), TITANYL_SULFATE.amount(100))),
                 MINERAL_SEPARATION.run(CHEMICAL_BATH, "asteroid_fragment_dust", 400, 1920));
+        catalog.recover("residue/uelibrium", Recovery.of("The dispersant separates a dense fraction from Saturn ring dust.",
+                        amounts(keys.dust(ASTEROID_FRAGMENT).amount(16), keys.liquid(COSMIC_DUST_DISPERSANT).amount(1000)),
+                        amounts(keys.dust(UELIBRIUM).amount(1), Species.stream("gtceu:stone", Species.Form.DUST).amount(15))),
+                MINERAL_SEPARATION.run(CENTRIFUGE, "uelibrium_dust", 600, 122880));
     }
 }

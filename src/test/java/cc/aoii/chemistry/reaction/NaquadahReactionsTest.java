@@ -84,6 +84,20 @@ class NaquadahReactionsTest {
     }
 
     @Test
+    void galliumRecoverySpendsFourTowerChargesWithoutReturningTheLiquor() {
+        for (var catalog : List.of(PackFixture.CATALOG, Reactions.standalone())) {
+            var tower = catalog.find(DISTILLATION, "naquadria_waste_separation");
+            var recovery = catalog.find(CENTRIFUGE, "gallium_sulfide_from_naquadria_waste");
+            var feed = Species.stream("gtceu:naquadria_waste", LIQUID);
+            assertEquals(Map.of(feed, 4 * tower.batch().inputs().get(feed)), recovery.batch().inputs());
+            assertEquals(Map.of(dust("gallium_sulfide", 2, "GaS"), 2), recovery.batch().outputs());
+            assertEquals(List.of(), recovery.batch().rolls());
+            assertEquals(tower.route().cost().euPerTick(), recovery.route().cost().euPerTick());
+            assertEquals(4 * tower.route().cost().ticks(), recovery.route().cost().ticks());
+        }
+    }
+
+    @Test
     void wasteTowersRetainTheOriginalOrderedCutsAndIndependentSolids() {
         var enriched = CATALOG.find(DISTILLATION, "enriched_naquadah_waste_separation");
         var trace = CATALOG.find(DISTILLATION, "naquadria_waste_separation");

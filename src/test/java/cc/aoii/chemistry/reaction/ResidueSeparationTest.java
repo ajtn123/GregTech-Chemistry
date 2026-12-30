@@ -39,6 +39,21 @@ class ResidueSeparationTest {
     }
 
     @Test
+    void packFeedsStartWithRealRockAndRingFragmentsWithoutASeedIngot() {
+        var tuff = CATALOG.find(MACERATOR, "tuff_dust").batch();
+        assertEquals(Map.of(Species.item("minecraft:tuff"), 1), tuff.inputs());
+        assertEquals(Map.of(Species.stream("gtceu:tuff", DUST), 1), tuff.outputs());
+        var concentrate = CATALOG.find(CENTRIFUGE, "uelibrium_dust");
+        assertEquals(Map.of(keys.dust(ASTEROID_FRAGMENT), 16, keys.liquid(COSMIC_DUST_DISPERSANT), 1000),
+                concentrate.batch().inputs());
+        assertEquals(Map.of(keys.dust(UELIBRIUM), 1, Species.stream("gtceu:stone", DUST), 15),
+                concentrate.batch().outputs());
+        assertEquals(122880, concentrate.route().cost().euPerTick());
+        assertNull(Reactions.standalone().find(MACERATOR, "tuff_dust"));
+        assertNull(Reactions.standalone().find(CENTRIFUGE, "uelibrium_dust"));
+    }
+
+    @Test
     void fourAmprosiumIngotsSeedTheBouleAndOneTinyDustActivatesUranium() {
         var id = PackFixture.id(AMPROSIUM);
         assertEquals(4, CATALOG.find(CRYSTALLIZER, "neutronium_boule").batch().inputs()
