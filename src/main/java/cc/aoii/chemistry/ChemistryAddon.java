@@ -18,8 +18,6 @@ import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.CreativeModeTab;
 import net.neoforged.fml.ModList;
 
 import java.util.function.Consumer;
@@ -78,6 +76,6 @@ public final class ChemistryAddon implements ChemistryProvider {
 
     @Override
     public GTRegistrate getRegistrate() {
-        return GTRegistrate.create(Chemistry.ID).defaultCreativeTab((ResourceKey<CreativeModeTab>) null);
+        return Chemistry.registrate();
     }
 }

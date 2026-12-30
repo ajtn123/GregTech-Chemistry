@@ -45,7 +45,7 @@ import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.ASSEMBLER_RECIPES;
  * registered with Core. A water unit or half-reaction must never run as an ordinary input/output recipe.
  */
 public final class StandaloneProcessing {
-    private static final GTRegistrate OWNER = GTRegistrate.create(Chemistry.ID);
+    private static final GTRegistrate OWNER = Chemistry.registrate();
     private static final EnumMap<ChemicalProcess, GTRecipeTypeEntry> TYPES = new EnumMap<>(ChemicalProcess.class);
 
     private static final MachineEntry<MultiblockMachineDefinition> PLANT = OWNER

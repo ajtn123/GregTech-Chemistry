@@ -13,7 +13,7 @@ import net.neoforged.fml.ModList;
 import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags.DISABLE_DECOMPOSITION;
 
 public final class ChemicalMaterials {
-    static final GTRegistrate OWNER = GTRegistrate.create(Chemistry.ID);
+    static final GTRegistrate OWNER = Chemistry.registrate();
 
     public static final MaterialRegistryEntry GELID_CRYOTHEUM = liquid("gelid_cryotheum", 0x70e7ff,
             thermal(false).temperature(1).typeProperties(p -> p.temperature(0)

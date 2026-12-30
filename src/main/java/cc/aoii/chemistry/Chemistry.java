@@ -10,12 +10,15 @@ import cc.aoii.chemistry.machine.LargeReactorMachine;
 import cc.aoii.chemistry.material.ChemicalExtensions;
 import cc.aoii.chemistry.material.ChemicalMaterials;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
+import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
+import net.minecraft.world.item.CreativeModeTab;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
@@ -52,5 +55,15 @@ public final class Chemistry {
 
     public static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(ID, path);
+    }
+
+    public static GTRegistrate registrate() {
+        return Registration.OWNER;
+    }
+
+    private static final class Registration {
+        // The equipment tab already feeds search. Disable Registrate's second insertion before
+        // creating any item builders, even when Chemistry loads before GT8 calls getRegistrate().
+        static final GTRegistrate OWNER = GTRegistrate.create(ID).defaultCreativeTab((ResourceKey<CreativeModeTab>) null);
     }
 }

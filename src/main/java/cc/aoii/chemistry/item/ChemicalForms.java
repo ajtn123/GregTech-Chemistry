@@ -19,7 +19,7 @@ import java.util.Locale;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 
 public final class ChemicalForms {
-    private static final GTRegistrate OWNER = GTRegistrate.create(Chemistry.ID);
+    private static final GTRegistrate OWNER = Chemistry.registrate();
     public static final int CATALYST_USES = 10_000;
     public static final TagPrefixEntry CATALYST = OWNER.tagPrefix("catalyst")
             .idPattern("%s_catalyst").defaultTagPath("catalyst/%s").unformattedTagPath("catalyst")

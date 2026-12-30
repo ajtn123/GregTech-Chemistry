@@ -21,7 +21,7 @@ import java.util.function.Supplier;
 
 /** The same entries supply standalone plants and pack structures. */
 public final class ChemicalEquipment {
-    static final GTRegistrate OWNER = GTRegistrate.create(Chemistry.ID);
+    static final GTRegistrate OWNER = Chemistry.registrate();
 
     private ChemicalEquipment() {}
 
