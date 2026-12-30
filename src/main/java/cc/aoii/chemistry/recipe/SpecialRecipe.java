@@ -34,8 +34,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.Map;
+import java.util.Objects;
 
 import static cc.aoii.chemistry.reaction.SpecialReaction.CERTAIN;
 import static cc.aoii.chemistry.reaction.SpecialReaction.Role.*;
@@ -105,6 +105,10 @@ public final class SpecialRecipe {
     }
 
     public SpecialRecipe feed(Holder<TagPrefix> form, Holder<Material> substance) { return feed(form, substance, 1); }
+    public SpecialRecipe feed(Holder<TagPrefix> form, Material substance, int count) {
+        return solid(FEED, new MaterialGrade(new MaterialEntry(form, substance)), count, CERTAIN);
+    }
+    public SpecialRecipe feed(Holder<TagPrefix> form, Material substance) { return feed(form, substance, 1); }
     public SpecialRecipe feed(ItemStack item) { return solid(FEED, item, CERTAIN); }
     public SpecialRecipe feed(ItemLike item, int count) { return feed(new ItemStack(item, count)); }
     public SpecialRecipe feed(ItemLike item) { return feed(item, 1); }
@@ -122,6 +126,7 @@ public final class SpecialRecipe {
     }
 
     public SpecialRecipe using(Holder<TagPrefix> form, Holder<Material> substance) { return using(form, substance, 1); }
+    public SpecialRecipe using(Ingredient items) { return solid(TOOL, new Alternatives(items), 1, 0); }
     public SpecialRecipe using(ItemStack item) { return solid(TOOL, item, 0); }
     public SpecialRecipe using(ItemLike item) { return using(new ItemStack(item)); }
     public SpecialRecipe using(FluidStack stack) { return fluid(TOOL, stack, 0); }
@@ -131,6 +136,9 @@ public final class SpecialRecipe {
     }
 
     public SpecialRecipe yieldItem(Holder<TagPrefix> form, Holder<Material> substance) { return yieldItem(form, substance, 1); }
+    public SpecialRecipe yieldItem(Holder<TagPrefix> form, Material substance) {
+        return solid(PRODUCT, new MaterialGrade(new MaterialEntry(form, substance)), 1, CERTAIN);
+    }
     public SpecialRecipe yieldItem(ItemStack item) { return solid(PRODUCT, item, CERTAIN); }
     public SpecialRecipe yieldItem(ItemLike item, int count) { return yieldItem(new ItemStack(item, count)); }
     public SpecialRecipe yieldItem(ItemLike item) { return yieldItem(item, 1); }
@@ -223,7 +231,10 @@ public final class SpecialRecipe {
                     case TOOL -> recipe.notConsumable(entry.tagPrefix(), entry.material(), amount);
                 }
             }
-            case Alternatives alternatives -> recipe.inputItems(alternatives.items(), amount);
+            case Alternatives alternatives -> {
+                if (port.role() == TOOL) recipe.notConsumable(alternatives.items());
+                else recipe.inputItems(alternatives.items(), amount);
+            }
             case Workpiece workpiece -> {
                 var stack = workpiece.item().copyWithCount(amount);
                 if (port.rolled()) {

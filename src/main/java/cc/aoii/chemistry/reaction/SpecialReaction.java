@@ -20,8 +20,8 @@ public record SpecialReaction<T, C>(String machine, String path, Process process
     public enum Process {
         WORKPIECE, DYEING, BREWING, PYROLYSIS, IRRADIATION, ISOTOPE_SEPARATION, REAGENT_PREPARATION,
         HEAT_TRANSFER, WATER_TREATMENT, RESIN_ENGRAVING, FLOW_CHARGE, FLOW_DISCHARGE, FUEL_OXIDATION,
-        MEMBRANE_TREATMENT, DEPOSITION, FERMENTATION, CULTURE, EXTRACTION, CRYSTAL_GROWTH, ARC_TREATMENT,
-        VACUUM_DRYING, FURNACE_TREATMENT, LIQUEFACTION, WOOD_DISTILLATION, POLYMERIZATION, RECLAMATION,
+        MEMBRANE_TREATMENT, DEPOSITION, FERMENTATION, CULTURE, EXTRACTION, TEMPLATE_EXTRACTION, CRYSTAL_GROWTH, ARC_TREATMENT,
+        DEHYDRATION, FURNACE_TREATMENT, LIQUEFACTION, WOOD_DISTILLATION, POLYMERIZATION, RECLAMATION,
         INFUSION, CONDENSATION, LEACHING, EVAPORATION, FRACTIONATION, ELECTROLYSIS, REACTOR_TREATMENT
     }
 
@@ -47,8 +47,15 @@ public record SpecialReaction<T, C>(String machine, String path, Process process
         requirements = List.copyOf(requirements);
         if (machine.isBlank() || path.isBlank() || ticks <= 0 || circuit < 0 || circuit > 32)
             throw new IllegalArgumentException("Invalid special route " + machine + "/" + path);
-        if (ports.stream().noneMatch(port -> port.role == Role.FEED))
+        if (process == Process.TEMPLATE_EXTRACTION) {
+            // A reusable spawn egg or sample selects the product. Only the extractor can run this cycle.
+            if (!machine.equals("biochemical_extraction") || euPerTick <= 0 ||
+                    ports.stream().filter(port -> !port.output()).count() != 1 ||
+                    ports.stream().noneMatch(port -> port.role == Role.TOOL && port.phase == Phase.SOLID))
+                throw new IllegalArgumentException("A powered extractor needs one reusable specimen for " + path);
+        } else if (ports.stream().noneMatch(port -> port.role == Role.FEED)) {
             throw new IllegalArgumentException("No feed for " + path);
+        }
         if (ports.stream().noneMatch(Port::output) && process != Process.FUEL_OXIDATION)
             throw new IllegalArgumentException("No product for " + path);
         if ((euPerTick < 0) != (process == Process.FLOW_DISCHARGE))

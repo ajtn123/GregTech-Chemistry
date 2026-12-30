@@ -48,6 +48,18 @@ class SpecialReactionTest {
     }
 
     @Test
+    void onlyAPoweredTemplateExtractorCanProduceFromOneReusableSpecimen() {
+        var ports = List.of(FIXTURE, PRODUCT_ROLL);
+        var extractor = new SpecialReaction<>("biochemical_extraction", "egg", TEMPLATE_EXTRACTION, ports,
+                0, 200, 2, List.of());
+        extractor.checkCapacity(1, 1, 0, 0);
+        assertThrows(IllegalArgumentException.class, () -> new SpecialReaction<>("centrifuge", "egg",
+                TEMPLATE_EXTRACTION, ports, 0, 200, 2, List.of()));
+        assertThrows(IllegalArgumentException.class, () -> new SpecialReaction<>("biochemical_extraction", "egg",
+                TEMPLATE_EXTRACTION, ports, 0, 200, 0, List.of("heat")));
+    }
+
+    @Test
     void powerMustMatchTheProgramAndControllerOnlyWorkHasARequirement() {
         var ports = List.of(WATER, PRODUCT_ROLL);
         assertThrows(IllegalArgumentException.class, () -> new SpecialReaction<>("cell", "release",
