@@ -149,10 +149,11 @@ public final class ReactionRecipes {
         }
         inputs(recipe, plan.batch().inputs(), plan.batch().inputChances(), prefixes);
         var batch = plan.batch();
-        int beforeRolls = batch.outputs().size() - batch.trailingSolids();
-        for (var product : batch.outputs().entrySet()) {
+        var outlets = plan.outlets();
+        int beforeRolls = outlets.size() - batch.trailingSolids();
+        for (var product : outlets) {
             if (beforeRolls-- == 0) rolls(recipe, batch.rolls(), prefixes);
-            output(recipe, product.getKey(), product.getValue(), prefixes);
+            output(recipe, product.species(), product.amount(), prefixes);
         }
         if (batch.trailingSolids() == 0) rolls(recipe, batch.rolls(), prefixes);
         recipe.save(output);

@@ -164,7 +164,13 @@ public final class ReactionCatalog {
 
     /** One approved use of a batch. The direction is a property of this program, never inferred at runtime. */
     public record Route(Equipment equipment, String path, Direction direction, Cost cost, int circuit,
-                        Coil coil, OperatingWindow window, Group group, Scale scale, Conditions conditions) {
+                        Coil coil, OperatingWindow window, Group group, Scale scale, Conditions conditions,
+                        int outputStackLimit) {
+        public Route(Equipment equipment, String path, Direction direction, Cost cost, int circuit,
+                     Coil coil, OperatingWindow window, Group group, Scale scale, Conditions conditions) {
+            this(equipment, path, direction, cost, circuit, coil, window, group, scale, conditions, Integer.MAX_VALUE);
+        }
+
         public Route {
             Objects.requireNonNull(equipment);
             Objects.requireNonNull(direction);
@@ -174,6 +180,7 @@ public final class ReactionCatalog {
             Objects.requireNonNull(conditions);
             Objects.requireNonNull(scale);
             if (!path.matches("[a-z0-9_./-]+") || circuit < 0 || circuit > 32 ||
+                    outputStackLimit < 1 || outputStackLimit != Integer.MAX_VALUE && equipment == Equipment.DISTILLATION ||
                     (group == Group.BASE && (conditions.contactKelvin > 0 || conditions.zeroGravity)) ||
                     (conditions.towerOnly && equipment != Equipment.DISTILLATION) ||
                     (conditions.steel && (equipment != Equipment.REACTOR || cost.euPerTick() > 128)) ||
@@ -208,12 +215,19 @@ public final class ReactionCatalog {
                     Coil.NONE, window, Group.BASE, Scale.ONE, Conditions.NONE);
         }
 
+        /** Split a guaranteed solid yield across output slots without changing its assay or its total. */
+        public Route stackOutputs(int limit) {
+            return new Route(equipment, path, direction, cost, circuit, coil, window, group, scale, conditions, limit);
+        }
+
         public Route reversed() {
-            return new Route(equipment, path, Direction.REVERSE, cost, circuit, coil, window, group, scale, conditions);
+            return new Route(equipment, path, Direction.REVERSE, cost, circuit, coil, window, group, scale, conditions,
+                    outputStackLimit);
         }
 
         public Route circuit(int number) {
-            return new Route(equipment, path, direction, cost, number, coil, window, group, scale, conditions);
+            return new Route(equipment, path, direction, cost, number, coil, window, group, scale, conditions,
+                    outputStackLimit);
         }
 
         /** Scale the feed and products. The route already quotes time and power per smaller batch. */
@@ -227,7 +241,8 @@ public final class ReactionCatalog {
 
         private Route scaled(Scale size) {
             if (!scale.equals(Scale.ONE)) throw new IllegalArgumentException("Batch already scaled for " + path);
-            return new Route(equipment, path, direction, cost, circuit, coil, window, group, size, conditions);
+            return new Route(equipment, path, direction, cost, circuit, coil, window, group, size, conditions,
+                    outputStackLimit);
         }
 
         public Route contact(int kelvin) {
@@ -280,7 +295,8 @@ public final class ReactionCatalog {
         }
 
         private Route with(Conditions replacement) {
-            return new Route(equipment, path, direction, cost, circuit, coil, window, group, scale, replacement);
+            return new Route(equipment, path, direction, cost, circuit, coil, window, group, scale, replacement,
+                    outputStackLimit);
         }
 
         /** A slower setting lowers the power bill but cannot unlock a higher-tier program. */
@@ -364,6 +380,16 @@ public final class ReactionCatalog {
             }
         }
 
+        /** Machines can reserve several slots for one solid product. A fluid always uses one tank. */
+        public List<Species.Portion> outlets() {
+            var slots = new ArrayList<Species.Portion>();
+            batch.outputs().forEach((product, total) -> {
+                int limit = product.form().solid() ? route.outputStackLimit : total;
+                for (int left = total; left > 0; left -= limit) slots.add(product.amount(Math.min(left, limit)));
+            });
+            return List.copyOf(slots);
+        }
+
         private static void validateSlots(Batch batch, Route route, int itemsIn, int itemsOut, int tanksIn, int tanksOut) {
             int in = route.circuit > 0 ? 1 : 0;
             int out = batch.rolls().size();
@@ -377,9 +403,10 @@ public final class ReactionCatalog {
                 if (feed.form().solid()) in++;
                 else feeds++;
             }
-            for (var product : batch.outputs().keySet()) {
-                if (product.form().solid()) out++;
-                else products++;
+            for (var product : batch.outputs().entrySet()) {
+                if (product.getKey().form().solid()) {
+                    out = Math.addExact(out, Math.ceilDiv(product.getValue(), route.outputStackLimit));
+                } else products++;
             }
             if (in > itemsIn || out > itemsOut || feeds > tanksIn || products > tanksOut) {
                 throw new IllegalArgumentException("Too many slots on " + route.equipment + " for " + route.path);
