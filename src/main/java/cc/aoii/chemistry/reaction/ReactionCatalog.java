@@ -32,7 +32,7 @@ public final class ReactionCatalog {
     }
 
     public enum Equipment {
-        REACTOR, LARGE_REACTOR, MIXER, FERMENTER, BREWER, CENTRIFUGE, MACERATOR, EXTRACTOR, ELECTROLYZER, DISTILLATION, BLAST_FURNACE,
+        REACTOR, LARGE_REACTOR, MIXER, FERMENTER, BREWER, CENTRIFUGE, MACERATOR, ASSEMBLER, EXTRACTOR, ELECTROLYZER, DISTILLATION, BLAST_FURNACE,
         ARC_FURNACE, REACTION_FURNACE, GAS_COMPRESSOR, COMPACT_GAS_COMPRESSOR, FILTER_PRESS, VACUUM_FREEZER, DISTILLERY,
         FLUID_HEATER, DEHYDRATOR, VACUUM_DRYER, CRYSTALLIZER, FLOTATION_CELL, EVAPORATION_PLANT,
         SIFTER, CHEMICAL_BATH, AUTOCLAVE, THERMAL_CENTRIFUGE, CHEMICAL_VAPOR_DEPOSITION, BIOCHEMICAL_REACTOR,
@@ -87,7 +87,7 @@ public final class ReactionCatalog {
         ELECTROLYSIS, NAQUADAH, RARE_EARTH, POLYMERIZATION, PLATINUM_GROUP,
         DESULFURIZATION, PETROCHEMISTRY, FUEL_REFINING, STEAM_CRACKING, CRACKING,
         DIGESTION_TREATMENT, DISSOLUTION_TREATMENT, CHEMICAL_BATHS, AUTOCLAVING, VAPOR_DEPOSITION,
-        BIOCHEMICAL_REACTIONS;
+        BIOCHEMICAL_REACTIONS, MEMBRANE_ASSEMBLY;
 
         public Route run(Equipment machine, String path, int ticks, int euPerTick) {
             return new Route(machine, path, Direction.FORWARD, new Cost(ticks, euPerTick), 0,
@@ -328,6 +328,7 @@ public final class ReactionCatalog {
                 case CENTRIFUGE -> validateSlots(batch, route, 2, 6, 2, 6);
                 case THERMAL_CENTRIFUGE -> validateSlots(batch, route, 1, 3, 0, 0);
                 case ELECTROMAGNETIC_SEPARATOR -> validateSlots(batch, route, 1, 3, 0, 0);
+                case ASSEMBLER -> validateSlots(batch, route, 9, 1, 1, 0);
                 case MACERATOR -> validateSlots(batch, route, 1, 4, 0, 0);
                 case EXTRACTOR -> validateSlots(batch, route, 1, 1, 0, 1);
                 case SOLIDIFIER -> validateSlots(batch, route, 1, 1, 1, 0);

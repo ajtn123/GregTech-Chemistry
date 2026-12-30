@@ -2,6 +2,7 @@
 package cc.aoii.chemistry.recipe;
 
 import cc.aoii.chemistry.Chemistry;
+import cc.aoii.chemistry.electrochemistry.IonMembrane;
 import cc.aoii.chemistry.fluid.ChemicalPhases;
 import cc.aoii.chemistry.item.ChemicalForms;
 import cc.aoii.chemistry.machine.ProcessMachines;
@@ -92,6 +93,7 @@ public final class ReactionRecipes {
             case BREWER -> BREWING_RECIPES;
             case ARC_FURNACE -> ARC_FURNACE_RECIPES;
             case CENTRIFUGE -> CENTRIFUGE_RECIPES;
+            case ASSEMBLER -> ASSEMBLER_RECIPES;
             case MACERATOR -> MACERATOR_RECIPES;
             case EXTRACTOR -> EXTRACTOR_RECIPES;
             case THERMAL_CENTRIFUGE -> THERMAL_CENTRIFUGE_RECIPES;
@@ -224,6 +226,9 @@ public final class ReactionRecipes {
             return;
         }
         var material = material(species);
+        if (species.form() == Species.Form.ION_MEMBRANE && IonMembrane.of(material) == null) {
+            throw new IllegalStateException("No membrane durability grade for " + species.id());
+        }
         if (species.form().solid()) recipe.outputItems(prefixes.apply(species.form()), material, amount);
         else recipe.outputFluids(fluid(material, species, amount));
     }
@@ -242,6 +247,7 @@ public final class ReactionRecipes {
             case ROCK -> TagPrefix.rock;
             case DYE -> TagPrefix.dye;
             case FRAME -> TagPrefix.frameGt;
+            case ION_MEMBRANE -> ChemicalForms.ION_MEMBRANE;
             case CATALYST -> ChemicalForms.CATALYST;
             case ROD -> TagPrefix.rod;
             case LONG_ROD -> TagPrefix.rodLong;

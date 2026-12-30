@@ -17,7 +17,7 @@ public record Species(String id, Form form, int units, Map<String, Integer> atom
     public enum Form {
         DUST, SMALL_DUST, TINY_DUST, IMPURE_DUST, PURE_DUST, ORE, CRUSHED_ORE, PURIFIED_ORE, REFINED_ORE,
         ROCK, GEM, CHIPPED_GEM, FLAWED_GEM, FLAWLESS_GEM, EXQUISITE_GEM,
-        CRYSTAL_SEED, ARTIFICIAL_GEM, CATALYST, ROD, NUGGET, INGOT, HOT_INGOT, LONG_ROD,
+        CRYSTAL_SEED, ARTIFICIAL_GEM, CATALYST, ION_MEMBRANE, ROD, NUGGET, INGOT, HOT_INGOT, LONG_ROD,
         FRAME, PLATE, FOIL, FLAKE, MILLED, DYE, ITEM,
         LIQUID, GAS, PLASMA, DISCHARGED;
 
@@ -25,7 +25,7 @@ public record Species(String id, Form form, int units, Map<String, Integer> atom
             return switch (this) {
                 case DUST, SMALL_DUST, TINY_DUST, IMPURE_DUST, PURE_DUST, ORE, CRUSHED_ORE, PURIFIED_ORE, REFINED_ORE,
                      ROCK, GEM, CHIPPED_GEM, FLAWED_GEM, FLAWLESS_GEM, EXQUISITE_GEM,
-                     CRYSTAL_SEED, ARTIFICIAL_GEM, CATALYST, ROD, NUGGET, INGOT, HOT_INGOT,
+                     CRYSTAL_SEED, ARTIFICIAL_GEM, CATALYST, ION_MEMBRANE, ROD, NUGGET, INGOT, HOT_INGOT,
                      LONG_ROD, FRAME, PLATE, FOIL, FLAKE, MILLED, DYE, ITEM -> true;
                 case LIQUID, GAS, PLASMA, DISCHARGED -> false;
             };

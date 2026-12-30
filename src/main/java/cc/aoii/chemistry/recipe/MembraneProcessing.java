@@ -3,6 +3,7 @@
 package cc.aoii.chemistry.recipe;
 
 import cc.aoii.chemistry.item.ChemicalForms;
+import cc.aoii.chemistry.reaction.ReactionCatalog.Group;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
@@ -10,9 +11,7 @@ import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
-import static cc.aoii.chemistry.material.Catalysts.*;
 import static cc.aoii.chemistry.material.InorganicCompounds.*;
 import static cc.aoii.chemistry.material.OrganicCompounds.*;
 import static cc.aoii.chemistry.material.Polymers.*;
@@ -27,89 +26,14 @@ public final class MembraneProcessing {
     private MembraneProcessing() {}
 
     public static void register(RecipeBook book) {
-        book.recipe(ASSEMBLER_RECIPES, "sdbhic_resin_ion_membrane")
-                .inputItems(TagPrefix.foil, SDBHICResin, 16)
-                .inputItems(ChemicalForms.CATALYST, RhodiumRheniumNaquadahCatalyst)
-                .inputItems(Items.SPONGE)
-                .outputItems(ChemicalForms.ION_MEMBRANE, SDBHICResin)
-                .inputFluids(GTMaterials.Polycaprolactam, 144)
-                .EUt(8168L)
-                .duration(600)
-                .save(book.output());
-        book.recipe(ASSEMBLER_RECIPES, "polypyrrole_ion_membrane")
-                .inputItems(TagPrefix.foil, Polypyrrole, 16)
-                .inputItems(ChemicalForms.CATALYST, RhodiumRheniumNaquadahCatalyst)
-                .outputItems(ChemicalForms.ION_MEMBRANE, Polypyrrole)
-                .inputItems(Items.SPONGE)
-                .inputFluids(GTMaterials.Polycaprolactam, 144)
-                .EUt(8168L)
-                .duration(600)
-                .save(book.output());
-        book.recipe(ASSEMBLER_RECIPES, "polyvinylidene_fluoride_ion_membrane")
-                .inputItems(TagPrefix.foil, PolyvinylideneFluoride, 16)
-                .inputItems(ChemicalForms.CATALYST, Silver)
-                .inputItems(Items.SPONGE)
-                .outputItems(ChemicalForms.ION_MEMBRANE, PolyvinylideneFluoride)
-                .inputFluids(GTMaterials.Polycaprolactam, 144)
-                .EUt(8168L)
-                .duration(600)
-                .save(book.output());
-        book.recipe(ASSEMBLER_RECIPES, "polytetrafluoroethylene_ion_membrane")
-                .inputItems(TagPrefix.foil, GTMaterials.Polytetrafluoroethylene, 16)
-                .inputItems(ChemicalForms.CATALYST, Nickel)
-                .inputItems(Items.SPONGE.asItem())
-                .outputItems(ChemicalForms.ION_MEMBRANE, GTMaterials.Polytetrafluoroethylene)
-                .inputFluids(GTMaterials.Polycaprolactam, 144)
-                .EUt(8168)
-                .duration(600)
-                .save(book.output());
-        book.recipe(ASSEMBLER_RECIPES, "graphene_ion_membrane")
-                .inputItems(TagPrefix.foil, GTMaterials.Graphene, 16)
-                .inputItems(ChemicalForms.CATALYST, Platinum)
-                .inputItems(Items.SPONGE.asItem())
-                .outputItems(ChemicalForms.ION_MEMBRANE, GTMaterials.Graphene)
-                .inputFluids(GTMaterials.Polycaprolactam, 144)
-                .EUt(8168)
-                .duration(600)
-                .save(book.output());
-        book.recipe(ASSEMBLER_RECIPES, "polous_polyolefin_sulfonate_ion_membrane")
-                .inputItems(TagPrefix.foil, PolousPolyolefinSulfonate, 16)
-                .inputItems(ChemicalForms.CATALYST, TitaniumDioxideNanotubes)
-                .inputItems(Items.SPONGE.asItem())
-                .outputItems(ChemicalForms.ION_MEMBRANE, PolousPolyolefinSulfonate)
-                .inputFluids(GTMaterials.Polycaprolactam, 144)
-                .EUt(8168)
-                .duration(600)
-                .save(book.output());
-        book.recipe(ASSEMBLER_RECIPES, "perfluorosulfonic_acid_polytetrafluoroethylene_copolymer_ion_membrane")
-                .inputItems(TagPrefix.foil, PerfluorosulfonicAcidPolytetrafluoroethyleneCopolymer, 16)
-                .inputItems(ChemicalForms.CATALYST, RhodiumRheniumNaquadahCatalyst)
-                .inputItems(Items.SPONGE.asItem())
-                .outputItems(ChemicalForms.ION_MEMBRANE, PerfluorosulfonicAcidPolytetrafluoroethyleneCopolymer)
-                .inputFluids(GTMaterials.Polycaprolactam, 144)
-                .EUt(8168)
-                .duration(600)
-                .save(book.output());
-        book.recipe(ASSEMBLER_RECIPES, "polyacrylic_acid_ion_membrane")
-                .inputItems(TagPrefix.foil, PolyacrylicAcid, 16)
-                .inputItems(ChemicalForms.CATALYST, Palladium)
-                .inputItems(Items.SPONGE)
-                .outputItems(ChemicalForms.ION_MEMBRANE, PolyacrylicAcid)
-                .inputFluids(GTMaterials.Polycaprolactam, 144)
-                .EUt(8168L)
-                .duration(600)
-                .save(book.output());
+        ReactionRecipes.industrial(book, Group.MEMBRANE_ASSEMBLY);
     }
 
     public interface Inputs {
-        Item aerographene();
         MaterialRegistryEntry amberGoldNanoFusilli();
         MaterialRegistryEntry amprosium();
         MaterialRegistryEntry eschericiaColi();
         Item nafion();
-        MaterialRegistryEntry nanoScaleRhenium();
-        MaterialRegistryEntry nanoScaleTungsten();
-        MaterialRegistryEntry protonPumpATPSynthase();
         MaterialRegistryEntry tritiumNanonetLayer();
     }
 
@@ -129,113 +53,6 @@ public final class MembraneProcessing {
                 .chancedInput(Dimethylformamide.getFluid(1000), 1000)
                 .outputItems(dust, inputs.amberGoldNanoFusilli(), 2)
                 .duration(600).EUt(VA[IV]).save(book.output());
-        book.recipe(ASSEMBLER_RECIPES, "polyvinyl_alcohol_ion_membrane")
-                .inputItems(TagPrefix.foil, PolyvinylAlcohol, 16)
-                .inputItems(ChemicalForms.CATALYST, inputs.nanoScaleTungsten())
-                .inputItems(Items.SPONGE)
-                .outputItems(ChemicalForms.ION_MEMBRANE, PolyvinylAlcohol)
-                .inputFluids(GTMaterials.Polycaprolactam, 144)
-                .EUt(8168L)
-                .duration(600)
-                .save(book.output());
-        book.recipe(ASSEMBLER_RECIPES, "ce_ox_poly_dopamine_reinforced_polytetrafluoroethylene_ion_membrane")
-                .inputItems(TagPrefix.foil, CeOxPolyDopamineReinforcedPolytetrafluoroethylene, 16)
-                .inputItems(ChemicalForms.CATALYST, Hafnium)
-                .outputItems(ChemicalForms.ION_MEMBRANE, CeOxPolyDopamineReinforcedPolytetrafluoroethylene)
-                .inputItems(inputs.nafion())
-                .inputFluids(Polyimide, 144)
-                .EUt(8168)
-                .duration(600)
-                .save(book.output());
-        book.recipe(ASSEMBLER_RECIPES, "nanocrack_regulated_self_humidifying_composite_material_ion_membrane")
-                .inputItems(TagPrefix.foil, NanocrackRegulatedSelfHumidifyingCompositeMaterial, 16)
-                .inputItems(ChemicalForms.CATALYST, RhodiumTriphenylphosphineChloride)
-                .outputItems(ChemicalForms.ION_MEMBRANE, NanocrackRegulatedSelfHumidifyingCompositeMaterial)
-                .inputItems(inputs.nafion())
-                .inputFluids(Polyimide, 144)
-                .EUt(8168)
-                .duration(600)
-                .save(book.output());
-        book.recipe(ASSEMBLER_RECIPES, "sulfonated_polyether_ether_ketone_ion_membrane")
-                .inputItems(TagPrefix.foil, SulfonatedPolyetherEtherKetone, 16)
-                .inputItems(ChemicalForms.CATALYST, BisCyclopentadienylHafniumOxide)
-                .inputItems(inputs.aerographene())
-                .outputItems(ChemicalForms.ION_MEMBRANE, SulfonatedPolyetherEtherKetone)
-                .inputFluids(Polyimide, 144)
-                .EUt(8168L)
-                .duration(600)
-                .save(book.output());
-        book.recipe(ASSEMBLER_RECIPES, "polyacrylamide_ion_membrane")
-                .inputItems(TagPrefix.foil, Polyacrylamide, 16)
-                .inputItems(ChemicalForms.CATALYST, BisCyclopentadienylHafniumOxide)
-                .inputItems(inputs.aerographene())
-                .outputItems(ChemicalForms.ION_MEMBRANE, Polyacrylamide)
-                .inputFluids(Polyimide, 144)
-                .EUt(8168L)
-                .duration(600)
-                .save(book.output());
-        book.recipe(ASSEMBLER_RECIPES, "boron_oxygen_framework_ion_membrane")
-                .inputItems(TagPrefix.foil, BoronOxygenFramework, 16)
-                .inputItems(ChemicalForms.CATALYST, inputs.nanoScaleRhenium())
-                .inputItems(inputs.nafion())
-                .outputItems(ChemicalForms.ION_MEMBRANE, BoronOxygenFramework)
-                .inputFluids(Polyimide, 144)
-                .EUt(8168L)
-                .duration(600)
-                .save(book.output());
-        book.recipe(ASSEMBLER_RECIPES, "polyimide_ion_membrane")
-                .inputItems(ChemicalForms.CATALYST, GTMaterials.Copper)
-                .inputItems(inputs.aerographene())
-                .outputItems(ChemicalForms.ION_MEMBRANE, Polyimide)
-                .inputFluids(Polyimide, 576)
-                .EUt(8168L)
-                .duration(600)
-                .save(book.output());
-        book.recipe(ASSEMBLER_RECIPES, "polybenzimidazole_ion_membrane")
-                .inputItems(TagPrefix.foil, GTMaterials.Polybenzimidazole, 16)
-                .inputItems(ChemicalForms.CATALYST, CoAcAbCatalyst)
-                .inputItems(inputs.aerographene())
-                .outputItems(ChemicalForms.ION_MEMBRANE, GTMaterials.Polybenzimidazole)
-                .inputFluids(Polyimide, 144)
-                .EUt(8168L)
-                .duration(600)
-                .save(book.output());
-        book.recipe(ASSEMBLER_RECIPES, "polysulfone_ion_membrane")
-                .inputItems(TagPrefix.foil, Polysulfone, 16)
-                .inputItems(ChemicalForms.CATALYST, inputs.amberGoldNanoFusilli())
-                .inputItems(inputs.nafion())
-                .outputItems(ChemicalForms.ION_MEMBRANE, Polysulfone)
-                .inputFluids(Polyimide, 144)
-                .EUt(8168L)
-                .duration(600)
-                .save(book.output());
-        book.recipe(ASSEMBLER_RECIPES, "polysulfone_polyvinylpyrrolidone_blend_ion_membrane")
-                .inputItems(TagPrefix.foil, PolysulfonePolyvinylpyrrolidoneBlend, 16)
-                .inputItems(ChemicalForms.CATALYST, DMAP)
-                .inputItems(inputs.nafion())
-                .outputItems(ChemicalForms.ION_MEMBRANE, PolysulfonePolyvinylpyrrolidoneBlend)
-                .inputFluids(Polyimide, 144)
-                .EUt(8168L)
-                .duration(600)
-                .save(book.output());
-        book.recipe(ASSEMBLER_RECIPES, "bpdc_ni_ppy_hydrogel_ion_membrane")
-                .inputItems(TagPrefix.foil, BPDCNiPPYHydrogel, 16)
-                .inputItems(ChemicalForms.CATALYST, DMAP)
-                .inputItems(inputs.nafion())
-                .inputFluids(Polyimide, 144)
-                .outputItems(ChemicalForms.ION_MEMBRANE, BPDCNiPPYHydrogel)
-                .EUt(8168L)
-                .duration(600)
-                .save(book.output());
-        book.recipe(ASSEMBLER_RECIPES, "metallochaperone_biomaterial_ion_membrane")
-                .inputItems(TagPrefix.foil, MetallochaperoneBiomaterial, 16)
-                .inputItems(ChemicalForms.CATALYST, inputs.protonPumpATPSynthase())
-                .inputItems(inputs.nafion())
-                .outputItems(ChemicalForms.ION_MEMBRANE, MetallochaperoneBiomaterial)
-                .inputFluids(Polyimide, 144)
-                .EUt(8168L)
-                .duration(600)
-                .save(book.output());
         // The dry succinic_acid_dust charge accepts the same two dust types and spends both.
         // Keep the wet recipe's original registration order, reusable tool and circuit-free lookup.
         var BIOCHEMICAL_REACTION_RECIPES = book.machine(ChemicalProcess.BIOCHEMICAL_REACTION);

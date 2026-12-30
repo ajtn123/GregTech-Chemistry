@@ -45,6 +45,7 @@ public final class Reactions {
         DepositionReactions.pack(catalog, keys);
         BiochemicalBatches.pack(catalog, keys);
         MembraneFeedstocks.pack(catalog, keys);
+        MembraneAssembly.pack(catalog, keys);
         MembranePolymers.pack(catalog, keys);
         new PowderBlends(catalog).pack(keys);
         AdvancedBlends.register(catalog, keys);
@@ -89,6 +90,7 @@ public final class Reactions {
         ResinFeedstocks.register(catalog);
         PolymerReactions.register(catalog);
         MembraneFeedstocks.register(catalog);
+        MembraneAssembly.register(catalog);
         MembranePolymers.register(catalog);
         OrganicReactions.register(catalog);
         SolventReactions.register(catalog);
