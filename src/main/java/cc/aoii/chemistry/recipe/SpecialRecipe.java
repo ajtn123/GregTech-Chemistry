@@ -18,6 +18,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
 import com.gregtechceu.gtceu.api.recipe.RecipeCondition;
+import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 import com.gregtechceu.gtceu.utils.TagUtil;
@@ -123,6 +124,7 @@ public final class SpecialRecipe {
     public SpecialRecipe feed(TagKey<Item> tag, int count) { return feed(TagUtil.ingredient(tag), count); }
     public SpecialRecipe feed(TagKey<Item> tag) { return feed(tag, 1); }
     public SpecialRecipe feed(FluidStack stack) { return fluid(FEED, stack, CERTAIN); }
+    public SpecialRecipe feedFluid(Material fluid, int amount) { return feed(fluid.getFluid(amount)); }
     public SpecialRecipe feedFluid(Holder<Material> fluid, int amount) { return feed(fluid.value().getFluid(amount)); }
     public SpecialRecipe consumeChance(ItemStack item, int chance) { return solid(FEED, item, chance); }
     public SpecialRecipe consumeChance(FluidStack stack, int chance) { return fluid(FEED, stack, chance); }
@@ -142,9 +144,10 @@ public final class SpecialRecipe {
     }
 
     public SpecialRecipe yieldItem(Holder<TagPrefix> form, Holder<Material> substance) { return yieldItem(form, substance, 1); }
-    public SpecialRecipe yieldItem(Holder<TagPrefix> form, Material substance) {
-        return solid(PRODUCT, new MaterialGrade(new MaterialEntry(form, substance)), 1, CERTAIN);
+    public SpecialRecipe yieldItem(Holder<TagPrefix> form, Material substance, int count) {
+        return solid(PRODUCT, new MaterialGrade(new MaterialEntry(form, substance)), count, CERTAIN);
     }
+    public SpecialRecipe yieldItem(Holder<TagPrefix> form, Material substance) { return yieldItem(form, substance, 1); }
     public SpecialRecipe yieldItem(ItemStack item) { return solid(PRODUCT, item, CERTAIN); }
     public SpecialRecipe yieldItem(ItemLike item, int count) { return yieldItem(new ItemStack(item, count)); }
     public SpecialRecipe yieldItem(ItemLike item) { return yieldItem(item, 1); }
@@ -189,12 +192,17 @@ public final class SpecialRecipe {
         return this;
     }
 
+    public SpecialRecipe category(Holder<GTRecipeCategory> category) {
+        return require(recipe -> recipe.category(category));
+    }
+
     public SpecialRecipe room(CleanroomType type) { return require(recipe -> recipe.cleanroom(type)); }
     public SpecialRecipe kelvin(int heat) {
         if (heat <= 0) throw new IllegalArgumentException("Invalid coil temperature for " + id);
         return require(recipe -> recipe.blastFurnaceTemp(heat));
     }
     public SpecialRecipe condition(RecipeCondition<?> condition) { return require(recipe -> recipe.addCondition(condition)); }
+    public SpecialRecipe daytime() { return require(GTRecipeBuilder::daytime); }
     public SpecialRecipe dimension(ResourceKey<Level> dimension) { return require(recipe -> recipe.dimension(dimension)); }
     public SpecialRecipe mana(long perTick) { return require(recipe -> recipe.MANAt(perTick)); }
     private SpecialRecipe parameter(String key, Requirement requirement) {
