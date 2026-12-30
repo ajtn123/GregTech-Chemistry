@@ -18,7 +18,10 @@ Install the same build on the client and server. The mod ID is `gregtech_chemist
   casings, glass, components and four catalyst and membrane hatches.
 - **With [GTOCEuM Core](https://github.com/ajtn123/GTOCEuM)**, the pack selects specialized controllers
   in place of those three machines. Chemistry defines the layouts, process choices and port rules for
-  43 plants. Core supplies its machine IDs, external structure files, UI, research, ingredients and
+  40 dedicated plants and [three production sections](src/main/java/cc/aoii/chemistry/machine/structure/ProductionSection.java).
+  The GT8 Cracking Unit can take a large cracking bank or a cracking and pyrolysis hub.
+  The Large Chemical Bath can take a high-capacity washing section.
+  Core supplies its machine IDs, external structure files, UI, research, ingredients and
   progression conditions. Both setups use the same equipment and reaction code.
 - **[Mineralogy](https://github.com/ajtn123/GregTech-Mineralogy)** selects natural deposits,
   reservoirs, lakes and atmospheric collection sites independently of Chemistry. GT8 supplies its
