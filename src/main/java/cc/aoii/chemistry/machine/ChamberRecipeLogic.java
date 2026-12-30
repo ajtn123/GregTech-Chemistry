@@ -250,12 +250,14 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
     }
     public long ratedPower() { return power; }
     public long usedPower() { return isSuspend() ? 0 : schedule.drawn(); }
-    public int nitrogen() { return schedule.nitrogen(); }
+    // Suspension stops dispatch, so its last capacity sample can be stale or absent after a reload.
+    // A status query can inspect the attached ports without reserving service for a paid job.
+    public int nitrogen() { return installed > 0 && isSuspend() ? ports.nitrogen(plant()) : schedule.nitrogen(); }
     public int reservedNitrogen() { return isSuspend() ? 0 : schedule.reservedNitrogen(); }
     public int requiredNitrogen(int slot) {
         return demands[slot] == null || finished(slot) ? 0 : demands[slot].nitrogen();
     }
-    public int vacuum() { return schedule.vacuum(); }
+    public int vacuum() { return installed > 0 && isSuspend() ? vacuumSupply() : schedule.vacuum(); }
     public int reservedVacuum() { return isSuspend() ? 0 : schedule.reservedVacuum(); }
     public int requiredVacuum(int slot) {
         return demands[slot] == null || finished(slot) ? 0 : demands[slot].vacuum();
@@ -275,7 +277,11 @@ public final class ChamberRecipeLogic extends RecipeLogic implements ChamberSche
 
     public int heatLimit() { return rating.maxKelvin(); }
     public DyeColor color(int slot) { return ports.color(slot); }
-    public State state(int slot) { return slot < installed ? schedule.state(slot) : State.MISSING; }
+    public State state(int slot) {
+        if (slot >= installed) return State.MISSING;
+        if (!enabled(slot) || isSuspend()) return State.PAUSED;
+        return schedule.state(slot);
+    }
     public Limit limit(int slot) { return limits[slot] == null ? Limit.NONE : limits[slot]; }
     public GTRecipe batch(int slot) { return jobs[slot]; }
     public int elapsed(int slot) { return elapsed[slot]; }
