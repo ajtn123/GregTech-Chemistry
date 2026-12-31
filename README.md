@@ -1217,7 +1217,9 @@ a `chemistry_special` process. It never generates a reverse route. Only a powere
 specimen extractor can use a reusable sample as its entire feed. Electrode and fuel
 programs must declare their ion transfer. For those programs the opposite electrode
 can supply the only material product. Charging stores the declared energy per mB.
-Discharging 200 mB returns 190 mB and waits for output space.
+Discharging 200 mB returns 190 mB and waits for output space. Each direction
+requires two distinct electrolyte grades. The fluid and its data components
+identify the grade. Changing only the amount cannot charge or discharge it.
 
 ## Optional integrations
 

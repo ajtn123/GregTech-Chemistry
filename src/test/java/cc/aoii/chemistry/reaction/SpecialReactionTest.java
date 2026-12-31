@@ -86,6 +86,9 @@ class SpecialReactionTest {
         }
         var feed = new Port<>("spent", FLUID, FEED, 1, CERTAIN);
         var product = new Port<>("charged", FLUID, PRODUCT, 1, CERTAIN);
+        var unchanged = new Port<>("spent", FLUID, PRODUCT, 1, CERTAIN);
+        assertThrows(IllegalArgumentException.class, () -> new SpecialReaction<>("cell", "charge",
+                FLOW_CHARGE, List.of(feed, unchanged), 0, 20, 1, List.of("counterelectrode")));
         var charge = new SpecialReaction<>("cell", "charge", FLOW_CHARGE, List.of(feed, product),
                 0, 20, 1, List.of("counterelectrode"));
         charge.checkCapacity(0, 0, 1, 1);

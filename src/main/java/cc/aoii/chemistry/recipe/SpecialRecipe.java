@@ -23,6 +23,7 @@ import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 import com.gregtechceu.gtceu.utils.TagUtil;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -32,6 +33,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.ArrayList;
@@ -51,11 +53,12 @@ import static cc.aoii.chemistry.reaction.SpecialReaction.Role.*;
 public final class SpecialRecipe {
     public static final String PROCESS = "chemistry_special";
 
-    private sealed interface Grade permits MaterialGrade, Workpiece, Alternatives, Fluid {}
+    private sealed interface Grade permits MaterialGrade, Workpiece, Alternatives, FluidGrade {}
     private record MaterialGrade(MaterialEntry binding) implements Grade {}
     private record Workpiece(ItemStack item) implements Grade {}
     private record Alternatives(Ingredient items) implements Grade {}
-    private record Fluid(FluidStack fluid) implements Grade {}
+    // A stack has identity equality. The grade must compare by fluid and components, independent of the port amount.
+    private record FluidGrade(Fluid fluid, DataComponentPatch components) implements Grade {}
     @FunctionalInterface private interface Requirement { void apply(GTRecipeBuilder target); }
 
     private final Process process;
@@ -103,7 +106,8 @@ public final class SpecialRecipe {
 
     private SpecialRecipe fluid(Role role, FluidStack stack, int chance) {
         if (stack.isEmpty()) throw new IllegalArgumentException("Empty fluid for " + id);
-        ports.add(new Port<>(new Fluid(stack.copyWithAmount(1)), Phase.FLUID, role, stack.getAmount(), chance));
+        var grade = new FluidGrade(stack.getFluid(), stack.getComponentsPatch());
+        ports.add(new Port<>(grade, Phase.FLUID, role, stack.getAmount(), chance));
         return this;
     }
 
@@ -293,8 +297,8 @@ public final class SpecialRecipe {
                     case TOOL -> recipe.notConsumable(stack);
                 }
             }
-            case Fluid fluid -> {
-                var stack = fluid.fluid().copyWithAmount(amount);
+            case FluidGrade grade -> {
+                var stack = new FluidStack(grade.fluid(), amount, grade.components());
                 if (port.rolled()) {
                     if (port.output()) recipe.chancedOutput(stack, port.chance());
                     else recipe.chancedInput(stack, port.chance());
