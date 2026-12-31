@@ -1100,7 +1100,7 @@ affects the next charge.
 | Processing limits, shared reactions, fuels and machine selection | [recipe](src/main/java/cc/aoii/chemistry/recipe) |
 | Casings, glass, parts, water treatment, wear and cracking | [machine](src/main/java/cc/aoii/chemistry/machine) |
 | Multiblock layouts, extensions and port rules | [machine/structure](src/main/java/cc/aoii/chemistry/machine/structure) |
-| English and Simplified Chinese names | [lang](src/main/resources/assets/gregtech_chemistry/lang) |
+| English and Simplified Chinese names | [lang](src/main/resources/assets/gregtech_chemistry/lang). The build merges [our own texts](src/localization/gregtech_chemistry) from [GTOCEuM](https://github.com/ajtn123/GTOCEuM/tree/26.1.2/localization/mit) into them. Edit those there and run its `port-lang` |
 
 Use existing GT8 materials when they already define a substance. Add new substances through the
 material registry so GT8 supplies fluid storage, tags, buckets and models. A recipe group receives
