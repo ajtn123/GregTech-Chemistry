@@ -21,6 +21,7 @@ import static cc.aoii.chemistry.reaction.ReactionCatalog.Equipment.RETORT;
 import static com.gregtechceu.gtceu.api.GTValues.LV;
 import static com.gregtechceu.gtceu.api.GTValues.V;
 import static com.gregtechceu.gtceu.api.GTValues.VNF;
+import static com.gregtechceu.gtceu.utils.FormattingUtil.formatNumbers;
 
 /** The same program drives viewer hints, admission and the environment recorded on paid work. */
 public final class VesselCondition extends RecipeCondition<VesselCondition> {
@@ -76,7 +77,8 @@ public final class VesselCondition extends RecipeCondition<VesselCondition> {
                 var rating = ratings.get(i);
                 var point = route.window().fastest(rating);
                 if (route.limit(V[LV + i], rating, point) != OperatingWindow.Limit.NONE) continue;
-                tip.addLine(Text.lang("gregtech_chemistry.vessel.fastest", VNF[LV + i], point.kelvin(), point.kpa()));
+                tip.addLine(Text.lang("gregtech_chemistry.vessel.fastest", VNF[LV + i], formatNumbers(point.kelvin()),
+                        formatNumbers(point.kpa())));
             }
             widget.textComponents.child(Text.of(getTooltips()).asWidget().tooltip(tip));
         };
@@ -87,7 +89,8 @@ public final class VesselCondition extends RecipeCondition<VesselCondition> {
         int minKpa = rating == null ? window.minKpa() : Math.max(window.minKpa(), rating.minKpa());
         int maxKpa = rating == null ? window.maxKpa() : Math.min(window.maxKpa(), rating.maxKpa());
         return Component.translatable("gregtech_chemistry.vessel.window",
-                window.minKelvin(), maxKelvin, minKpa, maxKpa);
+                formatNumbers(window.minKelvin()), formatNumbers(maxKelvin), formatNumbers(minKpa),
+                        formatNumbers(maxKpa));
     }
 
     @Override

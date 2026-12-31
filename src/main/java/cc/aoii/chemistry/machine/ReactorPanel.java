@@ -24,6 +24,8 @@ import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.gregtechceu.gtceu.utils.FormattingUtil.formatNumbers;
+
 /** The normal GT single-block and multiblock panels keep their slots, circuit, lock and diagnostics. */
 final class ReactorPanel {
     private static final String KEY = "gregtech_chemistry.reactor.";
@@ -86,16 +88,16 @@ final class ReactorPanel {
         if (shell != null) {
             var rating = shell.rating();
             rows.add(Component.translatable(KEY + (shell.lined() ? "lined" : "steel"),
-                    rating.maxKelvin(), rating.maxKpa()));
+                    formatNumbers(rating.maxKelvin()), formatNumbers(rating.maxKpa())));
             if (!shell.lined()) {
-                rows.add(Component.translatable(KEY + "walls", shell.steelWalls()));
+                rows.add(Component.translatable(KEY + "walls", formatNumbers(shell.steelWalls())));
                 if (shell.steelPipe()) rows.add(Component.translatable(KEY + "pipe"));
             }
         }
         var running = logic.getLastRecipe();
         if (running != null && !logic.isIdle() && running.data.getIntOr("vessel_kelvin", 0) != 0) {
-            rows.add(Component.translatable(KEY + "current", running.data.getIntOr("vessel_kelvin", 0),
-                    running.data.getIntOr("vessel_kpa", 0)));
+            rows.add(Component.translatable(KEY + "current", formatNumbers(running.data.getIntOr("vessel_kelvin", 0)),
+                    formatNumbers(running.data.getIntOr("vessel_kpa", 0))));
         }
         var source = logic.nextTemplate();
         if (source == null) {
@@ -115,14 +117,17 @@ final class ReactorPanel {
         var rating = logic.rating();
         var best = range.fastest(rating);
         var direction = next.program().direction() == Direction.REVERSE ? "reverse" : "forward";
-        rows.add(Component.translatable(KEY + direction, next.point().kelvin(), next.point().kpa()));
+        rows.add(Component.translatable(KEY + direction, formatNumbers(next.point().kelvin()),
+                formatNumbers(next.point().kpa())));
         rows.add(VesselCondition.range(range, rating));
         if (next.limit() == Limit.NONE) {
-            rows.add(Component.translatable("gregtech_chemistry.vessel.preview", next.cost().ticks(), next.cost().euPerTick()));
+            rows.add(Component.translatable("gregtech_chemistry.vessel.preview", formatNumbers(next.cost().ticks()),
+                    formatNumbers(next.cost().euPerTick())));
         } else {
             rows.add(ReactorLogic.problem(next.limit()));
         }
-        if (!best.equals(next.point())) rows.add(Component.translatable(KEY + "fastest", best.kelvin(), best.kpa()));
+        if (!best.equals(next.point())) rows.add(Component.translatable(KEY + "fastest", formatNumbers(best.kelvin()),
+                formatNumbers(best.kpa())));
         return rows;
     }
 }

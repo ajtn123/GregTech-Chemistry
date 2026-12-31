@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.recipe.gui.RecipeUIModifier;
 
 import static cc.aoii.chemistry.reaction.SpecialReaction.Process.HEAT_TRANSFER;
 import static cc.aoii.chemistry.recipe.SpecialRecipe.special;
+import static com.gregtechceu.gtceu.utils.FormattingUtil.formatNumbers;
 
 public final class HeatExchange {
     public static final String PROGRAM = "chemistry_heat_exchange";
@@ -35,9 +36,10 @@ public final class HeatExchange {
             var startup = streams.get(1);
             var continuous = streams.get(2);
             var tip = new RichTooltip();
-            tip.addLine(Text.lang("gregtech_chemistry.exchange.start", startup.getAmount(), startup.getHoverName()));
-            tip.addLine(Text.lang("gregtech_chemistry.exchange.warm", HeatRecovery.WARMUP_TICKS / 20,
-                    continuous.getAmount(), continuous.getHoverName()));
+            tip.addLine(Text.lang("gregtech_chemistry.exchange.start", formatNumbers(startup.getAmount()),
+                    startup.getHoverName()));
+            tip.addLine(Text.lang("gregtech_chemistry.exchange.warm", formatNumbers(HeatRecovery.WARMUP_TICKS / 20),
+                    formatNumbers(continuous.getAmount()), continuous.getHoverName()));
             tip.addLine(Text.lang("gregtech_chemistry.exchange.reset"));
             widget.textComponents.child(Text.lang("gregtech_chemistry.exchange.output").asWidget().tooltip(tip));
         };

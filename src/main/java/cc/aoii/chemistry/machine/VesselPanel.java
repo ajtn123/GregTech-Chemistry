@@ -22,6 +22,7 @@ import net.minecraft.network.chat.Component;
 
 import static cc.aoii.chemistry.reaction.Reactions.CATALOG;
 import static cc.aoii.chemistry.reaction.ReactionCatalog.Equipment.RETORT;
+import static com.gregtechceu.gtceu.utils.FormattingUtil.formatNumbers;
 
 /** Keep GT's normal recipe slots, diagnostics, inventory, covers, power and recipe lock. */
 final class VesselPanel {
@@ -51,7 +52,8 @@ final class VesselPanel {
     private static TextFieldWidget field(IntSyncValue value, int low, int high, String key) {
         return new TextFieldWidget().size(48, 16).top(67).background(GTGuiTextures.DISPLAY)
                 .setTextAlignment(Alignment.Center).setTextColor(0xFFFFFFFF).setNumbers(low, high).value(value)
-                .tooltip(t -> t.addLine(Component.translatable("gregtech_chemistry.vessel." + key, low, high)));
+                .tooltip(t -> t.addLine(Component.translatable("gregtech_chemistry.vessel." + key, formatNumbers(low),
+                        formatNumbers(high))));
     }
 
     /** This index is only used while the panel is open. Saved jobs and locks always use stable recipe IDs. */
@@ -97,6 +99,7 @@ final class VesselPanel {
         var reason = VesselMachine.obstruction(route, vessel.getTier(), point);
         if (reason != null) return reason;
         var cost = route.window().cost(vessel.rating(), point, route.cost());
-        return Component.translatable("gregtech_chemistry.vessel.preview", cost.ticks(), cost.euPerTick());
+        return Component.translatable("gregtech_chemistry.vessel.preview", formatNumbers(cost.ticks()),
+                formatNumbers(cost.euPerTick()));
     }
 }

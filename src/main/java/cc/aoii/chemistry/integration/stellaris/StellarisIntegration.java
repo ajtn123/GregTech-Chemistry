@@ -61,7 +61,8 @@ public final class StellarisIntegration {
     private static void addResources(AddPackFindersEvent event) {
         if (event.getPackType() == PackType.SERVER_DATA) {
             event.addPackFinders(Chemistry.id("stellaris"), PackType.SERVER_DATA,
-                    Component.literal("GregTech Chemistry (Stellaris)"), PackSource.BUILT_IN, true, Pack.Position.TOP);
+                    Component.translatable("pack.gregtech_chemistry.stellaris"), PackSource.BUILT_IN, true,
+                    Pack.Position.TOP);
         }
     }
 

@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import static com.gregtechceu.gtceu.utils.FormattingUtil.formatNumbers;
+
 /** Recipe data for one electrode. Consumption and production remain separate for membrane checks. */
 public final class HalfReaction {
     public static final String KEY = "gregtech_chemistry:half_reaction";
@@ -78,9 +80,9 @@ public final class HalfReaction {
         for (Ions ion : Ions.values()) {
             Component name = Component.translatable("gregtech_chemistry.ions." + ion.name());
             if (required().containsKey(ion)) description.add(Component.translatable(
-                    "gregtech_chemistry.ions.required", required().get(ion), name));
+                    "gregtech_chemistry.ions.required", formatNumbers(required().get(ion)), name));
             if (produced().containsKey(ion)) description.add(Component.translatable(
-                    "gregtech_chemistry.ions.produced", produced().get(ion), name));
+                    "gregtech_chemistry.ions.produced", formatNumbers(produced().get(ion)), name));
         }
         return List.copyOf(description);
     }

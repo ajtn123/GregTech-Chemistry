@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Locale;
 
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
+import static com.gregtechceu.gtceu.utils.FormattingUtil.formatNumbers;
 
 public final class ChemicalForms {
     private static final GTRegistrate OWNER = Chemistry.registrate();
@@ -48,8 +49,10 @@ public final class ChemicalForms {
             })
             .tooltip((material, lines) -> {
                 IonMembrane membrane = IonMembrane.of(material);
-                lines.add(Component.translatable("gregtech_chemistry.membrane.duration", membrane.durationMultiplier()));
-                lines.add(Component.translatable("gregtech_chemistry.membrane.energy", membrane.euMultiplier()));
+                lines.add(Component.translatable("gregtech_chemistry.membrane.duration",
+                        formatNumbers(membrane.durationMultiplier())));
+                lines.add(Component.translatable("gregtech_chemistry.membrane.energy",
+                        formatNumbers(membrane.euMultiplier())));
             }).register();
 
     private ChemicalForms() {}

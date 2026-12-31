@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.Blocks;
 import static cc.aoii.chemistry.machine.ChemicalEquipment.OWNER;
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.data.recipe.GTCraftingComponents.*;
+import static com.gregtechceu.gtceu.utils.FormattingUtil.formatNumbers;
 
 /** Single-block equipment is shared by Chemistry alone and the full pack. */
 public final class ProcessMachines {
@@ -92,7 +93,8 @@ public final class ProcessMachines {
                         var rating = rating(equipment, tier);
                         builder.ui(VesselPanel::create)
                                 .tooltips(Component.translatable("gregtech_chemistry.vessel.rating",
-                                        rating.maxKelvin(), rating.minKpa(), rating.maxKpa()));
+                                        formatNumbers(rating.maxKelvin()), formatNumbers(rating.minKpa()),
+                                                formatNumbers(rating.maxKpa())));
                     } else {
                         builder.ui(GTSingleblockMachinePanels.GENERAL_MACHINE);
                     }
