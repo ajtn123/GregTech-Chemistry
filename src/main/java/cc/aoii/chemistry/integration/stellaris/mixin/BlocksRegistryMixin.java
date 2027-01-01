@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 package cc.aoii.chemistry.integration.stellaris.mixin;
 
-import cc.aoii.chemistry.integration.stellaris.StellarisFluids;
+import cc.aoii.chemistry.integration.stellaris.StellarisMaterials;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.resources.Identifier;
@@ -19,7 +19,7 @@ abstract class BlocksRegistryMixin {
             require = 1, expect = 1, allow = 1)
     private static RegistrySupplier<Block> chemistry$block(DeferredRegister<Block> register,
             Identifier id, Supplier<Block> factory) {
-        Identifier target = StellarisFluids.block(id.getPath());
+        Identifier target = StellarisMaterials.block(id.getPath());
         return target == null ? register.register(id, factory) : register.getRegistrar().delegate(target);
     }
 }

@@ -32,7 +32,7 @@ class PinnedMixinsTest {
 
     @Test
     void stellaris() throws IOException {
-        verify("stellaris", "stellaris", 6);
+        verify("stellaris", "stellaris", 7);
     }
 
     @Test

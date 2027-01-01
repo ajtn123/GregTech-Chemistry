@@ -34,6 +34,16 @@ versionRange = "[${gtceu_version},9)"
 ordering = "AFTER"
 side = "BOTH"
 
+# Stellaris builds its stairs and slabs from the GT titanium block during block registration.
+[[dependencies.gregtech_chemistry]]
+modId = "stellaris"
+type = "optional"
+ordering = "BEFORE"
+side = "BOTH"
+
+[[mixins]]
+config = "gregtech_chemistry.materials.mixins.json"
+
 [[mixins]]
 config = "gregtech_chemistry.stellaris.mixins.json"
 requiredMods = ["stellaris"]

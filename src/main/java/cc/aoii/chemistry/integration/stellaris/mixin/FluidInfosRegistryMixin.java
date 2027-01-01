@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 package cc.aoii.chemistry.integration.stellaris.mixin;
 
-import cc.aoii.chemistry.integration.stellaris.StellarisFluids;
+import cc.aoii.chemistry.integration.stellaris.StellarisMaterials;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.material.FlowingFluid;
@@ -17,7 +17,7 @@ abstract class FluidInfosRegistryMixin {
     @Inject(method = "getFluidComponent", at = @At("HEAD"), cancellable = true)
     private static void chemistry$displayName(Fluid fluid, CallbackInfoReturnable<Component> result) {
         if (fluid instanceof FlowingFluid flowing &&
-                StellarisFluids.SOURCES.containsValue(BuiltInRegistries.FLUID.getKey(flowing.getSource()))) {
+                StellarisMaterials.SOURCES.containsValue(BuiltInRegistries.FLUID.getKey(flowing.getSource()))) {
             result.setReturnValue(fluid.getFluidType().getDescription());
         }
     }

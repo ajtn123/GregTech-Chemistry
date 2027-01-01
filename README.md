@@ -1224,8 +1224,15 @@ identify the grade. Changing only the amount cannot charge or discharge it.
 ## Optional integrations
 
 Stellaris uses the GT8 sources for oxygen, hydrogen, oil, diesel and rocket fuel. Chemistry supplies
-Blue Liquid and Astrum Liquidus. Registry delegates and aliases keep its tanks, oxygen modules, tags
-and lunar chest loot on those same fluids. The pack uses the GT industry routes for fuel and oxygen.
+Blue Liquid and Astrum Liquidus. Stellaris suppliers point directly to these fluids and their
+containers. Its built-in data uses the same IDs for tags, recipes and lunar chest loot. The
+industrial fluids never join the water tag. The pack uses the GT industry routes for fuel and oxygen.
+
+With GTOCEuM Core loaded, the same registration hooks use GT8 titanium and silicon. Mineralogy
+supplies GT8's raw titanium forms. The two lunar structures use GT8 titanium blocks in their palettes.
+The changes are scoped to the named mods' own data packs. No registry aliases or save conversion
+are installed.
+
 Extra Botany Revived's liquefier uses a dedicated GT material at 1,000 mana per mB. It remains
 separate from the industrial liquid mana used in pack recipes.
 

@@ -240,7 +240,7 @@ public enum PackReagent {
             var claimed = new HashSet<String>();
             for (var key : values()) {
                 var id = lookup.apply(key);
-                if (id == null && (key == SOUL_SHELF || key == ECHO_GRASS)) continue;
+                if (id == null && (key == SOUL_SHELF || key == ECHO_GRASS || key == SATURN_RING_GRUNT)) continue;
                 Objects.requireNonNull(id, key.name());
                 if (!claimed.add(id)) throw new IllegalArgumentException("Duplicate pack reagent " + id);
                 ids.put(key, id);

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 package cc.aoii.chemistry.integration.stellaris.mixin;
 
-import cc.aoii.chemistry.integration.stellaris.StellarisFluids;
+import cc.aoii.chemistry.integration.stellaris.StellarisMaterials;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.world.level.material.Fluid;
@@ -18,6 +18,6 @@ abstract class FluidsRegistryMixin {
             require = 14, expect = 14, allow = 14)
     private static RegistrySupplier<Fluid> chemistry$fluid(DeferredRegister<Fluid> register,
             String name, Supplier<Fluid> factory) {
-        return register.getRegistrar().delegate(StellarisFluids.fluid(name));
+        return register.getRegistrar().delegate(StellarisMaterials.fluid(name));
     }
 }
