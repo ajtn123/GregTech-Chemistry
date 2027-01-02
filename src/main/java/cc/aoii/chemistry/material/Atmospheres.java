@@ -15,7 +15,7 @@ public final class Atmospheres {
     private Atmospheres() {}
     static void register() {}
 
-    public static final MaterialRegistryEntry BarnardaAir = OWNER.material("barnarda_air", b -> b
+    public static final MaterialRegistryEntry ViridiaAir = OWNER.material("viridia_air", b -> b
             .gas()
             .color(0x563a24)
             .iconSet(DULL));
