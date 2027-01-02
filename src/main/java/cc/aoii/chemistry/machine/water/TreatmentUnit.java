@@ -122,7 +122,7 @@ public abstract class TreatmentUnit extends WorkableMultiblockMachine {
             };
             chance = previous == 0 ? Purification.clarification(output / 10, boost) :
                     Purification.ozonation(output / 10, ozone, boost);
-            cycle.outputFluids(stack(GTValues.RNG.nextInt(100) < chance ? grade(previous + 1) : feed, output));
+            cycle.outputFluids(stack(GTValues.random().nextInt(100) < chance ? grade(previous + 1) : feed, output));
         }
         var job = cycle.inputFluids(inputs.toArray(FluidStack[]::new)).build();
         if (!matches(job)) return 0;
@@ -132,7 +132,7 @@ public abstract class TreatmentUnit extends WorkableMultiblockMachine {
     }
 
     protected final boolean backwash(int clog, Item scrap) {
-        var wash = Purification.Backwash.forClog(clog, GTValues.RNG::nextInt);
+        var wash = Purification.Backwash.forClog(clog, GTValues.random()::nextInt);
         var clean = GTRecipeBuilder.ofRaw()
                 .inputFluids(stack(GTMaterials.Air.getFluid(), wash.air()), stack(Fluids.WATER, wash.water()))
                 .outputItems(new ItemStack(scrap, wash.scrap())).build();
@@ -147,7 +147,7 @@ public abstract class TreatmentUnit extends WorkableMultiblockMachine {
 
     protected final void flocculate(long chloride) {
         outputFluid(WaterTreatment.FlocculationWasteSolution.getFluid(), chloride);
-        outputFluid(grade(GTValues.RNG.nextDouble() * 100 < Purification.flocculation(chloride) ? 3 : 2),
+        outputFluid(grade(GTValues.random().nextDouble() * 100 < Purification.flocculation(chloride) ? 3 : 2),
                 Purification.output(inputCount));
     }
 
@@ -175,11 +175,11 @@ public abstract class TreatmentUnit extends WorkableMultiblockMachine {
         int cold = (int) Math.min(Purification.HELIUM_LIQUID_LIMIT, fluidAmount(liquid));
         int hot = (int) Math.min(Purification.HELIUM_PLASMA_LIMIT, fluidAmount(plasma));
         if (inputFluid(liquid, cold)) {
-            state = state.cool(cold, GTValues.RNG.nextDouble());
+            state = state.cool(cold, GTValues.random().nextDouble());
             recoverFluid(exhaust, cold);
         }
         if (inputFluid(plasma, hot)) {
-            state = state.heat(hot, GTValues.RNG.nextDouble());
+            state = state.heat(hot, GTValues.random().nextDouble());
             recoverFluid(exhaust, hot);
         }
         if (state.overheated()) {
